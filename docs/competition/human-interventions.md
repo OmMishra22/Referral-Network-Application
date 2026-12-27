@@ -1,0 +1,74 @@
+# Owner interventions
+
+Retrospective from handover §26. Earlier session dates and commit references are unavailable.
+
+## 1. Withdrawal reservation.
+
+Previous Codex proposal:
+
+Retain the six-month company reservation even after withdrawal to
+discourage duplicate attempts.
+
+Owner decision:
+
+Withdrawal must release the reservation.
+
+Final requirement:
+
+Revoke access and release the reservation.
+
+## 2. Accepted but unfinished invitation expiry.
+
+Previous Codex proposal:
+
+Seven days to complete an accepted unfinished referral draft.
+
+Owner decision:
+
+Give the applicant one reminder option and expire after ten days of
+inactivity.
+
+Final requirement:
+
+Implement the ten-day inactivity rule.
+
+## 3. Referral limits.
+
+Initial ambiguity:
+
+Five candidates globally per role or per referrer.
+
+Owner decision:
+
+Five candidates per role per referrer.
+
+## 4. Connection eligibility.
+
+Owner clarified the complete accepted connection chain for direct
+and two-hop referrals, including the connection between candidate and
+first referrer.
+
+## 5. HR priority.
+
+Owner clarified that priority belongs to the referrer, not the
+individual referral case.
+
+## 6. Duplicate reservation timing.
+
+Owner confirmed that the reservation begins when the application
+actually reaches HR.
+
+## 7. Hosting.
+
+Owner confirmed a ₹0 monthly hosting budget.
+
+## 8. Demo environment.
+
+Owner confirmed that judges must be able to use every role with
+sample data only.
+
+## 9. Development workflow.
+
+Owner requested organized repository documentation, meaningful
+GitHub pushes, multiple development branches and future CI/CD
+automation.
