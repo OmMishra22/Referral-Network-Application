@@ -1,0 +1,63 @@
+# Security requirements
+
+Design and test obligations. Implementation has not started.
+
+Security is a core feature.
+
+Every request must be authorized on the server.
+
+Important controls:
+
+- Secure authentication.
+- Session-based authentication as originally proposed.
+- Session rotation where appropriate.
+- Secure cookie settings.
+- HttpOnly cookies.
+- Appropriate SameSite policies.
+- CSRF protection.
+- Input validation.
+- Output encoding.
+- Rate limits where justified.
+- Secure single-use invitation tokens.
+- Appropriate expiration.
+- Safe authorization failures.
+- Protection against cross-user access.
+- Protection against cross-company access.
+- Safe handling of stale requests.
+- Private data excluded from logs.
+- No secrets committed to Git.
+- No real personal information in seed data.
+- Appropriate private-response cache controls.
+- Expiring private file access if file uploads are later introduced.
+
+Before granting case access, evaluate relevant conditions:
+
+- Authenticated identity.
+- Account role.
+- Company membership.
+- Current participant relationship.
+- Current connection eligibility.
+- Current company verification.
+- Current terms acceptance.
+- Valid consent scope.
+- Current referral state.
+- Current disclosure version.
+- Revocation and withdrawal state.
+
+Test that:
+
+- A candidate cannot see another candidate's private data.
+- A referrer cannot read unauthorized applications.
+- An intermediary cannot inspect unauthorized details.
+- An HR account cannot access another company's applications.
+- Another HR account cannot see a colleague's private priority.
+- A withdrawn application cannot be opened using an old URL.
+- A stale consent cannot authorize edited data.
+- Demo users cannot access real data.
+- Private priority cannot leak through API responses, emails or HTML.
+
+For the first competition loop, avoiding unnecessary file uploads was
+proposed to reduce privacy and deployment complexity.
+
+Do not introduce external data processing without considering privacy
+and approval.

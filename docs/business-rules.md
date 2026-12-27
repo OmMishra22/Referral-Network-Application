@@ -1,0 +1,323 @@
+# Referral policy
+
+Owner decisions from the handover. Recommendations and unresolved details are marked separately. See [decision log](decisions.md).
+
+## Accounts
+
+1. Professional
+2. HR
+
+Candidate, referrer and intermediary are contextual roles within a
+particular referral case.
+
+They are not separate permanent account types.
+
+A Professional can be:
+
+- A candidate in one referral case.
+- A referrer in another referral case.
+- An intermediary in another referral case.
+
+Avoid creating unnecessary additional account types.
+
+Company is an organizational entity.
+
+An HR account is associated with a company through an authorized
+membership.
+
+Real-world company and HR verification still requires a future
+business decision.
+
+For the competition demo, use clearly labelled verified and unverified
+sample companies and HR accounts.
+
+## 8.1 direct referral connections
+
+Candidate → First Referrer → HR
+
+Required accepted connections:
+
+- Candidate and first referrer.
+- First referrer and HR.
+
+The first referrer must be connected to the receiving HR.
+
+An invitation alone does not automatically establish an accepted
+connection unless the agreed connection acceptance process has been
+completed.
+
+## 8.2 two-hop referral connections
+
+Candidate → First Referrer → Second Referrer → HR
+
+The second referrer is also called the intermediary.
+
+Required accepted connections:
+
+- Candidate and first referrer.
+- First referrer and second referrer.
+- Second referrer and HR.
+
+Every adjacent connection in the chain must be accepted.
+
+The second referrer must have an accepted connection with the
+receiving HR.
+
+The first referrer does not need a direct HR connection when a valid
+second referrer is used.
+
+Maximum one intermediary.
+
+There must never be a third referrer in the current product scope.
+
+The intermediary receives only a minimal preview until acceptance.
+
+The exact fields visible to the intermediary after acceptance must
+remain consistent with the candidate's consent.
+
+## 8.3 duplicate ownership and six-month reservation
+
+The first complete, consented application that successfully reaches
+HR reserves the candidate at that company for six months.
+
+The reservation begins when the application actually reaches HR.
+
+It does not begin at initial draft creation, invitation, vouch
+creation or initial consent if the application has not yet reached HR.
+
+The duplicate restriction is based on the combination of:
+
+Candidate + Company
+
+It applies across job roles within that company.
+
+Later attempts during the active reservation should only reveal:
+
+"Already in process"
+
+Do not reveal details of the original application, referrer, HR,
+role, status or other personal information in duplicate responses.
+
+Implement transaction-safe duplicate prevention.
+
+Concurrent attempts must not result in two successful reservations.
+
+Use six calendar months unless a different interpretation is approved.
+
+## 8.4 withdrawal
+
+When a candidate withdraws:
+
+- Stop further access to shared candidate information immediately.
+- Remove the application from active HR review access.
+- Prevent future requests from reading the withdrawn information.
+- Invalidate applicable private access links.
+- Cancel inappropriate pending notifications and actions.
+- Record the withdrawal event.
+- Release the six-month duplicate reservation.
+
+The owner explicitly confirmed that withdrawal releases the
+reservation.
+
+This supersedes the previous planning proposal to retain the
+reservation after withdrawal.
+
+Do not accidentally release another application's reservation.
+
+Preserve only the minimum appropriate audit history under an agreed
+retention policy.
+
+Already viewed information cannot physically be recalled. Explain that
+limitation honestly.
+
+## 8.5 referral limits
+
+Maximum five candidates per job role per referrer.
+
+This is not a global limit of five candidates for an entire job role.
+
+Maximum five open referral cases per referrer across roles.
+
+The exact counting point, slot recycling rules and whether a second
+referrer consumes the same quota require explicit clarification if
+they materially affect the design.
+
+Use transactional enforcement to prevent concurrent over-allocation.
+
+## 8.6 HR private priority
+
+HR assigns a private priority from 1 to 5 to the referrer.
+
+Priority is assigned to the referrer, not to an individual candidate
+or referral case.
+
+Each HR user should maintain their own private priority for a
+referrer.
+
+HR receives referral cases only through accepted connections.
+
+The HR queue is ordered according to the applicable private referrer
+priority.
+
+Recommended interpretation awaiting confirmation where necessary:
+
+- Direct referral uses the first referrer's priority.
+- Two-hop referral uses the final referrer's priority because this
+  person is connected to HR.
+- Higher priority appears first.
+- Default priority and tie-breaking rules should be explicitly
+  documented before implementation.
+
+Priority must never be available to other users.
+
+Do not expose it through:
+
+- Candidate screens.
+- Referrer screens.
+- Intermediary screens.
+- Other HR accounts.
+- Shared API responses.
+- Shared DTOs.
+- Email.
+- Notifications.
+- Shared timelines.
+- Logs.
+- Analytics events accessible to others.
+- HTML source or hidden frontend values delivered to unauthorized
+  users.
+- Queue position displayed to candidates.
+
+Use server-side access control and separate owner-only projections.
+
+## 8.7 consent
+
+No candidate personal data reaches a company before valid consent.
+
+Before submission the candidate must clearly understand:
+
+- Who receives the information.
+- Which company receives the information.
+- Which HR representative receives the information.
+- Which intermediary is involved, if applicable.
+- What information each recipient receives.
+- Which version of the application is being shared.
+- Which vouch is being shared.
+
+Changing who receives the information requires new consent.
+
+Changing what is shared requires new consent.
+
+Changing a submitted referral requires fresh consent.
+
+An old consent must not authorize modified data or a modified
+recipient list.
+
+Use immutable disclosure snapshots or equivalent versioning.
+
+The recommended approach is to suspend access to the superseded
+disclosure immediately and request consent for the new version.
+
+The exact re-review state and reservation behavior for edited
+applications must be defined before implementation.
+
+Withdrawal must stop access and release the reservation.
+
+## 8.8 company and HR verification
+
+For the competition:
+
+- Use synthetic sample companies.
+- Seed verified sample companies.
+- Seed sample HR representatives.
+- Include pending or unverified examples when useful for demonstrating
+  access restrictions.
+- Label the verification as sample/demo verification.
+
+For a real startup:
+
+The company and HR verification process is still undecided.
+
+Do not claim that a real verification infrastructure exists.
+
+Potential future verification mechanisms can be evaluated separately.
+
+A referrer may invite an HR contact who is not yet on the platform.
+
+An invited or unverified HR contact must see only a safe summary until
+company verification and applicable terms acceptance are completed.
+
+The summary must not leak candidate personal data.
+
+A verified company alone does not automatically grant access to a
+candidate.
+
+Valid consent, accepted connections and case authorization are still
+required.
+
+## 8.9 expiry and reminders
+
+Original invitation expiry:
+
+7 days if the invitation has not been accepted.
+
+Accepted invitation with unfinished vouch:
+
+The applicant must have a one-time reminder option.
+
+If the referrer accepts but does not complete the vouch, the invitation
+or associated pending referral should expire after 10 days of
+inactivity.
+
+The earlier proposed seven-day timeout for an accepted unfinished
+draft is superseded by the owner's 10-day inactivity rule.
+
+Consent expiry:
+
+5 days.
+
+Intermediary acceptance expiry:
+
+3 days.
+
+Recommended implementation:
+
+- Store deadlines server-side.
+- Use UTC timestamps.
+- Enforce deadlines at request time.
+- Use scheduled background processing for expiry and notifications.
+- Do not rely solely on background jobs.
+- Prevent repeated reminder abuse.
+
+Clarify which meaningful actions reset the 10-day inactivity clock.
+
+Do not assume that opening a page or sending a reminder automatically
+resets the deadline without agreement.
+
+## 8.10 other referral restrictions
+
+No self-referral.
+
+No reciprocal referral within six months.
+
+Maximum one intermediary.
+
+No invalid participant overlap within a case.
+
+No unauthorized access to another candidate's case.
+
+No unauthorized access across company boundaries.
+
+No submission to HR through an unaccepted connection.
+
+No submission against a closed role.
+
+No duplicate reservation for the same candidate and company.
+
+No application progression through unsupported state transitions.
+
+The recommended interpretation for reciprocal referrals is to check
+reverse candidate/referrer relationships across companies for six
+calendar months from successful HR submission.
+
+Confirm edge cases involving intermediary participation before
+implementing them.

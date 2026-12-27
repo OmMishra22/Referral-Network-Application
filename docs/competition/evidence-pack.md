@@ -1,0 +1,27 @@
+# Codex Evidence Pack
+
+The owner supplied the following rubric and deliverables. Verify the
+[contest rules](https://www.geeksforgeeks.org/build-with-codex-access-code),
+original-idea eligibility, allowed start date, deadline, rights and publication
+permissions before submission. The PDF is planning material.
+
+| Criterion | Points | Evidence to inspect |
+|---|---:|---|
+| Lifecycle coverage and depth | 30 | [Plan](../../PLANS.md), [progress](../progress.md), [verification](../testing.md) |
+| Codex capability use and fit | 25 | [Activity log](codex-usage.md) |
+| Model and reasoning-effort discipline | 20 | [Model records](model-decisions.md) |
+| Working result and engineering craft | 15 | [Release checklist](../deployment.md), [demo rehearsal](demo-script.md), runtime proof pending |
+| Problem worth solving and originality | 10 | [Product](../../README.md), [owner interventions](human-interventions.md) |
+
+Submission needs a public repository with genuine history and AGENTS.md, this pack
+with stage and model evidence, and a working URL or runnable release. Public access,
+the working result and submission are unverified.
+
+## Evidence protocol
+
+For each milestone append dated entries with objective, prompt excerpt, capability,
+visible model and effort, selection rationale, alternatives, result, human correction,
+files, commit or PR, command, observed output, failure and fix, limitations and
+sanitized demo references. Use synthetic examples. Never reconstruct unavailable settings.
+Link actual test reports, review, debugging, integration, performance, deployment and
+final evaluation as they occur. A planned test is not evidence of execution.

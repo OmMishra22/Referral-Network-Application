@@ -1,0 +1,41 @@
+# Referral Network delivery plan
+
+Milestone 1 is underway. The [checkpoint](docs/progress.md) identifies what exists.
+The [owner decisions](docs/decisions.md) govern the [full policy](docs/business-rules.md).
+The original 25-day estimate assumed 54–71 hours. Rebase it on the confirmed deadline
+without consuming the final three days. See [scope by tier](docs/scope.md) and
+[full exit criteria](docs/milestones.md).
+
+| Days | Outcome | Evidence required to close |
+|---|---|---|
+| 1–5 | Runnable foundation | Clean checkout starts, migrations and health pass, sample login persists profile edits after restart, unauthorized role creation fails, rollback works |
+| 6–12 | Direct referral | Candidate → referrer → HR works with accepted edges, first-hand vouch and versioned preview. Withdrawal denies old URLs and releases ownership |
+| 13–18 | Complete Tier 1 | Two-hop route, private queue, deadlines, limits, duplicate races, notifications and recovery tested with isolated personas |
+| 19–22 | Freeze and harden | Uncoached walkthrough, mobile and keyboard checks, measured performance and permission regression suite |
+| 23–25 | Submit | Verify public access and rights, rehearse four minutes, reproduce release, reconcile evidence against commits |
+
+## Design to implement after approval
+
+One Java modular monolith with Identity, Hiring, Network, Referrals and Inbox.
+Keep business decisions in server commands. Render only recipient-specific projections.
+The [architecture and state paths](docs/architecture/README.md) and
+[data model](docs/database/README.md) are proposals. A case version binds its participants,
+vouch and disclosure. One delivery transaction checks eligibility, takes the company
+reservation, updates quotas and records history and outbox events.
+
+Draft → awaiting consent → optional intermediary acceptance → submitted → under review
+→ shortlisted → interview → offer → joined. Declined, expired, rejected, withdrawn,
+duplicate and closed are distinct outcomes. Define exact actor and state guards before coding.
+
+Map the [HTTP commands](docs/api/README.md) to the [screens and recovery paths](docs/design/README.md).
+Start with login, profile, verified company and role creation. Then implement the action inbox,
+disclosure preview, trust chain, HR review and timeline. Every wait shows the responsible
+participant, deadline where applicable and a safe next action.
+
+## Risks and controls
+
+- Prevent disclosure leaks with [authorization checks](docs/security.md) on every read, link and command.
+- Exercise race conditions on MySQL and stale sessions in the [test plan](docs/testing.md).
+- Resolve quota, edit and closure semantics before encoding affected transitions.
+- Keep hosting at ₹0 with a [runnable release fallback](docs/deployment.md). Cut optional tiers first.
+- Confirm competition eligibility, deadline and submission rights before relying on the schedule.
