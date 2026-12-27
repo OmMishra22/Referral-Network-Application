@@ -24,3 +24,12 @@ the competition deadline.
 - `python3 scripts/check_docs.py` detected four missing records and links to them during assembly.
   Added the progress record and evidence files. See the checkpoint below for final checks.
 - No current-session product change, runtime test, screenshot, release or PR is claimed.
+
+### P1 verification checkpoint
+
+[Recovery commit](https://github.com/OmMishra22/Referral-Network-Application/commit/0abe4427e025ca202d886fb521187522314ada68)
+added the planning records and local checker. After completing the four records,
+`python3 scripts/check_docs.py` checked 23 Markdown files and relative file links.
+`git diff --cached --check` returned zero with no whitespace errors.
+After `git push -u origin docs/project-foundation`, `git ls-remote --heads origin`
+matched the full recovery SHA on the topic branch. Main remained at bd408a1.
