@@ -86,3 +86,9 @@ The owner asked for an actionable dashboard and a preview usable alongside
 development. The owner explicitly approved private, persistent synthetic profiles
 for both sample accounts. The resulting demo keeps pending actions, counterparts
 and deadlines visible. Its synthetic case transitions are separate from saved data.
+
+## 12. Reports for both audiences
+
+The owner requested filtered daily, weekly and monthly reports and approved
+private completion history. The signed-in view reports only supported account
+writes. The walkthrough illustrates referral actions using synthetic data.

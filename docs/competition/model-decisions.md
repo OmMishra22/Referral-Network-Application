@@ -11,3 +11,4 @@
 For later entries record the visible model and effort, task risk, alternatives, why the
 selection fit, any switch and its observed impact. Use the [activity log](codex-usage.md)
 for results. Preserve only visible settings and concise decision summaries.
+| P5 · Completion reports | GPT-6 (Codex) | Unavailable | Session default. Checked aggregation with Java and Node tests and reconciled filtered CSV totals in Chromium. |
