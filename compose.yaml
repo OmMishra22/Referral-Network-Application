@@ -1,0 +1,19 @@
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: referral_demo
+      MYSQL_USER: referral
+      MYSQL_PASSWORD: ${SPRING_DATASOURCE_PASSWORD:?Set the demo database password}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set the demo MySQL root password}
+    ports:
+      - "127.0.0.1:3307:3306"
+    volumes:
+      - demo-db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -h127.0.0.1 -u$$MYSQL_USER $$MYSQL_DATABASE -e 'SELECT 1'"]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+volumes:
+  demo-db:

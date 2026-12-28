@@ -1,6 +1,8 @@
 # Security requirements
 
-Design and test obligations. Implementation has not started.
+The loopback-only demo uses two synthetic users, session login, CSRF and a database
+membership check on reads and writes. Its in-memory accounts and shared sample database
+are for one local tester. Use no real data. Remaining items are design and test obligations.
 
 Security is a core feature.
 

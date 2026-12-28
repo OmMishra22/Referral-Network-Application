@@ -16,15 +16,31 @@
 
 See [full policy](business-rules.md) and [prior interventions](competition/human-interventions.md).
 
-## Pending before foundation dependencies
+## D10 · Option A approved on 2026-12-28
 
-React and TypeScript offer richer client state but add a separate build and session integration. Prefer MVC and Thymeleaf with CSS tokens and small JS interactions for one deployment and server-rendered forms. Keep modular boundaries in Java packages. Defer Modulith until a specific verification need arises. This recommendation awaits approval.
+The owner approved Spring Boot MVC, Thymeleaf, CSS and focused JavaScript with
+session security, validation, JPA, MySQL, Flyway, Maven and Docker. The first local
+demo uses JDK 21, Boot 4.2.1, Maven Wrapper 3.9.11 and MySQL 8.4. These versions
+were selected for the compatibility check. No Spring Modulith dependency yet.
+
+| Choice | Value for this project | Cost and mitigation |
+|---|---|---|
+| MVC + Thymeleaf | One build, ordinary HTML forms and a server-rendered disclosure preview. Fits the owner's Java experience. | Full navigation needs a round trip. Add small JS enhancements for the animated trust chain and filters. |
+| Spring Security sessions | Integrated login, CSRF and logout for same-origin forms. | Sessions need shared storage across instances. Check membership and consent again on every protected operation. |
+| JPA + MySQL | Relationships and transactions support a single winning reservation. | ORM queries can over-fetch. Inspect SQL and test locks with real competing MySQL transactions. |
+| Flyway | Repeatable schema history across machines. | Applied migrations need forward fixes or recovery from a tested backup. |
+| Maven + Docker | Wrapper pins the build and Compose supplies an isolated database. | Initial downloads, JVM memory and database startup may strain free hosts. Measure before choosing one. |
+
+React with TypeScript would be stronger for dense interactive dashboards and optimistic
+updates. It adds a front-end toolchain, client state and API contracts. Revisit when
+live collaboration or complex queue interactions justify them. Either client needs
+server authorization and version checks. Keep business policy independent of views.
 
 ## Remaining decisions by implementation need
 
 Resolve each when its first use case requires it. Record the owner’s choice, rationale, affected rules and tests here.
 
-1. Exact technology stack and supported versions.
+1. Recheck supported versions and image compatibility before release.
 
 2. Competition eligibility for an original product.
 

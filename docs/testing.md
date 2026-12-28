@@ -1,7 +1,7 @@
 # Verification plan
 
-Run `python3 scripts/check_docs.py` from the root with Python 3. The remaining checks
-require the future application. Write failing tests before implementation.
+Run `python3 scripts/check_docs.py` from the root with Python 3. Follow the
+[README](../README.md) for policy and MySQL tests. The scenarios below remain planned. Write failing tests before implementation.
 
 | Scenario | Expected observation |
 |---|---|

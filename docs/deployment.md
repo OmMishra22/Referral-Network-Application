@@ -1,6 +1,6 @@
 # Release plan
 
-No release exists. Target a ₹0 Docker Compose package with pinned images, environment
+The [local demo](../README.md) runs a host JVM with a Compose database. No release exists. Target a ₹0 Docker Compose package with pinned images, environment
 configuration, MySQL, Flyway and a health check. Seed resettable synthetic workspaces
 and capture mail locally. Keep real credentials and personal data out of images and logs.
 

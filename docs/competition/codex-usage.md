@@ -33,3 +33,24 @@ added the planning records and local checker. After completing the four records,
 `git diff --cached --check` returned zero with no whitespace errors.
 After `git push -u origin docs/project-foundation`, `git ls-remote --heads origin`
 matched the full recovery SHA on the topic branch. Main remained at bd408a1.
+
+## P2 · 2026-12-28 UTC · Milestone 1
+
+Owner prompt excerpt — “Yes we can continue wirth option A”. The owner also requested
+the trade-offs. See [D10](../decisions.md) and the [implementation](https://github.com/OmMishra22/Referral-Network-Application/commit/36011fc2be402228af20536c78c276ab47019f59).
+Codex used repository inspection, shell builds, Docker Compose, integration testing
+and headless Chromium to check the choice against a real HR action.
+
+- The default runtime lacked javac. A Temurin 21 JDK from the Docker image, a writable
+  Maven cache and session proxy settings enabled compilation. Maven 3.9.11 was checksum verified.
+- The policy test first failed to compile before RolePostingPolicy existed. Web tests
+  then caught a missing roles template and a redirect pattern that did not match /login.
+  Added the view and asserted the exact redirect.
+- `./mvnw '-Dtest=*Test,*IT' verify` with session Maven settings passed all four tests
+  with zero skips. Flyway applied V1 to empty MySQL 8.4. Tests included CSRF rejection,
+  company boundaries, title validation and HTML escaping.
+- Launched the packaged jar twice. Both /health checks returned UP. A session-only
+  Chromium script at 360 px exercised the account form with keyboard input, posted a
+  sample role, checked it after JVM restart, signed out and verified cross-company and
+  professional denial. No horizontal overflow was observed on the checked pages.
+- No hosted CI, public deployment, real accounts, full accessibility audit or load test.

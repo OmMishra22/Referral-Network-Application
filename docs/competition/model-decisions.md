@@ -4,6 +4,7 @@
 |---|---|---|---|
 | P0 · requirements and stack comparison | Unavailable | Unavailable | Prior session settings absent from handover |
 | P1 · repository recovery | GPT-6 (Codex) | Unavailable | Session default. No manual comparison or switch recorded |
+| P2 · Option A and HR posting | GPT-6 (Codex) | Unavailable | Session default. Used execution and browser checks to verify compatibility. |
 
 For later entries record the visible model and effort, task risk, alternatives, why the
 selection fit, any switch and its observed impact. Use the [activity log](codex-usage.md)

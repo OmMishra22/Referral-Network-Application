@@ -1,24 +1,23 @@
 # Resume here
 
-**Milestone 1 · planning recovered, implementation pending.** The previous workspace’s
-untracked plan was unavailable. The clean checkout on work matched the sole remote
-branch main at bd408a1, with only README.md. Its original text remains intact.
-The recovery branch is docs/project-foundation. See [workflow](../CONTRIBUTING.md).
+Milestone 1 is open. The first functional checkpoint is on feature/project-foundation.
+The owner approved [Option A](decisions.md). See the [local runbook](../README.md)
+and [verification record](competition/codex-usage.md).
 
-## Environment observations
+## Current scope
 
-- OpenJDK 21.0.13 and Docker Engine 29.9.2 responded. Maven and Gradle were absent from PATH.
-- [Maven Central](https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-dependencies/4.2.1/spring-boot-dependencies-4.2.1.pom)
-  lists Spring Boot 4.2.1 with Flyway 12.11.0, MySQL connector 26.10.0,
-  Spring Security 7.2.1 and Thymeleaf 3.1.7.RELEASE in dependency management.
-  Spring’s system requirements page returned HTTP 403. Artifact availability alone
-  does not establish compatibility. No versions are pinned or installed by this work.
+- JDK 21, Boot 4.2.1, Maven 3.9.11, Thymeleaf, MVC, Spring Security, validation,
+  JPA, Flyway and MySQL 8.4 worked together locally. Docker runs the database.
+- Two synthetic logins, company-scoped job role posting and recent titles, health check.
+  The HR landing page points to the seeded company. The professional page explains
+  the restriction. Accounts and sessions are in memory.
+- On this cloud machine the default Java installation supplied only a runtime.
+  Use a full JDK 21. Maven needs a writable cache and the managed proxy where required.
+  The session used a workspace JDK, Maven settings and cache outside Git.
 
 ## Next checkpoint
 
-Confirm the foundation choice in [decisions](decisions.md). Verify JDK 21 versus 25,
-build tool, Boot, MySQL LTS, driver, migrations and image compatibility together.
-Proposed dependencies include Maven Wrapper, MVC, Thymeleaf, session security with CSRF,
-validation, JPA, Flyway with MySQL support, Connector/J and Spring test/security support.
-Start with denied role creation and authorized sample HR tests. Follow the
-[Milestone 1 exit criteria](milestones.md). No application, migration, CI run or deployment yet.
+Implement persistent sample profiles and isolated demo workspaces before sharing a
+judge environment. Cover access denial and restart persistence first. Complete the
+[Milestone 1 exit tests](milestones.md), CI, release packaging and rollback rehearsal.
+Real users, real employer verification, referrals and consent are outside this slice.

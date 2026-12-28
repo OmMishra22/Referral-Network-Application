@@ -14,7 +14,13 @@ without consuming the final three days. See [scope by tier](docs/scope.md) and
 | 19–22 | Freeze and harden | Uncoached walkthrough, mobile and keyboard checks, measured performance and permission regression suite |
 | 23–25 | Submit | Verify public access and rights, rehearse four minutes, reproduce release, reconcile evidence against commits |
 
-## Design to implement after approval
+## Current implementation
+
+Option A approved. The first local demo supports sample HR and professional sessions,
+company-scoped role posting, MySQL persistence and a health probe. Next address sample
+profile persistence and judge isolation. Milestone 1 remains open.
+
+## Target architecture
 
 One Java modular monolith with Identity, Hiring, Network, Referrals and Inbox.
 Keep business decisions in server commands. Render only recipient-specific projections.

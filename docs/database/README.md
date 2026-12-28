@@ -1,6 +1,6 @@
 # Proposed persistence model
 
-These are conceptual entities from the previous planning session.
+The [first migration](../../src/main/resources/db/migration/V1__demo_hiring.sql) creates company, demo_hr_membership and job_role for a synthetic demo. The lists below are conceptual entities from planning.
 
 They are not claims about existing database tables or files.
 
