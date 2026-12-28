@@ -58,6 +58,15 @@ appear in the separate browser walkthrough. Start with the nearest actionable
 decision and show who acts next, with a route to the relevant case. Follow the
 [dashboard coverage map](design/dashboard.md) as live workflows become available.
 
+## D13 · Private completion history · 2026-12-28
+
+The owner approved MySQL history for both sample accounts so reports survive
+restarts. Store only an internal ID, the authenticated username, a task type
+and timestamp. Record a changed profile or successful role post within its
+existing transaction. Avoid reconstructing earlier events from current records.
+Restrict reports to the signed-in account. Keep fictional referral activity in
+the browser. Shared sample logins still require isolation before judge access.
+
 ## Remaining decisions by implementation need
 
 Resolve each when its first use case requires it. Record the owner’s choice, rationale, affected rules and tests here.

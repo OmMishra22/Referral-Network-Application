@@ -9,6 +9,11 @@ enter real information. Users of the same sample login share its saved profile.
 The browser-only walkthrough contains public synthetic fixtures. Its role selector
 is a simulation, never an authenticated identity or permission check.
 
+Completion reports derive the username from the session for every read and
+write. A CSV export contains only interval bounds, task labels and counts.
+Anyone sharing a sample login can view that login's activity. Treat exports as
+private and keep synthetic accounts separate from any real data.
+
 Every request must be authorized on the server.
 
 Important controls:

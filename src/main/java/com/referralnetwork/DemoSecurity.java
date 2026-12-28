@@ -31,7 +31,7 @@ class DemoSecurity {
                         .requestMatchers(HttpMethod.GET, "/", "/login", "/index.html", "/assets/**",
                                 "/health", "/api/session").permitAll()
                         .requestMatchers("/error").permitAll()
-                        .requestMatchers("/api/me/profile").authenticated()
+                        .requestMatchers("/api/me/profile", "/api/me/completions").authenticated()
                         .requestMatchers("/companies/*/roles", "/api/companies/*/roles").hasRole("HR")
                         .anyRequest().denyAll())
                 .requestCache(cache -> cache.disable())

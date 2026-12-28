@@ -41,3 +41,7 @@ export const saveProfile = async (csrf: string, profile: Profile): Promise<Profi
     headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf },
     body: JSON.stringify(profile),
   })).json()
+
+export async function completions(from: number, until: number): Promise<import('./reports').Task[]> {
+  return (await request(`/me/completions?from=${from}&until=${until}`)).json()
+}

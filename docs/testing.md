@@ -7,6 +7,13 @@ Run `npm --prefix frontend test` for the synthetic scenario transitions. The Jav
 suite covers anonymous denial, forged owner inputs, CSRF, validation and database
 isolation between the two sample logins. See [dashboard checks](design/dashboard.md).
 
+For reports, run `TZ=America/New_York npm --prefix frontend test` to exercise
+clock changes. Open the portable demo and verify that a completed action adds
+one task to the acting perspective. Select a task type and a bar, then sum the
+CSV counts and compare them with the ring. Repeat at 360 px. On an isolated
+MySQL database, edit one account's profile and post a role as HR. Restart the
+jar and verify that each account sees only its own actions.
+
 | Scenario | Expected observation |
 |---|---|
 | Unverified HR, missing terms, missing edge, stale consent or closed role | No delivery or candidate disclosure |

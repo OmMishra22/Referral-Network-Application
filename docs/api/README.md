@@ -13,6 +13,7 @@ on every POST and PUT. Fetch a fresh session after sign-in or sign-out.
 | POST /api/companies/{companyId}/roles | Same membership check. Accepts JSON with a nonblank title up to 100 characters. Returns 201 and the updated list. |
 | GET /api/me/profile | Signed-in owner only. Returns name, headline, skills and summary. |
 | PUT /api/me/profile | CSRF-protected JSON replacement. Name required (60 characters), headline (100), skills (160) and summary (400). All fields must be strings. Ownership comes only from the session. |
+| GET /api/me/completions?from=…&until=… | Owner-only counts by minute and task type. Epoch milliseconds, inclusive start and exclusive end. Returns an array of {at, type, count} with the earliest matching timestamp per group. Invalid ranges or spans over 64 days return 400. |
 | GET /health | Checks database connectivity and returns UP on success. |
 
 Example valid role payload is `{"title":"Java developer"}`. Invalid input returns

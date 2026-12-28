@@ -2,6 +2,7 @@ package com.referralnetwork.hiring;
 
 import java.util.List;
 
+import com.referralnetwork.activity.Completions;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -22,10 +23,12 @@ class DemoController {
     record NewRole(@NotBlank @Size(max = 100) String title) {}
 
     private final JdbcClient db;
+    private final Completions completions;
     private final JobRoles roles;
 
-    DemoController(JdbcClient db, JobRoles roles) {
+    DemoController(JdbcClient db, JobRoles roles, Completions completions) {
         this.db = db;
+        this.completions = completions;
         this.roles = roles;
     }
 
@@ -69,6 +72,7 @@ class DemoController {
     RoleList post(@PathVariable long companyId, Authentication actor, @Valid @RequestBody NewRole role) {
         checkAccess(actor, companyId);
         roles.save(new JobRole(companyId, role.title().strip()));
+        completions.record(actor, Completions.Task.POST);
         return latestRoles(companyId);
     }
 

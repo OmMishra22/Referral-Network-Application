@@ -1,5 +1,10 @@
 # Proposed persistence model
 
+[V3](../../src/main/resources/db/migration/V3__task_completions.sql) adds indexed
+task history scoped by username and completion time. The event shares the write
+transaction. Profile writes lock the row before comparing normalized values.
+The history excludes profile fields, role titles and walkthrough events.
+
 [V2](../../src/main/resources/db/migration/V2__private_sample_profiles.sql) adds one
 private sample profile per demo username. The login credentials stay outside MySQL.
 There are no referral records in this table.

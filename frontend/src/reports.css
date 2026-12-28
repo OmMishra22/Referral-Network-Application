@@ -1,0 +1,56 @@
+.report-nav { display:flex; gap:20px; border-bottom:1px solid var(--stroke); margin:0 0 22px; }
+.report-nav button { color:var(--sub); border-radius:0; padding:10px 4px 12px; border-bottom:3px solid transparent; }
+.report-nav button[aria-pressed=true] { color:var(--accent); border-color:var(--accent); }
+.report-tools,.report-caption,.frequency,.range,.range span,.report-kicker,.metric-line,.report-foot { display:flex; align-items:center; gap:8px; }
+.report-tools,.report-caption { justify-content:space-between; flex-wrap:wrap; gap:12px; }
+.frequency,.range,.report-tools select { border:1px solid var(--stroke); border-radius:12px; padding:4px; background:var(--paper); }
+.frequency { gap:2px; }
+.frequency button,.range button { color:var(--sub); padding:9px 13px; font-size:13px; border-radius:8px; }
+.frequency button[aria-pressed=true] { background:#08644d; color:white; }
+.range { font-size:14px; font-weight:600; justify-content:space-between; }
+.range button { padding:10px 7px; }
+.range button:disabled { opacity:.35; }
+.report-tools select { color:var(--ink); font-weight:500; font-size:14px; padding:12px; }
+.report-tools .secondary { height:46px; background:var(--paper); }
+.report-caption,.report-help { margin:14px 0; font-size:13px; color:var(--sub); }
+.report-caption button,.slice { color:var(--accent); font-size:13px; }
+.report-grid { display:grid; grid-template-columns:minmax(0,2fr) minmax(295px,1fr); gap:20px; }
+.report-card { padding:26px; border:1px solid var(--stroke); background:var(--paper); border-radius:20px; }
+.trend { display:flex; flex-direction:column; color:#fff; background:radial-gradient(ellipse at 90% 5%,#206a52,transparent 70%),#0b4035; }
+.report-kicker { font-weight:600; color:#dcf9c0; }
+.metric-line { gap:18px; margin-top:6px; }
+.metric-line b { font-size:44px; letter-spacing:-.05em; line-height:1.2; }
+.metric-line span,.report-foot { font-size:13px; color:#d2e8df; }
+.plot { display:flex; justify-content:space-evenly; height:164px; flex:1 0 164px; margin:20px 0 38px; border-bottom:1px solid #ffffff55; background:repeating-linear-gradient(to top, transparent 0 calc(25% - 1px), #ffffff1c calc(25% - 1px) 25%); }
+.plot button { height:100%; position:relative; align-items:end; flex:1; border-radius:0; font-size:12px; }
+.plot button:focus-visible { outline-color:white; }
+.stick { position:relative; display:block; background:#98e7bf; width:70%; max-width:50px; border-radius:6px 6px 0 0; }
+.plot button:enabled:is(:hover,:focus-visible,[aria-pressed=true]) .stick { background:#ffd586; }
+.plot small,.stick strong { position:absolute; left:50%; transform:translateX(-50%); font-size:12px; }
+.plot small { top:calc(100% + 6px); font-weight:500; }
+.stick strong { bottom:calc(100% + 2px); }
+.plot:has(button:nth-child(28)) small,.plot:has(button:nth-child(28)) strong { font-size:10px; }
+.report-foot { padding-top:16px; border-top:1px solid #ffffff2b; }
+.mix h2 { font-size:19px; }
+.type-ring { margin:18px auto; width:145px; aspect-ratio:1; border-radius:50%; display:grid; place-items:center; }
+.type-ring div { display:flex; align-items:center; justify-content:center; flex-direction:column; width:78%; height:78%; border-radius:50%; background:var(--paper); font-size:12px; color:var(--sub); }
+.type-ring strong { font-size:32px; color:var(--ink); line-height:1.1; }
+.type-row { width:100%; padding:10px 0; text-align:left; font-size:13px; }
+.type-row:hover,.type-row[aria-pressed=true] { color:var(--accent); text-decoration:underline; }
+.type-row i { width:10px; height:10px; border-radius:50%; }
+.type-row small { color:var(--sub); margin-left:auto; font-size:12px; }
+.type-row strong { min-width:23px; text-align:right; }
+@media (max-width:940px) {
+  .report-grid { grid-template-columns:minmax(0,1fr); }
+}
+@media (max-width:670px) {
+  .report-card { padding:18px 14px; }
+  .frequency,.range { width:100%; }
+  .frequency button { flex:1; }
+  .report-tools select { min-width:0; flex:1; }
+  .report-tools .secondary { font-size:12px; padding:0 8px; }
+  .plot:has(button:nth-child(28)) button:not(:nth-child(5n+1)) small { display:none; }
+  .plot:has(button:nth-child(28)) strong { font-size:9px; }
+  .plot small { font-size:11px; }
+  .plot { flex-basis:130px; }
+}

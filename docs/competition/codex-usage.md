@@ -105,3 +105,26 @@ See D12 in the [decision log](../decisions.md).
   Added a generic 400 response for invalid request bodies. All nine Java tests
   passed again, including assertions on the error contract. The final test log
   contained no rejected values or sample validation strings.
+
+## P5 · 2026-12-28 UTC · Milestone 1
+
+Owner prompt excerpt — “monthly/weekly/daily reports based on the filtered data”.
+The owner approved private task and timestamp history for both sample logins.
+See [D13](../decisions.md) and the [implementation](https://github.com/OmMishra22/Referral-Network-Application/commit/14a290c93279d9d3a2f657139a49830cd1d6c4d3).
+
+- Began with failing tests for the missing API and report logic. Corrected a
+  calendar fixture that had used Sunday for the next Monday boundary.
+- `TZ=America/New_York npm --prefix frontend test` passed nine tests including
+  clock changes, leap days, grouped counts, selection and expiry. The TypeScript
+  check and `npm --prefix frontend run build` passed. Vite estimated 81.54 kB
+  gzip for initial JS and 6.06 kB for the dashboard chunk.
+- Maven Wrapper `'-Dtest=*Test,*IT' clean verify` passed 11 tests with zero skipped
+  on isolated MySQL, including forged owner, denied role post and unchanged
+  profile cases. The packaged application preserved one new profile change
+  for Professional and one post for HR across restarts in that test database.
+- Session-only Chromium checks exercised the portable HTML over loopback HTTP,
+  changing roles and periods, inbox and task filters, bar selection, CSV sums,
+  reload, keyboard control and 360 px layout. No external assets were needed.
+  Direct local file navigation remains restricted in managed Chrome.
+- Verified both logins, the walkthrough and the health probe through Vite on
+  port 5173. No hosted URL, public release or isolated judge accounts yet.
