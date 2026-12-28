@@ -2,7 +2,7 @@
 
 Spring Security manages the session cookie. Use the same origin and fetch the
 current CSRF token from the session before posting. Send it in `X-CSRF-TOKEN`
-on every POST. Fetch a fresh session after sign-in or sign-out.
+on every POST and PUT. Fetch a fresh session after sign-in or sign-out.
 
 | Method and path | Contract |
 |---|---|
@@ -11,6 +11,8 @@ on every POST. Fetch a fresh session after sign-in or sign-out.
 | POST /api/logout | Ends the session and returns 204. |
 | GET /api/companies/{companyId}/roles | HR member only. Returns company name and latest ten titles in descending ID order. |
 | POST /api/companies/{companyId}/roles | Same membership check. Accepts JSON with a nonblank title up to 100 characters. Returns 201 and the updated list. |
+| GET /api/me/profile | Signed-in owner only. Returns name, headline, skills and summary. |
+| PUT /api/me/profile | CSRF-protected JSON replacement. Name required (60 characters), headline (100), skills (160) and summary (400). All fields must be strings. Ownership comes only from the session. |
 | GET /health | Checks database connectivity and returns UP on success. |
 
 Example valid role payload is `{"title":"Java developer"}`. Invalid input returns

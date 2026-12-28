@@ -1,19 +1,22 @@
 import { useEffect, useState, type SubmitEvent } from 'react'
-import { BriefcaseBusiness, Building2, CircleCheck, Plus, UserRound } from 'lucide-react'
+import { BriefcaseBusiness, Building2, CircleCheck, Plus } from 'lucide-react'
+import { ProfilePanel, TourCard } from './ProfilePanel'
 import { ApiError, listRoles, postRole, type Listing } from './api'
 
-export function Professional() {
-  return <section className="card profile">
-    <UserRound className="symbol"/>
-    <p className="eyebrow">Sample data</p>
-    <h1>Professional account</h1>
-    <p className="muted mt-4">Only a company’s HR team can post jobs. To try it, sign out
-      and select the HR sample account for Maple Studio.</p>
+export function Professional({ csrf }: { csrf: string }) {
+  return <section className="workspace w-full">
+    <p className="eyebrow">My workspace</p>
+    <h1 className="mb-6">Professional account</h1>
+    <div className="grid md:grid-cols-2 gap-5">
+      <ProfilePanel csrf={csrf}/>
+      <TourCard/>
+    </div>
   </section>
 }
 
 export function Hiring({ csrf }: { csrf: string }) {
   const [listing, setListing] = useState<Listing>()
+  const [search, setSearch] = useState('')
   const [title, setTitle] = useState('')
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
@@ -32,6 +35,7 @@ export function Hiring({ csrf }: { csrf: string }) {
     try {
       setListing(await postRole(csrf, title.trim()))
       setTitle('')
+      setSearch('')
       setMessage('Role posted.')
     } catch (cause) {
       if (cause instanceof ApiError && [401, 403].includes(cause.status)) {
@@ -48,6 +52,7 @@ export function Hiring({ csrf }: { csrf: string }) {
   if (!listing) return error ? <p role="alert">{error} <a href="/">Reload</a></p>
     : <p role="status">Loading roles…</p>
 
+  const visible = listing.titles.filter(role => role.toLowerCase().includes(search.trim().toLowerCase()))
   return <section className="workspace w-full">
     <div className="flex items-center gap-4 mb-8">
       <Building2 className="symbol"/>
@@ -63,6 +68,8 @@ export function Hiring({ csrf }: { csrf: string }) {
             setTitle(e.target.value)
             setMessage('')
           }}/>
+        {title.trim() && listing.titles.some(role => role.toLowerCase() === title.trim().toLowerCase()) &&
+          <p role="status" className="hint mt-2">This title appears in the latest roles. Check before posting again.</p>}
         <button className="primary mt-5 w-full" disabled={busy || !title.trim()}>
           <Plus size={18}/>{busy ? 'Posting…' : 'Post role'}
         </button>
@@ -73,13 +80,18 @@ export function Hiring({ csrf }: { csrf: string }) {
       </form>
       <div className="card block-panel min-w-0">
         <h2>Latest roles</h2>
+        <input type="search" aria-label="Find a recent role" className="mt-3"
+          placeholder="Search the latest 10 roles" value={search} onChange={e => setSearch(e.target.value)}/>
+        {listing.titles.length > 0 && !visible.length && <p className="hint mt-3">No recent roles match.</p>}
         {!listing.titles.length ? <p className="muted mt-2">Your first role will appear here.</p>
-          : <ol className="mt-4">{listing.titles.map((name, index) =>
+          : <ol className="mt-4">{visible.map((name, index) =>
             <li key={index} className="flex items-center gap-3 py-4">
               <BriefcaseBusiness size={19} className="shrink-0"/>
               <span className="wrap-anywhere">{name}</span>
             </li>)}</ol>}
       </div>
+      <ProfilePanel csrf={csrf}/>
+      <TourCard/>
     </div>
   </section>
 }

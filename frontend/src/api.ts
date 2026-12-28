@@ -32,3 +32,12 @@ const roles = '/companies/1/roles'
 export const listRoles = async (): Promise<Listing> => (await request(roles)).json()
 export const postRole = async (csrf: string, title: string): Promise<Listing> =>
   (await post(roles, csrf, JSON.stringify({ title }))).json()
+
+export type Profile = { name: string; headline: string; skills: string; summary: string }
+export const loadProfile = async (): Promise<Profile> => (await request('/me/profile')).json()
+export const saveProfile = async (csrf: string, profile: Profile): Promise<Profile> =>
+  (await request('/me/profile', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf },
+    body: JSON.stringify(profile),
+  })).json()

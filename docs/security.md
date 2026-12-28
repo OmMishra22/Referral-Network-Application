@@ -4,7 +4,10 @@ The loopback-only demo uses two synthetic users, session login, CSRF and a datab
 membership check on reads and writes. Its in-memory accounts and shared sample database
 are for one local tester. Use no real data. Remaining items are design and test obligations.
 
-Security is a core feature.
+Profile reads and writes derive the owner from the authenticated session. Do not
+enter real information. Users of the same sample login share its saved profile.
+The browser-only walkthrough contains public synthetic fixtures. Its role selector
+is a simulation, never an authenticated identity or permission check.
 
 Every request must be authorized on the server.
 
