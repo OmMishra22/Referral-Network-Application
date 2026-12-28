@@ -128,3 +128,24 @@ See [D13](../decisions.md) and the [implementation](https://github.com/OmMishra2
   Direct local file navigation remains restricted in managed Chrome.
 - Verified both logins, the walkthrough and the health probe through Vite on
   port 5173. No hosted URL, public release or isolated judge accounts yet.
+
+## P6 · 2026-12-28 UTC · Milestone 1
+
+The owner reported a blocked loopback URL and requested a clearer README,
+automated checks, realistic routing and visual exports. See [D14 and D15](../decisions.md).
+
+- Restarted the existing database and packaged backend after the environment
+  changed. Checked the UI and health response on the configured preview port
+  with the assigned host. The owner must be signed in to use the preview.
+- The [first CI run](https://github.com/OmMishra22/Referral-Network-Application/actions/runs/52301800275)
+  passed for the workflow and README checkpoint. It used an ephemeral MySQL
+  database, Java 21 and Node 24. Later changes trigger fresh checks.
+- Wrote tests for the missing request flow and hold handling before implementing
+  the [walkthrough](https://github.com/OmMishra22/Referral-Network-Application/commit/f1b2a040e7dffa73a9080b0cbdf11330a11fbbe0).
+  Two hold tests failed before the hold logic existed.
+  `TZ=America/New_York npm --prefix frontend test` passed all 13 tests.
+  `npm --prefix frontend run build` passed type checking and bundling.
+- Session-only Chromium checks exercised both routes, minimal intermediary
+  visibility, the invite preview, hold, resume, HR rejection, shortlisting and
+  360 px layout. Inspected a one-page PDF with both charts and selected interval.
+  No real email, public deployment or signed-in referral delivery was attempted.
