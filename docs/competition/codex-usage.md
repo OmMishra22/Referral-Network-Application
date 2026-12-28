@@ -54,3 +54,25 @@ and headless Chromium to check the choice against a real HR action.
   sample role, checked it after JVM restart, signed out and verified cross-company and
   professional denial. No horizontal overflow was observed on the checked pages.
 - No hosted CI, public deployment, real accounts, full accessibility audit or load test.
+
+## P3 · 2026-12-28 UTC · Milestone 1
+
+Owner prompt — “Okay please go ahead with the updated tech stack and do the changes”.
+[Decision D11](../decisions.md) records why the owner chose React over continuing
+with server-rendered views. Codex used Git inspection to reconcile branches,
+wrote API tests before adapting Spring Security and MVC, and built a typed UI
+with a single same-origin deployment. See [402bbf4](https://github.com/OmMishra22/Referral-Network-Application/commit/402bbf43503ebac382fe6693d92822664a7d87bf).
+
+- The four new API tests failed against the previous HTML endpoints. The replacement
+  endpoints passed them. A further integration check covers the packaged UI entry point.
+- `./scripts/verify.sh` with cloud Maven settings installed locked packages, type-checked
+  TypeScript, built Vite assets and passed 7 Java tests (2 policy, 5 MySQL integration,
+  zero skipped). Vite estimated initial JS at 75.26 kB gzip. The jar contained index.html
+  and built JS/CSS without Thymeleaf. The documentation checker passed again with the
+  new frontend README included (24 files).
+- Session-only headless Chromium checks passed on the packaged application and Vite
+  proxy. Exercised wrong password, account selection by keyboard, login, logout,
+  cross-company and professional denials, 360 px layout, reduced motion and theme toggle.
+  A posted title containing angle brackets rendered as text and survived a JVM restart.
+- This evidence covers a local sample. No independent accessibility audit, production
+  deployment, performance benchmark or complete referral journey is claimed.
