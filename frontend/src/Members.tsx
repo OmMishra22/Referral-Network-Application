@@ -1,9 +1,9 @@
 import { useEffect, useState, type SubmitEvent } from 'react'
 import { ArrowRight, Mail, ShieldCheck } from 'lucide-react'
-import { ApiError, login, register } from './api'
+import { ApiError, login, register, mailbox, type Mailbox } from './api'
 import network from './network.svg'
 
-export function MemberLogin({ csrf }: { csrf: string }) {
+export function MemberLogin({ csrf, google }: { csrf: string; google: boolean }) {
   const [signup, setSignup] = useState(location.hash === '#signup')
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
@@ -50,6 +50,11 @@ export function MemberLogin({ csrf }: { csrf: string }) {
       <p className="eyebrow">Professional account</p>
       <h1>{signup ? 'Create your account' : 'Welcome back'}</h1>
       <p className="muted mt-2">Private pilot · Use test details only.</p>
+      {google && <>
+        <a className="secondary block text-center mt-5" href="/api/authorize/google">Continue with Google</a>
+        <p className="hint mt-2">Google creates a separate professional profile on first sign-in.</p>
+        {location.search === '?google=failed' && <p role="alert">Google sign-in could not be completed.</p>}
+      </>}
       <form onSubmit={submit} key={String(signup)}>
         <label className="block mt-6">Username
           <input className="mt-2" name="username" autoComplete="username" required
@@ -79,5 +84,59 @@ export function InviteCard() {
     <input className="mt-4" aria-label="Signup link" readOnly value={url} onFocus={e => e.target.select()}/>
     <a className="success flex items-center gap-2 mt-5" href={'mailto:?subject=Join%20Referral%20Network&body=' +
       encodeURIComponent('Create a professional account on Referral Network: ' + url)}><Mail size={18}/>Draft invitation email</a>
+  </article>
+}
+
+export function TestEmail({ csrf }: { csrf: string }) {
+  const [box, setBox] = useState<Mailbox>()
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [open, setOpen] = useState(false)
+  useEffect(() => {
+    mailbox(csrf).then(setBox).catch(() => setError('Unable to load the test mailbox.'))
+  }, [csrf])
+
+  async function submit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (busy) return
+    const form = new FormData(event.currentTarget)
+    setBusy(true)
+    setError('')
+    try {
+      setBox(await mailbox(csrf, form.has('code') ? { code: String(form.get('code')) }
+        : { address: String(form.get('address')) }))
+      setOpen(false)
+    } catch {
+      setError('Check the address or code. Request another code if it expired.')
+      mailbox(csrf).then(setBox).catch(() => {})
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return <article className="card block-panel">
+    <h2>Email verification</h2>
+    <p className="hint mt-2">Local test mailbox only. No external email is sent.</p>
+    {box?.verified ? <p className="success mt-4" role="status">Test address confirmed · {box.address}</p> : <>
+      <form onSubmit={submit}>
+        <label className="block mt-4">Test address
+          <input className="mt-2" type="email" name="address" required defaultValue={box?.address ?? 'trial@example.test'}
+            pattern="[a-zA-Z0-9._+\-]+@example\.test"/>
+        </label>
+        <button className="secondary mt-3" disabled={busy || !box}>{box?.testCode ? 'Replace code' : 'Send test code'}</button>
+      </form>
+      {box?.testCode && <>
+        <button className="success mt-4" onClick={() => setOpen(!open)}>{open ? 'Close' : 'Open'} test mailbox</button>
+        {open && <p className="mt-2">Code for {box.address} · <strong>{box.testCode}</strong></p>}
+        <form onSubmit={submit} key={box.testCode}>
+          <label className="block mt-4">8-digit code
+            <input className="mt-2" name="code" inputMode="numeric" pattern="[0-9]{8}" required maxLength={8}/>
+          </label>
+          <p className="hint mt-2">Valid for ten minutes and five attempts.</p>
+          <button className="primary mt-3" disabled={busy}>Confirm test address</button>
+        </form>
+      </>}
+    </>}
+    {error && <p role="alert">{error}</p>}
   </article>
 }

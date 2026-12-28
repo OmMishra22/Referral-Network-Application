@@ -1,4 +1,4 @@
-import { InviteCard } from './Members'
+import { InviteCard, TestEmail } from './Members'
 import { useEffect, useState, type ReactNode, type SubmitEvent } from 'react'
 import { BriefcaseBusiness, Building2, CircleCheck, Plus } from 'lucide-react'
 import { ProfilePanel, TourCard } from './ProfilePanel'
@@ -21,7 +21,7 @@ export function Professional({ csrf, members }: { csrf: string; members: boolean
     <WorkspaceTabs scope="Professional">
       <div className="grid md:grid-cols-2 gap-5">
         <ProfilePanel csrf={csrf}/>
-        {members ? <InviteCard/> : <TourCard/>}
+        {members ? <div className="grid gap-5"><TestEmail csrf={csrf}/><InviteCard/></div> : <TourCard/>}
       </div>
     </WorkspaceTabs>
   </section>

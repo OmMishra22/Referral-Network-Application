@@ -5,6 +5,8 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import com.referralnetwork.identity.GoogleAccounts;
+import org.springframework.beans.factory.ObjectProvider;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpMethod;
 import org.springframework.beans.factory.annotation.Value;
@@ -49,13 +51,26 @@ class DemoSecurity {
     }
 
     @Bean
-    SecurityFilterChain demo(HttpSecurity http) throws Exception {
+    SecurityFilterChain demo(HttpSecurity http, ObjectProvider<GoogleAccounts> identities,
+                             @Value("${PILOT_PUBLIC_ORIGIN:}") String origin) throws Exception {
+        GoogleAccounts google = identities.getIfAvailable();
+        if (google != null) {
+            http.oauth2Login(oauth -> oauth.loginPage("/login")
+                .authorizationEndpoint(endpoint -> endpoint.baseUri("/api/authorize"))
+                .redirectionEndpoint(endpoint -> endpoint.baseUri("/api/google/callback"))
+                .userInfoEndpoint(info -> info.oidcUserService(request -> {
+                    var token = request.getIdToken();
+                    return GoogleAccounts.principal(google.resolve(token.getSubject(), token.getEmailVerified()), token);
+                }))
+                .successHandler((req, res, actor) -> res.sendRedirect(origin + "/"))
+                .failureHandler((req, res, error) -> res.sendRedirect(origin + "/login?google=failed")));
+        }
         return http.authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.GET, "/", "/login", "/index.html", "/assets/**",
                                 "/health", "/api/session").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/register").permitAll()
                         .requestMatchers("/error").permitAll()
-                        .requestMatchers("/api/me/profile", "/api/me/completions").authenticated()
+                        .requestMatchers("/api/me/profile", "/api/me/completions", "/api/me/email", "/api/me/email/confirm").authenticated()
                         .requestMatchers("/companies/*/roles", "/api/companies/*/roles").hasRole("HR")
                         .anyRequest().denyAll())
                 .requestCache(cache -> cache.disable())

@@ -34,7 +34,7 @@ function App() {
       setUser(current)
       const path = !current.persona ? '/login' : current.persona === 'hr' ? '/companies/1/roles' : '/'
       history.replaceState(null, '', path + location.hash)
-    }).catch(() => currentScreen && setError('Unable to connect to the demo.'))
+    }).catch(() => currentScreen && setError('Account services are unavailable. No sign-in details were sent.'))
     return () => { currentScreen = false }
   }, [demo])
 
@@ -73,13 +73,20 @@ function App() {
         </button>}
       </div>
     </header>
-    {error && <p role="alert" className="mx-auto text-center">{error} <a href="/">Reload</a></p>}
+    {error && <div role="alert" className="card mx-auto max-w-lg mt-12 p-8">
+      <h1>{user ? 'Session issue' : 'Unable to connect'}</h1>
+      <p className="muted mt-3">{error}</p>
+      <div className="flex flex-wrap gap-4 mt-5">
+        <a className="secondary" href="/">Try again</a>
+        {!user && <a className="success self-center" href="#demo">Explore fictional cases →</a>}
+      </div>
+    </div>}
     <main className="flex flex-1 items-center justify-center">
       {demo ? <Suspense fallback={<p>Loading sample cases…</p>}><Dashboard/></Suspense>
         : !user ? !error && <p role="status">Connecting…</p>
         : user.persona === 'hr' ? <Hiring csrf={user.csrf}/>
         : user.persona === 'professional' ? <Professional csrf={user.csrf} members={user.members}/>
-        : user.members ? <MemberLogin csrf={user.csrf}/>
+        : user.members ? <MemberLogin google={user.google} csrf={user.csrf}/>
         : <SignIn csrf={user.csrf}/>}
     </main>
   </div>

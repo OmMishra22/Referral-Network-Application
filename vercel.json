@@ -1,6 +1,11 @@
 {
   "framework": null,
   "installCommand": "npm --prefix frontend ci",
-  "buildCommand": "npm --prefix frontend run check && npm --prefix frontend test && mkdir -p walkthrough && npm --prefix frontend run walkthrough -- ../walkthrough/index.html",
-  "outputDirectory": "walkthrough"
+  "buildCommand": "npm --prefix frontend test && npm --prefix frontend run build",
+  "outputDirectory": "frontend/dist",
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "/api/relay?endpoint=:path*" },
+    { "source": "/login", "destination": "/index.html" },
+    { "source": "/companies/:id/roles", "destination": "/index.html" }
+  ]
 }
