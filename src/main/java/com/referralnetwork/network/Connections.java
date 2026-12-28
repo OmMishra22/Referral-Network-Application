@@ -1,0 +1,89 @@
+package com.referralnetwork.network;
+
+import java.security.Principal;
+import java.time.Duration;
+import java.util.List;
+import com.referralnetwork.activity.Completions;
+import org.springframework.context.annotation.Profile;
+import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+
+@Profile("members")
+@RestController
+class Connections {
+    private final JdbcTemplate db;
+    private final Completions completions;
+
+    Connections(JdbcTemplate db, Completions completions) {
+        this.db = db;
+        this.completions = completions;
+    }
+
+    record Contact(String peer, String name, String headline, Long company, String status) {}
+    record Change(String peer, String action) {}
+    record Pair(String a, String b) {
+        static Pair of(String user, String peer) {
+            if (peer == null || !peer.matches("[a-z][a-z0-9_-]{2,49}") || user.equals(peer)
+                    || peer.equals("professional"))
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+            return user.compareTo(peer) < 0 ? new Pair(user,peer) : new Pair(peer,user);
+        }
+    }
+
+    // A canonical key prevents two simultaneous invites from implying acceptance.
+    @PostMapping("/api/connections")
+    @Transactional
+    void change(Principal actor, @RequestBody Change input) {
+        String me = actor.getName();
+        Pair pair = Pair.of(me,input.peer);
+        long now = System.currentTimeMillis();
+        if ("invite".equals(input.action)) {
+            if (db.queryForList("SELECT username FROM sample_profile WHERE username=? FOR UPDATE",
+                    String.class,input.peer).stream().noneMatch(input.peer::equals))
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+            db.update("DELETE FROM member_connection WHERE member_a=? AND member_b=? AND NOT accepted AND expires_ms<=?",
+                    pair.a,pair.b,now);
+            try {
+                db.update("INSERT INTO member_connection(member_a,member_b,sender,expires_ms) VALUES (?,?,?,?)",
+                        pair.a,pair.b,me,now+Duration.ofDays(7).toMillis());
+            } catch (org.springframework.dao.DuplicateKeyException duplicate) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT);
+            }
+        } else {
+            String sql = switch (String.valueOf(input.action)) {
+                case "accept" -> "UPDATE member_connection SET accepted=true";
+                case "decline" -> "DELETE FROM member_connection";
+                default -> throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+            };
+            if (db.update(sql+" WHERE member_a=? AND member_b=? AND sender<>? AND NOT accepted AND expires_ms>?",
+                    pair.a,pair.b,me,now) != 1)
+                throw new ResponseStatusException(HttpStatus.CONFLICT);
+        }
+        completions.record(actor, Completions.Task.CONNECTION);
+    }
+
+    void requireAccepted(String actor, String peer) {
+        Pair pair = Pair.of(actor,peer);
+        if (db.queryForList("""
+                SELECT member_a FROM member_connection
+                WHERE member_a=? AND member_b=? AND accepted FOR SHARE
+                """,pair.a,pair.b).isEmpty())
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+    }
+
+    List<Contact> contacts(String me, int offset) {
+        return db.query("""
+            SELECT p.username,p.display_name,p.headline,h.company_id,
+              IF(c.accepted,'accepted',IF(c.sender=?,'sent','incoming')) AS state
+            FROM member_connection c
+            JOIN sample_profile p ON p.username=IF(c.member_a=?,c.member_b,c.member_a)
+            LEFT JOIN demo_hr_membership h ON h.username=p.username
+            WHERE (c.member_a=? OR c.member_b=?) AND (c.accepted OR c.expires_ms>?)
+            ORDER BY c.accepted, c.expires_ms DESC,p.username LIMIT 50 OFFSET ?
+            """,(rs,i) -> new Contact(rs.getString(1),rs.getString(2),rs.getString(3),
+                rs.getObject(4,Long.class),rs.getString(5)),me,me,me,me,System.currentTimeMillis(),offset);
+    }
+}

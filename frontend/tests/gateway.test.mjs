@@ -25,3 +25,25 @@ test('proxy forwards only application credentials and never follows redirects', 
   })
   assert.equal(result.status,200)
 })
+
+test('OAuth callback keeps state and code on the private route and drops unrelated query values', async () => {
+  const req = request('google/callback')
+  Object.assign(req.query, { code: 'test', state: 'test', redirect: 'https://other.example' })
+  const response = await proxy(req, config, async (url, options) => {
+    assert.equal(String(url), 'https://private.example/api/google/callback?code=test&state=test')
+    assert.equal(options.redirect, 'manual')
+    return new Response(null, { status: 302 })
+  })
+  assert.equal(response.status, 302)
+})
+
+test('member commands only allow the required methods and limit large bodies to uploads', async () => {
+  const ok = async () => new Response(null, {status:204})
+  for (const endpoint of ['connections','referrals','referrals/act','recover','me/career','me/resume']) {
+    const req = { ...request(endpoint), method:'POST', body:{} }
+    assert.equal((await proxy(req,config,ok)).status,204)
+    assert.equal((await proxy({...req,method:'DELETE'},config,ok)).status,404)
+    req.body = { data:'x'.repeat(20000) }
+    assert.equal((await proxy(req,config,ok)).status,endpoint === 'me/resume' ? 204 : 400)
+  }
+})

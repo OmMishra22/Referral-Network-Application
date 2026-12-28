@@ -164,3 +164,18 @@ account or payment has been provisioned. The owner approved a local test mailbox
 and Spring Security OAuth2 for Google. A Google subject owns its own professional
 profile. Never link an existing password account by matching email. A simulated
 mailbox success has no security privileges.
+
+## D18 · Member pilot · 2026-12-28
+
+The owner chose name, private email, optional mobile, private career sections,
+a PDF résumé and a one-use recovery code saved at signup. Authenticated
+operators review HR requests outside the app. New members have no HR rights.
+For the pilot a member can connect by exact username. Only the display name
+and headline accompany that identity. Use synthetic data.
+
+The initial request names a connected professional, a company and role. A job
+posting or external URL is optional. A request consumes one of five open
+slots until closed or expired. The reverse pair is blocked for six calendar
+months from HR delivery. The proposal fixes the HR contact and vouch.
+Only the named HR recipient may receive the frozen application and selected
+PDF upon approval. Vercel is the only connected hosting service reported.

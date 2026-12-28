@@ -23,10 +23,13 @@ and [verification record](competition/codex-usage.md).
   Use a full JDK 21. Maven needs a writable cache and the managed proxy where required.
   The session used a workspace JDK, Maven settings and cache outside Git.
 
-## Next checkpoint
+## Member pilot and next checkpoint
 
-The members profile supports professional signup, login and invitation links.
-The sample and member installations must have separate databases. GitHub confirms Vercel integration. Configure the private API and database,
-verify Google OAuth with the owner and complete the hosted acceptance checks,
-and implement accepted connections and the direct referral loop. No real user
-data should enter the test installation.
+[Try P9 locally](member-pilot.md) with a separate member database. The Inbox
+appears after connection activity. Direct delivery uses adjacent acceptance,
+a fixed disclosure, candidate consent and a six-month reservation. Recovery
+codes and private PDF copies are stored separately from test mail.
+
+Only Vercel is connected. Verify an approved zero-cost host, persistent MySQL,
+Google OAuth credentials and private proxy access before real onboarding.
+Next implement the intermediary handoff, private HR ordering and outbox.

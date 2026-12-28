@@ -32,7 +32,7 @@ function App() {
     session().then(current => {
       if (!currentScreen) return
       setUser(current)
-      const path = !current.persona ? '/login' : current.persona === 'hr' ? '/companies/1/roles' : '/'
+      const path = !current.persona ? '/login' : current.persona === 'hr' ? `/companies/${current.companyId}/roles` : '/'
       history.replaceState(null, '', path + location.hash)
     }).catch(() => currentScreen && setError('Account services are unavailable. No sign-in details were sent.'))
     return () => { currentScreen = false }
@@ -84,7 +84,7 @@ function App() {
     <main className="flex flex-1 items-center justify-center">
       {demo ? <Suspense fallback={<p>Loading sample cases…</p>}><Dashboard/></Suspense>
         : !user ? !error && <p role="status">Connecting…</p>
-        : user.persona === 'hr' ? <Hiring csrf={user.csrf}/>
+        : user.persona === 'hr' ? <Hiring csrf={user.csrf} members={user.members} company={user.companyId}/>
         : user.persona === 'professional' ? <Professional csrf={user.csrf} members={user.members}/>
         : user.members ? <MemberLogin google={user.google} csrf={user.csrf}/>
         : <SignIn csrf={user.csrf}/>}

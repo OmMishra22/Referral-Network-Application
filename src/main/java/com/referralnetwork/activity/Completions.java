@@ -16,7 +16,7 @@ import org.springframework.web.server.ResponseStatusException;
 @RestController
 public class Completions {
     public enum Task {
-        POST("Role posted"), PROFILE("Profile updated");
+        POST("Role posted"), PROFILE("Profile updated"), CONNECTION("Network action"), REFERRAL("Referral action");
 
         private final String label;
         Task(String label) {

@@ -1,10 +1,11 @@
 # Referral Network
 
-**Local foundation complete · Professional onboarding pilot underway**
+**Local member pilot · Direct referrals now work across signed-in accounts**
 
-The default build uses fictional accounts. An opt-in local pilot supports
-professional signup, login, private profiles and invitation links. Real
-referral delivery, HR approval and public account hosting are pending.
+[Run the Windows / IntelliJ test with three accounts](docs/member-pilot.md).
+Use the `members` profile for signup, recovery, private résumés, approved HR
+access and referrals. Use fictional details only. A live backend, hosted MySQL
+and Google credentials are still needed for the private cloud pilot.
 
 | What you can try | Where the data goes |
 |---|---|
@@ -12,8 +13,7 @@ referral delivery, HR approval and public account hosting are pending.
 | Explore referral decisions, consent, handoffs, withdrawal and reporting | The walkthrough runs in one browser tab with fictional examples. It sends no real applications or invitations. |
 
 There are two account types. A professional can apply for one job, vouch for
-someone else or help connect them with HR. End-to-end referrals between
-signed-in accounts are still planned. Use fictional data only.
+someone else or help connect them with HR. Intermediary routing is still a walkthrough. Use fictional data only.
 
 ## Try the dashboard
 
@@ -116,8 +116,7 @@ script before testing the packaged jar again.
 - `npm --prefix frontend run check` checks frontend types after installation.
 - `./mvnw test` runs the fast policy tests.
 - [Follow a React interaction](frontend/README.md) from the form to the database.
-- [Current API](docs/api/README.md) covers the sample workflow. Full referrals,
-  consent and isolated judge accounts are still planned.
+- [Current API](docs/api/README.md) covers the sample workflow. See the [pilot flow](docs/member-pilot.md) for member actions.
 
 ## Project records
 

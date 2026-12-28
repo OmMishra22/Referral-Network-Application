@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added a member Inbox, named consent, PDF snapshots, connection acceptance, direct HR delivery, role requests, career sections and recovery codes.
+
 - Added a Vercel API gateway, private pilot host configuration, optional Google sign-in and a simulated test mailbox.
 
 - Added isolated local demo packaging and a static Vercel walkthrough build.

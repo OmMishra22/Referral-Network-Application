@@ -19,13 +19,13 @@ without consuming the final three days. See [scope by tier](docs/scope.md) and
 The React and TypeScript client uses Spring MVC APIs. The demo supports sample HR and professional sessions,
 company-scoped role posting, MySQL persistence and a health probe. Owner-only sample profiles now persist.
 Both sample accounts have private, filterable activity reports for new writes.
-The [dashboard](docs/design/dashboard.md) provides a tab-local rehearsal. Separate Compose projects isolate local testers. Next implement accepted connections and server-side direct referrals.
+The [dashboard](docs/design/dashboard.md) provides a tab-local rehearsal. Separate Compose projects isolate local testers. The [member pilot](docs/member-pilot.md) adds accepted connections, private PDFs, recovery and direct referrals in MySQL.
 
 GitHub Actions now checks the packaged build. The owner-only preview serves the
 development UI while the session is running. Keep account testing owner-only. Verify Vercel, the Java host and MySQL together before launch.
-For Milestone 2, implement referrer-selected routing with named consent and
-server-enforced hold expiry for manual decisions. Include a separate invitation
-flow with accepted connections and safe summaries for unverified HR.
+Milestone 2 now has a local direct flow, manual holds and named consent.
+Next verify external services before public onboarding. Milestone 3 includes
+the intermediary path, private HR ordering and notifications.
 
 ## Target architecture
 
