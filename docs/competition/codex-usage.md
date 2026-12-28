@@ -101,3 +101,7 @@ See D12 in the [decision log](../decisions.md).
 - Opened the development app in cloud Chrome. Local file navigation was blocked
   by managed browser policy. The self-contained HTML walkthrough was tested via
   a temporary local server. No hosted preview or public deployment is claimed.
+- Regression review found Spring's default warning included rejected field values.
+  Added a generic 400 response for invalid request bodies. All nine Java tests
+  passed again, including assertions on the error contract. The final test log
+  contained no rejected values or sample validation strings.

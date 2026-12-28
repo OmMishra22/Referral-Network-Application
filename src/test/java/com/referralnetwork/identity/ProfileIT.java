@@ -49,7 +49,8 @@ class ProfileIT {
         mvc.perform(save("Demo").with(csrf())).andExpect(status().isUnauthorized());
         mvc.perform(save("Demo").with(user("hr"))).andExpect(status().isForbidden());
         for (String invalid : new String[]{"  ", "x".repeat(61)}) {
-            mvc.perform(save(invalid).with(user("hr")).with(csrf())).andExpect(status().isBadRequest());
+            mvc.perform(save(invalid).with(user("hr")).with(csrf())).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("Invalid input"));
         }
     }
 }
