@@ -67,3 +67,10 @@ the runnable sample backend from the browser simulation.
 and [member pilot](https://github.com/OmMishra22/Referral-Network-Application/commit/1743fd33a063a62a1eb2b54e7aee36f0c2bdf823)
 are covered in the [verification record](codex-usage.md). The portal denied
 the owner access. Vercel deployment is pending.
+
+## P8 · Deployment and onboarding
+
+The [model record](model-decisions.md) now accompanies each new activity entry.
+The documentation check fails for missing rows, blank selection evidence and
+reused placeholder values. The [initial Vercel deployment](https://vercel.com/ommishra22/referral-network-application/GYHV3hr5H4KXgtGZd2Ehhtq2mLkC)
+was reported by GitHub for the walkthrough only.

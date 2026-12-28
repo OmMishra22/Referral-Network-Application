@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added a Vercel API gateway, private pilot host configuration, optional Google sign-in and a simulated test mailbox.
+
 - Added isolated local demo packaging and a static Vercel walkthrough build.
 - Added opt-in professional registration, private login and general signup links.
 

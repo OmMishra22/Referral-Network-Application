@@ -155,3 +155,12 @@ a general invitation link. New accounts always start as professionals. HR
 approval is a separate future operation. The pilot uses usernames, salted
 password hashes and private profiles. The email draft requires the sender to
 choose the recipient and send it. No outbound mail service is configured.
+
+## D17 · Private integrated pilot · 2026-12-28
+
+The owner approved a full React client on Vercel, an authenticated proxy and
+separate zero-cost Spring Boot and MySQL hosting for private testing. No provider
+account or payment has been provisioned. The owner approved a local test mailbox
+and Spring Security OAuth2 for Google. A Google subject owns its own professional
+profile. Never link an existing password account by matching email. A simulated
+mailbox success has no security privileges.

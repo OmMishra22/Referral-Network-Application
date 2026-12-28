@@ -1,5 +1,5 @@
 export type Persona = 'hr' | 'professional'
-export type Session = { members: boolean; persona: Persona | null; csrf: string }
+export type Session = { google: boolean; members: boolean; persona: Persona | null; csrf: string }
 export type Listing = { company: string; titles: string[] }
 
 export class ApiError extends Error {
@@ -46,4 +46,12 @@ export const saveProfile = async (csrf: string, profile: Profile): Promise<Profi
 
 export async function completions(from: number, until: number): Promise<import('./reports').Task[]> {
   return (await request(`/me/completions?from=${from}&until=${until}`)).json()
+}
+
+export type Mailbox = { address: string | null; testCode: string | null; verified: boolean }
+export async function mailbox(csrf: string, payload?: { address: string } | { code: string }): Promise<Mailbox> {
+  const path = '/me/email'
+  return (await (payload
+    ? post(path + ('code' in payload ? '/confirm' : ''), csrf, JSON.stringify(payload))
+    : request(path))).json()
 }

@@ -166,3 +166,22 @@ Frontend tests passed 13 cases and TypeScript and Vite built the client.
 Chromium exercised signup by link and direct signup in separate sessions,
 private edits, HR denial, mail draft, logout and login at 360 px. No email
 was sent. Hosted onboarding remains pending.
+
+## P8 · 2026-12-28 UTC
+
+Owner requested a full private test deployment and explicit effort tracking.
+GitHub reported a successful Vercel build of ddc030f. Its configuration
+generated the single-file walkthrough. The project dashboard could not be
+opened by the cloud browser. A Git status alone cannot establish backend access.
+
+P8 used GPT-6 with Medium effort confirmed by the owner. The deployment test
+failed on the original walkthrough output. The new frontend suite passed 16
+tests. Email tests first returned 403. The initial Google configuration lacked
+the Boot client registration bean. Using the Boot OAuth2 client starter and
+adding the authenticated mailbox routes produced 16 passing Java tests with
+Maven clean verify. A local relay test exercised direct access denial, secure
+cookies, registration, login, HR denial and logout. Chromium tested the local
+mailbox and isolated sessions. Google redirect and subject mapping were tested
+without a live Google authorization. Vercel reported the branch build ready.
+Network policy blocked the preview probe. The initial local container build
+failed to download Maven, so the build now uses an official Maven image and CI.

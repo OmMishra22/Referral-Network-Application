@@ -7,7 +7,7 @@ and [verification record](competition/codex-usage.md).
 ## Current scope
 
 - GitHub Actions verifies PRs and pushes to develop and main. The private
-  cloud preview requires running services. Only the fictional Vercel build is approved for public hosting.
+  cloud preview requires running services. Private account testing via Vercel requires the protected API host.
 - The walkthrough supports an initial request, selectable routes, negative
   decisions, temporary holds, mock invites and chart printing. It cannot send
   a referral or an invitation between accounts.
@@ -26,7 +26,7 @@ and [verification record](competition/codex-usage.md).
 ## Next checkpoint
 
 The members profile supports professional signup, login and invitation links.
-The sample and member installations must have separate databases. Confirm Vercel
-Git access for the static walkthrough. Prepare secure hosted account infrastructure
+The sample and member installations must have separate databases. GitHub confirms Vercel integration. Configure the private API and database,
+verify Google OAuth with the owner and complete the hosted acceptance checks,
 and implement accepted connections and the direct referral loop. No real user
 data should enter the test installation.
