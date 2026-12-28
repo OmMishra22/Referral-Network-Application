@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Job roles · Referral Network</title>
+    <link rel="stylesheet" href="/demo.css">
+</head>
+<body>
+<header>
+    <strong>Referral Network</strong>
+    <form th:action="@{/logout}" method="post"><button>Sign out</button></form>
+</header>
+<main>
+    <small>Sample data · HR workspace</small>
+    <h1 th:text="${company}">Company</h1>
+    <section>
+        <h2>Post a job role</h2>
+        <form th:action="@{/companies/{id}/roles(id=${companyId})}" method="post">
+            <label for="title">Job title</label>
+            <div class="entry">
+                <input id="title" name="title" required maxlength="100" pattern=".*\S.*"
+                       placeholder="e.g. Java developer">
+                <button>Post role</button>
+            </div>
+        </form>
+    </section>
+    <h2>Latest roles</h2>
+    <p th:if="${titles.isEmpty()}">Your first role will appear here.</p>
+    <ul><li th:each="title : ${titles}" th:text="${title}"></li></ul>
+</main>
+</body>
+</html>
