@@ -37,3 +37,19 @@ Run [database races](database/README.md) on MySQL with independent transactions.
 Exercise both routes at 360 px, keyboard only, reduced motion and both themes.
 Measure API p95 below 300 ms with 10,000 seeded users, mobile Lighthouse at least 90
 and initial JS below 200 KB gzip. Record dataset, environment, samples and actual results.
+
+## Hosted pilot acceptance
+
+1. Confirm the deployment commit and successful GitHub checks. Open the actual
+   preview in a fresh browser session. Verify that unauthorized visitors cannot
+   reach signup, profile reads or report endpoints.
+2. As the tester, deep-link to /login and /login#signup. Refresh both. Verify
+   the session returns JSON, a private non-cached response and a secure,
+   HTTP-only cookie. A successful HTML response alone is insufficient.
+3. Register two test professionals in separate browser profiles. Change one
+   profile and confirm that the other profile and its reports stay unchanged.
+   Verify both receive 403 on the HR role list. Repeat after a redeploy.
+4. Confirm sign-out and rejection of missing CSRF tokens. Verify that the
+   separately labeled fictional walkthrough cannot mutate either account.
+5. Record the tested commit, environment, checks and outstanding dependencies.
+   Keep passwords, verification codes and cookie values out of evidence.

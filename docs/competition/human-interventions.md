@@ -104,3 +104,10 @@ hold ends. The owner requested private preview access and deferred public hostin
 The owner approved a public fictional walkthrough on Vercel and requested
 both self-registration and invitations. Public member hosting remains outside
 that decision.
+
+## 15. Hosted app and effort tracking
+
+The owner connected referral-network-application and requested private testing
+of implemented account features through Vercel. A standalone walkthrough was
+insufficient. The owner also requested explicit effort tracking after finding
+that earlier sessions did not report the selected setting.

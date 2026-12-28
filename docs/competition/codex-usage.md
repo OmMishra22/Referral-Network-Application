@@ -166,3 +166,10 @@ Frontend tests passed 13 cases and TypeScript and Vite built the client.
 Chromium exercised signup by link and direct signup in separate sessions,
 private edits, HR denial, mail draft, logout and login at 360 px. No email
 was sent. Hosted onboarding remains pending.
+
+## P8 · 2026-12-28 UTC
+
+Owner requested a full private test deployment and explicit effort tracking.
+GitHub reported a successful Vercel build of ddc030f. Its configuration
+generated the single-file walkthrough. The project dashboard could not be
+opened by the cloud browser. A Git status alone cannot establish backend access.
