@@ -76,3 +76,28 @@ with a single same-origin deployment. See [402bbf4](https://github.com/OmMishra2
   A posted title containing angle brackets rendered as text and survived a JVM restart.
 - This evidence covers a local sample. No independent accessibility audit, production
   deployment, performance benchmark or complete referral journey is claimed.
+
+## P4 · 2026-12-28 UTC · Milestone 1
+
+Owner prompt excerpt — “Find all the pinpoints that a user in our application faces”.
+Codex mapped the referral journey to the [coverage table](../design/dashboard.md).
+The exercise used project requirements, not user research. Instead of filling the
+signed-in workspace with invented events, the [implementation](https://github.com/OmMishra22/Referral-Network-Application/commit/bd6c0a1233018e27b339c51823241e948f33bfe9)
+provides a distinct interactive sample. The owner approved MySQL profile storage.
+See D12 in the [decision log](../decisions.md).
+
+- Two profile tests failed without the endpoint. After implementing V2, Flyway
+  applied both migrations on a separate MySQL instance. Maven Wrapper
+  `'-Dtest=*Test,*IT' clean verify` passed nine tests, zero skipped. Tests cover
+  session ownership, supplied owner names, anonymous access and CSRF.
+- `npm --prefix frontend test` passed five scenario tests. The production build
+  and type check passed. Vite estimated 77.89 kB gzip for initial JS plus 6.07 kB
+  for the lazy walkthrough chunk.
+- Session-only Chromium checks exercised consent, handoff, HR review, withdrawal,
+  minimal preview, search, reset and one reminder. Checked 360 px and dark mode.
+  Fixed a missing favicon after a browser console error. A second isolated app
+  process verified profile persistence after restart, HR isolation, role search
+  and a possible duplicate warning without touching the live tester’s profile.
+- Opened the development app in cloud Chrome. Local file navigation was blocked
+  by managed browser policy. The self-contained HTML walkthrough was tested via
+  a temporary local server. No hosted preview or public deployment is claimed.
