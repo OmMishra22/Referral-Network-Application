@@ -43,7 +43,7 @@ function Editor({ initial, csrf, done, close }: {
       <h2 id="edit-title">Edit private profile</h2>
       <button aria-label="Close profile" onClick={close} disabled={busy}><X size={19}/></button>
     </div>
-    <p className="hint my-3">Use fictional details only. Your profile is visible to this account.</p>
+    <p className="hint my-3">Use fictional details. Connections see your name and headline. Skills and introduction stay private.</p>
     <form onSubmit={submit}>
       {fields.map(([key, label, max, placeholder]) => {
         const props = { name: key, defaultValue: initial[key], placeholder, maxLength: max, required: key === 'name' }
@@ -72,7 +72,7 @@ export function ProfilePanel({ csrf }: { csrf: string }) {
   const percent = (fields.length - incomplete.length) / fields.length * 100
   return <article className="card block-panel profile-box">
     <div className="between">
-      <span className="badge"><LockKeyhole size={13}/>Private profile</span>
+      <span className="badge"><LockKeyhole size={13}/>Profile</span>
       <button className="secondary" onClick={() => { setMessage(''); setEditing(true) }}>
         <Pencil size={15}/> Edit profile
       </button>
@@ -88,7 +88,7 @@ export function ProfilePanel({ csrf }: { csrf: string }) {
     </div>
     <p className="hint mt-5">{incomplete.length
       ? 'Next, add your ' + incomplete[0][1].toLowerCase() + ' to your profile.'
-      : 'All fields complete. Editing this profile does not share it with anyone.'}</p>
+      : 'All fields complete. Connections see your name and headline.'}</p>
     {message && <p className="success mt-2" role="status">{message}</p>}
     {editing && <Editor initial={profile} csrf={csrf} close={() => setEditing(false)}
       done={updated => { setProfile(updated); setEditing(false); setMessage('Profile saved.') }}/>}

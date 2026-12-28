@@ -35,8 +35,10 @@ public class GoogleAccounts {
         return key;
     }
 
-    public static OidcUser principal(String key, OidcIdToken token) {
-        return new DefaultOidcUser(Set.of(new SimpleGrantedAuthority("ROLE_PROFESSIONAL")), token) {
+    public OidcUser principal(String key, OidcIdToken token) {
+        boolean hr = db.sql("SELECT 1 FROM demo_hr_membership WHERE username=?").param(key)
+            .query(Integer.class).optional().isPresent();
+        return new DefaultOidcUser(Set.of(new SimpleGrantedAuthority(hr ? "ROLE_HR" : "ROLE_PROFESSIONAL")), token) {
             @Override public String getName() { return key; }
         };
     }

@@ -74,3 +74,19 @@ The [model record](model-decisions.md) now accompanies each new activity entry.
 The documentation check fails for missing rows, blank selection evidence and
 reused placeholder values. The [initial Vercel deployment](https://vercel.com/ommishra22/referral-network-application/GYHV3hr5H4KXgtGZd2Ehhtq2mLkC)
 was reported by GitHub for the walkthrough only.
+
+## P9 · Member pilot
+
+- [Repeat the three-session flow](../member-pilot.md). Test fixtures are fictional.
+- [Network integration tests](../../src/test/java/com/referralnetwork/identity/NetworkIT.java)
+  and [recovery tests](../../src/test/java/com/referralnetwork/identity/RegistrationIT.java)
+  cover access boundaries. Local results were 19 frontend tests and 22 Java tests
+  with zero failures. The React production build included TypeScript checking.
+- Eight simultaneous HTTP requests to one referrer produced five successes
+  and three 429 responses. Five approvals at the same company produced one
+  delivery and four 409 responses. Withdrawing a losing case preserved the
+  winning reservation. These were local concurrency exercises outside CI.
+- Browser checks used 360 px Chromium, three isolated sessions, password
+  recovery, a synthetic PDF, operator approval SQL, connection acceptance,
+  a tracked role, a named proposal, consent, PDF download, shortlist and
+  withdrawal. Native Windows and external OAuth were not exercised.

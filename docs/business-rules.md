@@ -148,6 +148,8 @@ limitation honestly.
 
 ## 8.5 referral limits
 
+The owner selected D18 for direct pilot cases. Count requests through shortlist. Expiry, rejection, decline, closure or withdrawal frees a slot. Check reverse pairs for six calendar months from HR delivery.
+
 Maximum five candidates per job role per referrer.
 
 This is not a global limit of five candidates for an entire job role.

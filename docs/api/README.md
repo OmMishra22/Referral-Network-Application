@@ -100,7 +100,7 @@ Derive the actor from the authenticated session.
 Do not trust actor identity supplied by the client.
 
 In the members profile, GET /api/session includes members=true. POST /api/register
-requires a CSRF token and JSON username and password. Usernames start with a
+requires CSRF and JSON username, password, name, email, optional mobile, role (Professional or HR) and company ID for HR requests. Usernames start with a
 lowercase letter and contain 3–32 lowercase ASCII letters, digits or underscores.
 Passwords require at least 15 code points and at most 72 UTF-8 bytes. Registration
 creates a professional and private profile atomically. Expect 201, 400 for
@@ -112,3 +112,21 @@ test code. POST /api/me/email/confirm with code consumes it. Ten minutes or
 five guesses end a challenge. Only synthetic codes can be read this way.
 Session JSON includes google. When enabled, GET /api/authorize/google starts
 Google OIDC and /api/google/callback handles the response.
+
+## Member pilot commands
+
+- Registration returns a one-use code. POST /api/recover takes username, code
+  and a new password. POST /api/me/recovery takes the current password.
+  Both issue a replacement code. Keep codes out of logs.
+- GET and POST /api/me/career read and replace owner-only details. Company
+  requests never authorize HR tools. GET and POST /api/me/resume read and
+  replace the current PDF. Upload JSON contains base64 data.
+- GET /api/network supplies username, contacts, companies, open roles, cases
+  and the owner's résumé revision. Query people, jobs and page are independent
+  zero-based 50-row pages. POST /api/connections takes peer and action
+  (invite, accept or decline).
+- POST /api/referrals takes referrer, company, optional job ID or title and
+  optional HTTPS link, note and selected résumé revision. POST /api/referrals/act
+  takes id and action. Propose also needs recipient and vouch. Approve uses
+  the stored case alone. GET /api/me/resume?referral=ID checks the session,
+  case, recipient company, delivery and withdrawal on every request.

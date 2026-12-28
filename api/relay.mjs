@@ -4,6 +4,10 @@ const routes = new Map([
   ['session', ['GET']], ['login', ['POST']], ['register', ['POST']], ['logout', ['POST']],
   ['me/profile', ['GET', 'PUT']], ['me/completions', ['GET']], ['companies/1/roles', ['GET','POST']],
   ['me/email', ['GET','POST']], ['me/email/confirm', ['POST']],
+  ['recover',['POST']], ['me/recovery',['POST']], ['me/resume',['GET','POST']],
+  ['me/career',['GET','POST']],
+  ['companies/2/roles', ['GET','POST']], ['connections',['POST']], ['network',['GET']],
+  ['referrals',['POST']], ['referrals/act',['POST']],
   ['authorize/google', ['GET']], ['google/callback', ['GET']],
 ])
 
@@ -19,7 +23,7 @@ export async function proxy(req, env, send = fetch) {
   const path = req.query.endpoint
   if (!routes.get(path)?.includes(req.method)) return new Response(null, {status:404})
   const url = new URL('/api/' + path, origin)
-  const params = path === 'me/completions' ? ['from','until'] :
+  const params = path === 'me/resume' ? ['referral'] : path === 'network' ? ['people','page','jobs'] : path === 'me/completions' ? ['from','until'] :
     path === 'google/callback' ? ['code','state','error','iss','scope'] : []
   for (const name of params) {
     if (typeof req.query[name] === 'string') url.searchParams.set(name, req.query[name])
@@ -34,7 +38,7 @@ export async function proxy(req, env, send = fetch) {
     headers.set('content-type', form ? 'application/x-www-form-urlencoded' : 'application/json')
     body = typeof req.body === 'string' ? req.body :
       form ? new URLSearchParams(req.body).toString() : JSON.stringify(req.body)
-    if (!body || body.length > 8192) return new Response(null,{status:400})
+    if (!body || body.length > (path === 'me/resume' ? 2800000 : 8192)) return new Response(null,{status:400})
   }
   return send(url,{ method:req.method, headers, body, redirect:'manual', signal:AbortSignal.timeout(25000) })
 }

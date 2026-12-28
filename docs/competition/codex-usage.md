@@ -189,3 +189,14 @@ failed to download Maven, so the build now uses an official Maven image and CI.
 ### Windows build follow-up
 
 The owner reported TS1261 and TS1149. A case-insensitive module-name test failed before renaming Reports.tsx to ReportPanel.tsx. All 17 frontend tests and the Vite build passed on Linux. Native Windows verification remains pending. Maven Central also had separate DNS and connection failures on the owner’s machine.
+
+## P9 · Direct member pilot
+
+GPT-6, Medium per the owner's session selection. The first connection test
+returned 403 and the first proxy test returned 404. A missing JSON boolean
+initially prevented requests without documents. The final API uses an optional
+revision to identify the exact uploaded PDF. MockMvc with MySQL checked the
+consent gate, deadlines, withdrawal, profile access, recovery and quota.
+Chromium ran three separate mobile sessions against the packaged app. The
+local relay test ran against the hosted Spring profile on loopback. Live
+OAuth and external hosting remain unverified.

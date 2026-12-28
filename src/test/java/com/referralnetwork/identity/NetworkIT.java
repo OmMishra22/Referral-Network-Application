@@ -1,0 +1,149 @@
+package com.referralnetwork.identity;
+
+import org.junit.jupiter.api.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.transaction.annotation.Transactional;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@SpringBootTest
+@ActiveProfiles("members")
+@AutoConfigureMockMvc
+@Transactional
+class NetworkIT {
+    @Autowired MockMvc mvc;
+    @Autowired JdbcTemplate db;
+
+    ResultActions send(String who, String path, String payload) throws Exception {
+        return mvc.perform(post("/api/" + path).with(user(who)).with(csrf())
+            .contentType("application/json").content(payload));
+    }
+
+    void connect(String a, String b) throws Exception {
+        send(a,"connections","{\"peer\":\""+b+"\",\"action\":\"invite\"}").andExpect(status().isOk());
+        send(a,"connections","{\"peer\":\""+b+"\",\"action\":\"accept\"}").andExpect(status().isConflict());
+        send(b,"connections","{\"peer\":\""+a+"\",\"action\":\"accept\"}").andExpect(status().isOk());
+    }
+
+    @Test void recipientControlsAcceptance() throws Exception {
+        for (String key : new String[]{"alice_test","ben_test"})
+            db.update("INSERT INTO sample_profile(username,display_name) VALUES (?,?)",key,key);
+        send("alice_test","connections","{\"peer\":\"alice_test\",\"action\":\"invite\"}").andExpect(status().isBadRequest());
+        connect("alice_test","ben_test");
+        mvc.perform(get("/api/network").with(user("alice_test")))
+            .andExpect(jsonPath("$.connections[0].status").value("accepted"))
+            .andExpect(jsonPath("$.connections[0].peer").value("ben_test"))
+            .andExpect(jsonPath("$.connections[0].email").doesNotExist());
+    }
+
+    ResultActions action(String who, long id, String action) throws Exception {
+        return send(who,"referrals/act","""
+            {"id":%d,"action":"%s","recipient":"cam_test","vouch":"We delivered a Java project together."}
+            """.formatted(id,action));
+    }
+
+    @Test void disclosureRequiresCandidateAndWithdrawalRevokesAccess() throws Exception {
+        for (String key : new String[]{"alice_test","ben_test","cam_test","eve_test"})
+            db.update("INSERT INTO sample_profile(username,display_name) VALUES (?,?)",key,key);
+        db.update("INSERT INTO demo_hr_membership VALUES ('cam_test',1)");
+        byte[] pdf="%PDF-1.7\nTest\n%%EOF".getBytes();
+        send("alice_test","me/resume","{\"data\":\"bm90cGRm\"}").andExpect(status().isBadRequest());
+        send("alice_test","me/resume","{\"data\":\""+java.util.Base64.getEncoder().encodeToString(pdf)+"\"}")
+            .andExpect(status().isOk());
+        String revision=db.queryForObject("SELECT revision FROM member_resume WHERE username='alice_test'",String.class);
+        String request = """
+            {"referrer":"ben_test","company":1,"title":"Developer","note":"Available in July","revision":"%s"}
+            """.formatted(revision);
+        send("alice_test","referrals",request).andExpect(status().isForbidden());
+        connect("alice_test","ben_test");
+        send("alice_test","referrals",request).andExpect(status().isOk());
+        long id = db.queryForObject("SELECT MAX(id) FROM referral_case WHERE candidate='alice_test'",Long.class);
+        action("eve_test",id,"accept").andExpect(status().isForbidden());
+        action("ben_test",id,"accept").andExpect(status().isOk());
+        action("ben_test",id,"propose").andExpect(status().isForbidden());
+        connect("ben_test","cam_test");
+        action("ben_test",id,"propose").andExpect(status().isOk());
+        mvc.perform(get("/api/network").with(user("cam_test"))).andExpect(jsonPath("$.cases").isEmpty());
+        mvc.perform(get("/api/network").with(user("alice_test")))
+            .andExpect(jsonPath("$.cases[0].recipient").value("cam_test"))
+            .andExpect(jsonPath("$.cases[0].vouch").value("We delivered a Java project together."));
+        String document="/api/me/resume?referral="+id;
+        mvc.perform(get(document).with(user("cam_test"))).andExpect(status().isNotFound());
+        mvc.perform(get(document).with(user("ben_test"))).andExpect(status().isNotFound());
+        db.update("UPDATE member_resume SET document='replaced' WHERE username='alice_test'");
+        action("ben_test",id,"approve").andExpect(status().isForbidden());
+        action("alice_test",id,"approve").andExpect(status().isOk());
+        mvc.perform(get(document).with(user("cam_test"))).andExpect(content().bytes(pdf));
+        mvc.perform(get(document).with(user("eve_test"))).andExpect(status().isNotFound());
+        send("ben_test","referrals","{\"referrer\":\"alice_test\",\"company\":2,\"title\":\"QA\"}")
+            .andExpect(status().isConflict());
+        mvc.perform(get("/api/network").with(user("cam_test")))
+            .andExpect(jsonPath("$.cases[0].note").value("Available in July"));
+        send("alice_test","referrals",request).andExpect(status().isConflict());
+        action("alice_test",id,"withdraw").andExpect(status().isOk());
+        mvc.perform(get(document).with(user("cam_test"))).andExpect(status().isNotFound());
+        mvc.perform(get("/api/network").with(user("cam_test"))).andExpect(jsonPath("$.cases").isEmpty());
+        mvc.perform(get("/api/network").with(user("ben_test"))).andExpect(jsonPath("$.cases").isEmpty());
+        send("alice_test","referrals",request).andExpect(status().isOk());
+    }
+
+    @Test void holdsRemindersAndDeadlinesDoNotGrantAccess() throws Exception {
+        for (String key : new String[]{"alice_test","ben_test"})
+            db.update("INSERT INTO sample_profile(username,display_name) VALUES (?,?)",key,key);
+        connect("alice_test","ben_test");
+        String request = """
+            {"referrer":"ben_test","company":1,"title":"Developer"}
+            """;
+        send("alice_test","referrals",request.replace("Developer\"","Developer\",\"link\":\"javascript:void(0)\""))
+            .andExpect(status().isBadRequest());
+        send("alice_test","referrals",request).andExpect(status().isOk());
+        long id = db.queryForObject("SELECT MAX(id) FROM referral_case WHERE candidate='alice_test'",Long.class);
+        action("ben_test",id,"hold").andExpect(status().isOk());
+        action("ben_test",id,"accept").andExpect(status().isConflict());
+        db.update("UPDATE referral_case SET hold_until=1 WHERE id=?",id);
+        action("ben_test",id,"accept").andExpect(status().isOk());
+        action("alice_test",id,"remind").andExpect(status().isOk());
+        action("alice_test",id,"remind").andExpect(status().isConflict());
+        db.update("UPDATE referral_case SET deadline=1 WHERE id=?",id);
+        action("ben_test",id,"propose").andExpect(status().isGone());
+        mvc.perform(get("/api/network").with(user("ben_test"))).andExpect(jsonPath("$.cases").isEmpty());
+    }
+
+    @Test void postedJobMustBeOpenAndAtRightCompany() throws Exception {
+        for (String key : new String[]{"alice_test","ben_test"})
+            db.update("INSERT INTO sample_profile(username,display_name) VALUES (?,?)",key,key);
+        connect("alice_test","ben_test");
+        db.update("INSERT INTO job_role(company_id,title) VALUES (1,'Test Developer')");
+        long job = db.queryForObject("SELECT LAST_INSERT_ID()",Long.class);
+        String request = """
+            {"referrer":"ben_test","company":1,"job":%d,"title":"Wrong title"}
+            """.formatted(job);
+        send("alice_test","referrals",request.replace("company\":1","company\":2")).andExpect(status().isBadRequest());
+        send("alice_test","referrals",request).andExpect(status().isOk());
+        mvc.perform(get("/api/network").with(user("ben_test")))
+            .andExpect(jsonPath("$.cases[0].title").value("Test Developer"));
+        db.update("UPDATE job_role SET is_open=false WHERE id=?",job);
+        send("alice_test","referrals",request).andExpect(status().isBadRequest());
+    }
+
+    @Test void requestsUseSlotsAndDeclineReleasesOne() throws Exception {
+        for (String key : new String[]{"alice_test","ben_test"})
+            db.update("INSERT INTO sample_profile(username,display_name) VALUES (?,?)",key,key);
+        connect("alice_test","ben_test");
+        String request = """
+            {"referrer":"ben_test","company":1,"title":"Developer"}
+            """;
+        for (int i=0;i<5;i++) send("alice_test","referrals",request).andExpect(status().isOk());
+        send("alice_test","referrals",request).andExpect(status().isTooManyRequests());
+        long id=db.queryForObject("SELECT MAX(id) FROM referral_case WHERE candidate='alice_test'",Long.class);
+        action("ben_test",id,"decline").andExpect(status().isOk());
+        send("alice_test","referrals",request).andExpect(status().isOk());
+    }
+}

@@ -111,3 +111,10 @@ The owner connected referral-network-application and requested private testing
 of implemented account features through Vercel. A standalone walkthrough was
 insufficient. The owner also requested explicit effort tracking after finding
 that earlier sessions did not report the selected setting.
+
+## P9 · Member pilot
+
+The owner tested on Windows and asked for an Inbox after activity, two account
+types, easier onboarding and named consent after the referrer proposes HR.
+They confirmed D18, private contact fields, PDF snapshots, recovery codes and
+that only Vercel is connected. They will pull develop for local feedback.
