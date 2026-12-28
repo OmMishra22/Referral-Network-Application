@@ -44,10 +44,10 @@ See the [dashboard design and coverage](docs/design/dashboard.md).
 
 ## Access and automated checks
 
-The owner reported a portal access denial. The Vercel configuration builds
-only the fictional walkthrough. Connecting Vercel to GitHub is still required.
-Loopback addresses below work on the computer running the servers. A private
-preview can stop when the environment sleeps. There is no public deployment.
+Vercel builds the React client and an owner-gated API proxy. A working login
+also requires a separate running Java service and MySQL database. Follow the
+[private pilot guide](docs/deployment.md) for configuration and Google sign-in.
+Use the portable walkthrough for offline testing.
 
 [GitHub Actions](.github/workflows/verify.yml) verifies pull requests and pushes
 to develop and main on a disposable runner. It starts MySQL, runs the verification

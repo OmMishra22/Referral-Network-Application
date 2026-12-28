@@ -85,3 +85,9 @@ Before admitting real users, require TLS and secure session cookies, request
 and login throttles, abuse monitoring, verified recovery, HR authorization,
 privacy and retention decisions, and an exercised backup restoration process.
 Never expose a demo database or place credentials in Vercel frontend settings.
+
+V5 stores only simulated messages for example.test in test_mailbox. Their codes
+are visible to the issuing account by design. Never use its verified flag for
+authorization, recovery or proof of real mailbox ownership. Google identities
+use the verified Google subject and a separate opaque profile key. They do not
+grant HR membership or automatically link to a password account.

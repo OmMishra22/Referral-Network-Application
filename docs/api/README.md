@@ -105,3 +105,10 @@ lowercase letter and contain 3–32 lowercase ASCII letters, digits or underscor
 Passwords require at least 15 code points and at most 72 UTF-8 bytes. Registration
 creates a professional and private profile atomically. Expect 201, 400 for
 invalid input or 409 for a taken name. Sign in separately with POST /api/login.
+
+For members, GET /api/me/email reads the owner's synthetic mailbox. POST to
+the same path with an address under example.test replaces its eight-digit
+test code. POST /api/me/email/confirm with code consumes it. Ten minutes or
+five guesses end a challenge. Only synthetic codes can be read this way.
+Session JSON includes google. When enabled, GET /api/authorize/google starts
+Google OIDC and /api/google/callback handles the response.

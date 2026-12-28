@@ -47,3 +47,5 @@ jobs:
         run: |
           npm --prefix frontend run walkthrough
           test -s frontend/walkthrough.html
+      - name: Build isolated Spring Boot API container
+        run: docker build --tag referral-pilot:ci .
