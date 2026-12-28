@@ -7,7 +7,7 @@ services:
       MYSQL_PASSWORD: ${SPRING_DATASOURCE_PASSWORD:?Set the demo database password}
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set the demo MySQL root password}
     ports:
-      - "127.0.0.1:3307:3306"
+      - "127.0.0.1:${DEMO_DB_PORT:-3307}:3306"
     volumes:
       - demo-db:/var/lib/mysql
     healthcheck:

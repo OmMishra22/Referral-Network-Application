@@ -60,3 +60,10 @@ Read the [verification workflow](../../.github/workflows/verify.yml),
 [route changes](https://github.com/OmMishra22/Referral-Network-Application/commit/f1b2a040e7dffa73a9080b0cbdf11330a11fbbe0)
 and [test evidence](codex-usage.md). The [README](../../README.md) separates
 the runnable sample backend from the browser simulation.
+
+## P7 · Isolated local release and professional onboarding
+
+[Packaging](https://github.com/OmMishra22/Referral-Network-Application/commit/92a1a3e)
+and [member pilot](https://github.com/OmMishra22/Referral-Network-Application/commit/1743fd33a063a62a1eb2b54e7aee36f0c2bdf823)
+are covered in the [verification record](codex-usage.md). The portal denied
+the owner access. Vercel deployment is pending.

@@ -146,3 +146,12 @@ Resolve each when its first use case requires it. Record the owner’s choice, r
 22. Whether an eligible zero-cost public hosting platform is available.
 
 Resolve decisions when needed.
+
+## D16 · Feedback hosting and onboarding · 2026-12-28
+
+The owner superseded D15 for a fictional Vercel walkthrough only. Keep member
+data and the account API off the public preview. Support self-registration and
+a general invitation link. New accounts always start as professionals. HR
+approval is a separate future operation. The pilot uses usernames, salted
+password hashes and private profiles. The email draft requires the sender to
+choose the recipient and send it. No outbound mail service is configured.

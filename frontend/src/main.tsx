@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { FlaskConical, LogOut, Moon, Sun } from 'lucide-react'
 import { logout, session, type Session } from './api'
+import { MemberLogin } from './Members'
 import SignIn from './SignIn'
 import { Hiring, Professional } from './Workspace'
 import './styles.css'
@@ -60,7 +61,7 @@ function App() {
         Referral Network
       </div>
       <div className="flex items-center gap-3">
-        <span className="badge"><FlaskConical size={15}/>Sample data</span>
+        <span className="badge"><FlaskConical size={15}/>{user?.members && !demo ? 'Private pilot' : 'Sample data'}</span>
         <button type="button" className="theme" aria-label={dark ? 'Use light theme' : 'Use dark theme'}
           onClick={() => {
             setDark(!dark)
@@ -77,7 +78,8 @@ function App() {
       {demo ? <Suspense fallback={<p>Loading sample cases…</p>}><Dashboard/></Suspense>
         : !user ? !error && <p role="status">Connecting…</p>
         : user.persona === 'hr' ? <Hiring csrf={user.csrf}/>
-        : user.persona === 'professional' ? <Professional csrf={user.csrf}/>
+        : user.persona === 'professional' ? <Professional csrf={user.csrf} members={user.members}/>
+        : user.members ? <MemberLogin csrf={user.csrf}/>
         : <SignIn csrf={user.csrf}/>}
     </main>
   </div>

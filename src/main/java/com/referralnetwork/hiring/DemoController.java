@@ -18,9 +18,12 @@ import org.springframework.web.bind.annotation.*;
 
 @Controller
 class DemoController {
-    record SessionInfo(String persona, String csrf) {}
+    record SessionInfo(String persona, String csrf, boolean members) {}
     record RoleList(String company, List<String> titles) {}
     record NewRole(@NotBlank @Size(max = 100) String title) {}
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private org.springframework.core.env.Environment environment;
 
     private final JdbcClient db;
     private final Completions completions;
@@ -47,7 +50,7 @@ class DemoController {
     @ResponseBody
     SessionInfo session(Authentication actor, CsrfToken token) {
         String persona = actor == null ? null : (isHr(actor) ? "hr" : "professional");
-        return new SessionInfo(persona, token.getToken());
+        return new SessionInfo(persona, token.getToken(), environment.matchesProfiles("members"));
     }
 
     @GetMapping("/health")

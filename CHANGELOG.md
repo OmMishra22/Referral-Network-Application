@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added isolated local demo packaging and a static Vercel walkthrough build.
+- Added opt-in professional registration, private login and general signup links.
+
 - Added a private development preview and a GitHub Actions verification workflow.
 - Split account and perspective controls. Added a walkthrough with direct and
   intermediary routing, manual holds, decline, rejection and simulated invites.
