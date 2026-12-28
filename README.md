@@ -1,13 +1,15 @@
-# Referral-Network-Application
-A common platform for the job seekers to make connections and seek referrals from the professionals not working in a company but still there referral matters
+# Referral Network
 
-## Referral Network
+**Milestone 1 · Interactive prototype with a working sample backend**
 
-Get referred by someone who really knows you, and see where you stand.
+| What you can try | Where the data goes |
+|---|---|
+| Sign in as Professional or HR, edit a profile, post a role as HR, review completed tasks | Spring Boot and MySQL store synthetic account activity. |
+| Explore referral decisions, consent, handoffs, withdrawal and reporting | The walkthrough runs in one browser tab with fictional examples. It sends no real applications or invitations. |
 
-A candidate chooses a role and asks someone who knows their work for a first-hand vouch.
-The candidate previews the disclosure and decides whether to share it. A connected HR
-representative can then review the recommendation and update the candidate’s timeline.
+There are two account types. A professional can apply for one job, vouch for
+someone else or help connect them with HR. End-to-end referrals between
+signed-in accounts are still planned. Use fictional data only.
 
 ## Try the dashboard
 

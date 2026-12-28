@@ -1,0 +1,47 @@
+name: Verify application
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TZ: America/New_York
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Check docs, test frontend, verify MySQL and package Spring Boot
+        run: |
+          export MYSQL_ROOT_PASSWORD=$(openssl rand -hex 24)
+          export SPRING_DATASOURCE_PASSWORD=$(openssl rand -hex 24)
+          export DEMO_HR_PASSWORD=$(openssl rand -hex 24)
+          export DEMO_PROFESSIONAL_PASSWORD=$(openssl rand -hex 24)
+          docker compose up -d --wait db
+          ./scripts/verify.sh
+          java -jar target/referral-network-0.1.0-SNAPSHOT.jar > "$RUNNER_TEMP/server.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          curl --retry 20 --retry-connrefused --retry-delay 2 -fsS http://127.0.0.1:3000/health | grep -Fx UP
+          curl -fsS http://127.0.0.1:3000/login | grep -F 'id="root"'
+      - name: Check portable walkthrough
+        run: |
+          npm --prefix frontend run walkthrough
+          test -s frontend/walkthrough.html
