@@ -1,16 +1,28 @@
-import { useEffect, useState, type SubmitEvent } from 'react'
+import { useEffect, useState, type ReactNode, type SubmitEvent } from 'react'
 import { BriefcaseBusiness, Building2, CircleCheck, Plus } from 'lucide-react'
 import { ProfilePanel, TourCard } from './ProfilePanel'
 import { ApiError, listRoles, postRole, type Listing } from './api'
+import { Reports, ViewTabs } from './Reports'
+
+function WorkspaceTabs({ scope, children }: { scope: string; children: ReactNode }) {
+  const [reports, setReports] = useState(false)
+  return <>
+    <ViewTabs home="Workspace" reports={reports} change={setReports}/>
+    {reports && <Reports scope={scope}/>}
+    <div hidden={reports}>{children}</div>
+  </>
+}
 
 export function Professional({ csrf }: { csrf: string }) {
   return <section className="workspace w-full">
     <p className="eyebrow">My workspace</p>
     <h1 className="mb-6">Professional account</h1>
-    <div className="grid md:grid-cols-2 gap-5">
-      <ProfilePanel csrf={csrf}/>
-      <TourCard/>
-    </div>
+    <WorkspaceTabs scope="Professional">
+      <div className="grid md:grid-cols-2 gap-5">
+        <ProfilePanel csrf={csrf}/>
+        <TourCard/>
+      </div>
+    </WorkspaceTabs>
   </section>
 }
 
@@ -58,40 +70,42 @@ export function Hiring({ csrf }: { csrf: string }) {
       <Building2 className="symbol"/>
       <div><p className="eyebrow">HR workspace</p><h1>{listing.company}</h1></div>
     </div>
-    <div className="grid md:grid-cols-2 items-start gap-5">
-      <form className="card block-panel" onSubmit={submit}>
-        <h2>Post a job role</h2>
-        <p className="muted mt-1">Use a sample title for this demo.</p>
-        <label className="block mt-6" htmlFor="title">Job title</label>
-        <input className="mt-2" id="title" value={title} required maxLength={100} disabled={busy}
-          placeholder="e.g. Java developer" onChange={e => {
-            setTitle(e.target.value)
-            setMessage('')
-          }}/>
-        {title.trim() && listing.titles.some(role => role.toLowerCase() === title.trim().toLowerCase()) &&
-          <p role="status" className="hint mt-2">This title appears in the latest roles. Check before posting again.</p>}
-        <button className="primary mt-5 w-full" disabled={busy || !title.trim()}>
-          <Plus size={18}/>{busy ? 'Posting…' : 'Post role'}
-        </button>
-        {message && <p role="status" className="success flex gap-2 items-center mt-4">
-          <CircleCheck size={18}/> {message}
-        </p>}
-        {error && <p role="alert">{error} <a href="/">Reload</a></p>}
-      </form>
-      <div className="card block-panel min-w-0">
-        <h2>Latest roles</h2>
-        <input type="search" aria-label="Find a recent role" className="mt-3"
-          placeholder="Search the latest 10 roles" value={search} onChange={e => setSearch(e.target.value)}/>
-        {listing.titles.length > 0 && !visible.length && <p className="hint mt-3">No recent roles match.</p>}
-        {!listing.titles.length ? <p className="muted mt-2">Your first role will appear here.</p>
-          : <ol className="mt-4">{visible.map((name, index) =>
-            <li key={index} className="flex items-center gap-3 py-4">
-              <BriefcaseBusiness size={19} className="shrink-0"/>
-              <span className="wrap-anywhere">{name}</span>
-            </li>)}</ol>}
+    <WorkspaceTabs scope="HR">
+      <div className="grid md:grid-cols-2 items-start gap-5">
+        <form className="card block-panel" onSubmit={submit}>
+          <h2>Post a job role</h2>
+          <p className="muted mt-1">Use a sample title for this demo.</p>
+          <label className="block mt-6" htmlFor="title">Job title</label>
+          <input className="mt-2" id="title" value={title} required maxLength={100} disabled={busy}
+            placeholder="e.g. Java developer" onChange={e => {
+              setTitle(e.target.value)
+              setMessage('')
+            }}/>
+          {title.trim() && listing.titles.some(role => role.toLowerCase() === title.trim().toLowerCase()) &&
+            <p role="status" className="hint mt-2">This title appears in the latest roles. Check before posting again.</p>}
+          <button className="primary mt-5 w-full" disabled={busy || !title.trim()}>
+            <Plus size={18}/>{busy ? 'Posting…' : 'Post role'}
+          </button>
+          {message && <p role="status" className="success flex gap-2 items-center mt-4">
+            <CircleCheck size={18}/> {message}
+          </p>}
+          {error && <p role="alert">{error} <a href="/">Reload</a></p>}
+        </form>
+        <div className="card block-panel min-w-0">
+          <h2>Latest roles</h2>
+          <input type="search" aria-label="Find a recent role" className="mt-3"
+            placeholder="Search the latest 10 roles" value={search} onChange={e => setSearch(e.target.value)}/>
+          {listing.titles.length > 0 && !visible.length && <p className="hint mt-3">No recent roles match.</p>}
+          {!listing.titles.length ? <p className="muted mt-2">Your first role will appear here.</p>
+            : <ol className="mt-4">{visible.map((name, index) =>
+              <li key={index} className="flex items-center gap-3 py-4">
+                <BriefcaseBusiness size={19} className="shrink-0"/>
+                <span className="wrap-anywhere">{name}</span>
+              </li>)}</ol>}
+        </div>
+        <ProfilePanel csrf={csrf}/>
+        <TourCard/>
       </div>
-      <ProfilePanel csrf={csrf}/>
-      <TourCard/>
-    </div>
+    </WorkspaceTabs>
   </section>
 }

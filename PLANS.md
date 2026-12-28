@@ -18,6 +18,7 @@ without consuming the final three days. See [scope by tier](docs/scope.md) and
 
 The React and TypeScript client uses Spring MVC APIs. The demo supports sample HR and professional sessions,
 company-scoped role posting, MySQL persistence and a health probe. Owner-only sample profiles now persist.
+Both sample accounts have private, filterable activity reports for new writes.
 The [dashboard](docs/design/dashboard.md) provides a tab-local rehearsal. Next address
 judge isolation and server-side referral actions. Milestone 1 remains open.
 

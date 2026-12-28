@@ -16,6 +16,13 @@ sample perspectives, inspect upcoming deadlines and try the consent walkthrough.
 The cases are synthetic and stay in the browser tab. Reset restarts the scenarios.
 The signed-in workspace stores sample profiles and posted roles in MySQL separately.
 
+Select **Reports** in the walkthrough or in either signed-in workspace. Pick
+Daily, Weekly or Monthly, change periods with the arrows and filter by task type.
+Select a bar to inspect that interval and export its breakdown as CSV. The
+walkthrough includes fictional history. Signed-in reports count new profile
+changes and HR role posts from migration V3 onward. Each login shares its
+activity with anyone using that same sample account.
+
 For a portable demo with Node 24 only, run `npm --prefix frontend ci` followed by
 `npm --prefix frontend run walkthrough`. Open `frontend/walkthrough.html` in a
 browser that allows local files. It contains no passwords, sessions or server data.

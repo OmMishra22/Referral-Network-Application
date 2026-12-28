@@ -46,3 +46,10 @@ separates working database operations from the browser-only simulation.
 See [implementation](https://github.com/OmMishra22/Referral-Network-Application/commit/bd6c0a1233018e27b339c51823241e948f33bfe9)
 and [test evidence](codex-usage.md). Reproduce the walkthrough with the
 [README](../../README.md).
+
+## P5 · Filtered task reports
+
+[Implementation](https://github.com/OmMishra22/Referral-Network-Application/commit/14a290c93279d9d3a2f657139a49830cd1d6c4d3)
+and [verification](codex-usage.md) cover account isolation, task recording and
+interactive charts. Follow the [test steps](../testing.md) to compare a filtered
+CSV with the visible breakdown and verify restart persistence.

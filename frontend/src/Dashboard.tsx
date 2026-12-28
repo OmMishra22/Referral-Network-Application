@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, ArrowUpRight, CalendarDays, Check, ChevronRight, Clock3, Filter,
   Layers, Leaf, Orbit, RadioTower, RotateCcw, Search, ShieldCheck, Sparkles, Triangle, Waves, X } from 'lucide-react'
 import { act, canWithdraw, examples, inbox, labels, received, viewers, type Case, type Entry, type Group, type Viewer } from './inbox'
+import { Reports, ViewTabs } from './Reports'
+import { completed, sampleActivity, type SampleTask } from './reports'
 import art from './network.svg'
 import './dashboard.css'
 
@@ -106,6 +108,14 @@ function loadCases(): Case[] {
 
 export default function Dashboard() {
   const [items, setItems] = useState(loadCases)
+  const [reports, setReports] = useState(import.meta.env.MODE === 'walkthrough')
+  const [log, setLog] = useState<SampleTask[]>(() => {
+    try {
+      const saved = sessionStorage.getItem('walkthrough-tasks')
+      if (saved) return JSON.parse(saved)
+    } catch { /* Storage may be disabled for local files. */ }
+    return sampleActivity(Date.now())
+  })
   const [viewer, setViewer] = useState<Viewer>('Candidate')
   const [now, setNow] = useState(Date.now)
   const [filter, setFilter] = useState<Group | 'All'>('All')
@@ -113,9 +123,12 @@ export default function Dashboard() {
   const [active, setActive] = useState<number>()
   const [notice, setNotice] = useState('')
   useEffect(() => {
-    try { sessionStorage.setItem(storageKey, JSON.stringify(items)) }
+    try {
+      sessionStorage.setItem(storageKey, JSON.stringify(items))
+      sessionStorage.setItem('walkthrough-tasks', JSON.stringify(log))
+    }
     catch { /* Keep the walkthrough in memory. */ }
-  }, [items])
+  }, [items, log])
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 15000)
     return () => clearInterval(timer)
@@ -129,6 +142,7 @@ export default function Dashboard() {
   const results = rows.filter(row => (filter === 'All' || row.group === filter) &&
     [row.role, row.company, row.detail, ...(viewer === 'Intermediary' && row.stage === 'bridge' ? [] : [row.candidate])]
       .join(' ').toLowerCase().includes(query.trim().toLowerCase()))
+  const filtered = filter !== 'All' || !!query.trim()
   function clear() {
     setNotice('')
     setQuery('')
@@ -141,6 +155,8 @@ export default function Dashboard() {
     setItems(next)
     setNow(time)
     const updated = next.find(row => row.id === active)!
+    const task = completed(items.find(row => row.id === active)!, updated, viewer, command, time)
+    if (task) setLog(prev => [...prev, task])
     clear()
     setNotice(updated.company + ' · ' + (command === 'Send reminder' && updated.reminded
       ? 'Reminder sent' : labels[updated.stage]))
@@ -164,12 +180,20 @@ export default function Dashboard() {
           const time = Date.now()
           setNow(time)
           setItems(examples(time))
+          setLog(sampleActivity(time))
           setNotice('Sample cases reset.')
         }}><RotateCcw size={15}/>Reset</button>
       </div>
     </div>
+    <ViewTabs home="Inbox" reports={reports} change={setReports}/>
+    {reports && filtered && <div className="report-caption">
+      Showing actions on matching inbox cases only. Fictional history excluded.
+      <button onClick={clear}>Clear inbox filters</button>
+    </div>}
     {notice && <p role="status" className="success mb-3">{notice}</p>}
-    <div className="dash-grid">
+    {reports ? <Reports key={viewer} scope={viewer} matchingCases={filtered} sample={log.filter(task =>
+      task.viewer === viewer && (!filtered || results.some(row => row.id === task.caseId)))}/>
+      : <div className="dash-grid">
       <article className="focus-panel">
         <img src={art} alt=""/>
         <div className="relative">
@@ -230,7 +254,7 @@ export default function Dashboard() {
         </article>
         <div className="privacy"><ShieldCheck size={22}/><p>Only synthetic data. Try a decision, switch views and see who can act next.</p></div>
       </aside>
-    </div>
+    </div>}
     {selected && <Details key={selected.stage} item={selected} viewer={viewer} close={() => setActive(undefined)} run={run}/>}
   </section>
 }
