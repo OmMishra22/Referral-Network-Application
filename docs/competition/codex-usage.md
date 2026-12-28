@@ -149,3 +149,20 @@ automated checks, realistic routing and visual exports. See [D14 and D15](../dec
   visibility, the invite preview, hold, resume, HR rejection, shortlisting and
   360 px layout. Inspected a one-page PDF with both charts and selected interval.
   No real email, public deployment or signed-in referral delivery was attempted.
+
+## P7 · 2026-12-28 UTC
+
+The owner requested automatic feedback builds and professional onboarding.
+Verified a clean build, two Compose installations on separate ports and volumes,
+professional access denial and a profile remaining isolated after switching the
+application from 85188e5 to 2017043 on schema V3. The extracted archive started
+again and returned UP. This rollback covers the demo before member onboarding.
+The static Vercel build produced index.html locally. Browser navigation and CLI
+authentication failed before any project was linked.
+
+Two registration tests initially failed with 401. After V4 and the members
+profile, Maven clean verify with Test and IT selectors passed 13 tests.
+Frontend tests passed 13 cases and TypeScript and Vite built the client.
+Chromium exercised signup by link and direct signup in separate sessions,
+private edits, HR denial, mail draft, logout and login at 360 px. No email
+was sent. Hosted onboarding remains pending.

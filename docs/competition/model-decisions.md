@@ -9,6 +9,7 @@
 | P4 · Action dashboard | GPT-6 (Codex) | Unavailable | Session default. Used automated browser checks alongside the interactive development session. |
 | P5 · Completion reports | GPT-6 (Codex) | Unavailable | Session default. Checked aggregation with Java and Node tests and reconciled filtered CSV totals in Chromium. |
 | P6 · Routing and CI | GPT-6 (Codex) | Unavailable | Session default. Used decision tests, a browser rehearsal and hosted builds. |
+| P7 · Pilot | GPT-6 (Codex) | Unavailable | Session default. Verified separate installations, MySQL account boundaries and browser signup. |
 
 For later entries record the visible model and effort, task risk, alternatives, why the
 selection fit, any switch and its observed impact. Use the [activity log](codex-usage.md)
