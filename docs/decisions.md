@@ -49,6 +49,15 @@ or data cache libraries are needed for this slice. Spring Boot serves Vite asset
 from the same origin. Retain session cookies, CSRF, company authorization and MySQL.
 No schema change. See the [frontend walkthrough](../frontend/README.md).
 
+## D12 · Action dashboard and private sample profiles · 2026-12-28
+
+The owner asked for a practical dashboard and approved MySQL persistence with
+owner-only access for the two fictional accounts. Keep profile updates independent
+of referral sharing. Username comes from authentication. Only synthetic examples
+appear in the separate browser walkthrough. Start with the nearest actionable
+decision and show who acts next, with a route to the relevant case. Follow the
+[dashboard coverage map](design/dashboard.md) as live workflows become available.
+
 ## Remaining decisions by implementation need
 
 Resolve each when its first use case requires it. Record the owner’s choice, rationale, affected rules and tests here.

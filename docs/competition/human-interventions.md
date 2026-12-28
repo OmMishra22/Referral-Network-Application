@@ -79,3 +79,10 @@ After the initial Thymeleaf implementation, the owner prioritized learning React
 and demonstrating full-stack skills. The revised recommendation retained the Java
 backend and moved the three views to React while the migration was small. The
 owner approved that change and delegated routine Git integration.
+
+## 11. Decisions over decorative metrics
+
+The owner asked for an actionable dashboard and a preview usable alongside
+development. The owner explicitly approved private, persistent synthetic profiles
+for both sample accounts. The resulting demo keeps pending actions, counterparts
+and deadlines visible. Its synthetic case transitions are separate from saved data.

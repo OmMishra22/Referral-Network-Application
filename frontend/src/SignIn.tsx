@@ -73,6 +73,9 @@ export default function SignIn({ csrf }: { csrf: string }) {
           {persona === 'hr' ? 'Post sample roles for Maple Studio.' : 'Explore the professional account view.'}
         </p>
       </form>
+      <a className="success block text-center text-sm mt-5 font-semibold" href="#demo">
+        Try the dashboard without signing in →
+      </a>
     </section>
   </div>
 }

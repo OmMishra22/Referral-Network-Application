@@ -9,6 +9,18 @@ A candidate chooses a role and asks someone who knows their work for a first-han
 The candidate previews the disclosure and decides whether to share it. A connected HR
 representative can then review the recommendation and update the candidate’s timeline.
 
+## Try the dashboard
+
+Choose **Try the dashboard without signing in** on the sign-in screen. Switch
+sample perspectives, inspect upcoming deadlines and try the consent walkthrough.
+The cases are synthetic and stay in the browser tab. Reset restarts the scenarios.
+The signed-in workspace stores sample profiles and posted roles in MySQL separately.
+
+For a portable demo with Node 24 only, run `npm --prefix frontend ci` followed by
+`npm --prefix frontend run walkthrough`. Open `frontend/walkthrough.html` in a
+browser that allows local files. It contains no passwords, sessions or server data.
+See the [dashboard design and coverage](docs/design/dashboard.md).
+
 ## Local Milestone 1 demo
 
 Spring Boot serves the compiled React application and API on one origin. Docker runs
@@ -39,7 +51,7 @@ The database probe at `/health` returns UP on success. Stop Java with Ctrl+C and
 use `docker compose stop db` to preserve the database. Rerun only the startup
 commands with the same environment to resume.
 
-The verification script installs the locked frontend dependencies, type-checks
+The verification script installs the locked frontend dependencies, tests browser-side state transitions, type-checks
 TypeScript, builds React, runs the Java and MySQL tests, packages the application
 and checks documentation. Build the frontend before packaging. Maven copies
 `frontend/dist` into the jar and does not run npm by itself.

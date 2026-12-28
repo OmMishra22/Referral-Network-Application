@@ -3,6 +3,10 @@
 Run `python3 scripts/check_docs.py` from the root with Python 3. Follow the
 [README](../README.md) for policy and MySQL tests. The scenarios below remain planned. Write failing tests before implementation.
 
+Run `npm --prefix frontend test` for the synthetic scenario transitions. The Java
+suite covers anonymous denial, forged owner inputs, CSRF, validation and database
+isolation between the two sample logins. See [dashboard checks](design/dashboard.md).
+
 | Scenario | Expected observation |
 |---|---|
 | Unverified HR, missing terms, missing edge, stale consent or closed role | No delivery or candidate disclosure |
