@@ -8,7 +8,7 @@ required = [
     "AGENTS.md", "PLANS.md", "README.md", "CHANGELOG.md", "CONTRIBUTING.md",
     ".github/pull_request_template.md", "docs/business-rules.md",
     "docs/decisions.md", "docs/progress.md", "docs/testing.md",
-    "docs/security.md", "docs/deployment.md",
+    "docs/security.md", "docs/deployment.md", "frontend/README.md",
 ]
 required.extend(f"docs/competition/{name}.md" for name in (
     "evidence-pack", "codex-usage", "human-interventions", "model-decisions", "demo-script"

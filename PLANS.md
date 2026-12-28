@@ -16,7 +16,7 @@ without consuming the final three days. See [scope by tier](docs/scope.md) and
 
 ## Current implementation
 
-Option A approved. The first local demo supports sample HR and professional sessions,
+The React and TypeScript client uses Spring MVC APIs. The demo supports sample HR and professional sessions,
 company-scoped role posting, MySQL persistence and a health probe. Next address sample
 profile persistence and judge isolation. Milestone 1 remains open.
 

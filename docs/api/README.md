@@ -1,8 +1,25 @@
-# HTTP command sketches
+# Sample HTTP API
 
-These are planning sketches only.
+Spring Security manages the session cookie. Use the same origin and fetch the
+current CSRF token from the session before posting. Send it in `X-CSRF-TOKEN`
+on every POST. Fetch a fresh session after sign-in or sign-out.
 
-They are not existing implemented endpoints.
+| Method and path | Contract |
+|---|---|
+| GET /api/session | JSON with csrf and persona. Persona is null, hr or professional. |
+| POST /api/login | Form-encoded username and password. Returns 204 on success or 401 on failure. |
+| POST /api/logout | Ends the session and returns 204. |
+| GET /api/companies/{companyId}/roles | HR member only. Returns company name and latest ten titles in descending ID order. |
+| POST /api/companies/{companyId}/roles | Same membership check. Accepts JSON with a nonblank title up to 100 characters. Returns 201 and the updated list. |
+| GET /health | Checks database connectivity and returns UP on success. |
+
+Example valid role payload is `{"title":"Java developer"}`. Invalid input returns
+400. Anonymous API reads of roles return 401. A missing or stale CSRF token or
+forbidden company access returns 403. Demo HR belongs to company 1.
+
+## Future route sketches
+
+The routes below are proposals. Use the table above for current behavior.
 
 Use appropriate GET requests for reads and protected commands for
 state-changing operations.

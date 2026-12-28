@@ -31,3 +31,10 @@ final evaluation as they occur. A planned test is not evidence of execution.
 [Option A trade-offs](../decisions.md) and [execution results](codex-usage.md)
 cover the approved stack, first migration, role posting and access denials.
 The [local runbook](../../README.md) reproduces this limited sample workflow.
+
+## P3 · React migration
+
+[Implementation](https://github.com/OmMishra22/Referral-Network-Application/commit/402bbf43503ebac382fe6693d92822664a7d87bf)
+and [verification record](codex-usage.md) cover the UI migration, session API
+and packaged application. See [owner feedback](human-interventions.md) and the
+[React walkthrough](../../frontend/README.md) for the learning objective.

@@ -3,6 +3,10 @@
 Check `git status -sb`, `git remote get-url origin` and `git ls-remote --heads origin`.
 Preserve existing work. Use OmMishra22/Referral-Network-Application and the current checkout.
 
+The owner delegates routine pulls, pushes and merges to Codex. Verify remote
+branch tips and required checks before integration. Respect protections and
+report conflicts that require a product decision.
+
 Use main for verified releases and develop for integration. Branch from current develop
 with docs/, feature/ or fix/ when needed. Use release/ for stabilization and hotfix/
 from main for urgent repairs. Bring fixes back to develop. Avoid empty branch scaffolding.
