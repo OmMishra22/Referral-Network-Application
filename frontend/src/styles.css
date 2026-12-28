@@ -104,3 +104,17 @@ li { border-top: 1px solid var(--stroke); }
   .form-panel, .block-panel, .profile { padding: 28px 20px; }
   .card { border-radius: 18px; }
 }
+a.secondary { border-radius: 10px; text-decoration: none; font-weight: 600; }
+.profile-box { overflow-wrap: anywhere; min-width: 0; }
+.profile-box progress { width: 100%; height: 10px; margin: 8px 0 16px; accent-color: var(--accent); }
+.tour-card { border-radius: 18px; background: linear-gradient(145deg,#103e34,#166452); padding: 32px; color: white; }
+.tour-card .eyebrow { color: #d8ffa7; margin-bottom: 14px; }
+.tour-card p { margin: 10px 0 24px; }
+.tour-card a { display: inline-flex; gap: 8px; align-items: center; color: #d8ffa7; font-weight: bold; }
+.case-dialog { margin: auto; width: min(92%,510px); max-height: 90dvh; border-radius: 20px; background: var(--paper); color: var(--ink); padding: 26px; }
+.case-dialog::backdrop { background: #061f1bb0; }
+.case-dialog .between { display: flex; align-items: center; justify-content: space-between; }
+.case-dialog .between button { min-width: 40px; min-height: 40px; }
+.case-dialog :is(input, textarea) { display: block; margin-top: 6px; font-weight: 400; }
+.case-dialog textarea { padding: 12px; border: 1px solid var(--stroke); border-radius: 10px; width: 100%; }
+.between { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }

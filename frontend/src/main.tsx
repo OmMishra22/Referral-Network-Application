@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { FlaskConical, LogOut, Moon, Sun } from 'lucide-react'
 import { logout, session, type Session } from './api'
@@ -6,19 +6,36 @@ import SignIn from './SignIn'
 import { Hiring, Professional } from './Workspace'
 import './styles.css'
 
+const standalone = import.meta.env.MODE === 'walkthrough'
+const Dashboard = lazy(() => import('./Dashboard'))
+
 function App() {
+  const [demo, setDemo] = useState(standalone || location.hash === '#demo')
+  useEffect(() => {
+    const changed = () => setDemo(standalone || location.hash === '#demo')
+    window.addEventListener('hashchange', changed)
+    return () => window.removeEventListener('hashchange', changed)
+  }, [])
   const [user, setUser] = useState<Session>()
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  const [dark, setDark] = useState(() => localStorage.getItem('theme') === 'dark')
+  const [dark, setDark] = useState(() => !standalone && localStorage.getItem('theme') === 'dark')
 
   useEffect(() => {
+    if (demo) {
+      setUser(undefined)
+      setError('')
+      return
+    }
+    let currentScreen = true
     session().then(current => {
+      if (!currentScreen) return
       setUser(current)
       const path = !current.persona ? '/login' : current.persona === 'hr' ? '/companies/1/roles' : '/'
-      history.replaceState(null, '', path)
-    }).catch(() => setError('Unable to connect to the demo.'))
-  }, [])
+      history.replaceState(null, '', path + location.hash)
+    }).catch(() => currentScreen && setError('Unable to connect to the demo.'))
+    return () => { currentScreen = false }
+  }, [demo])
 
   async function signOut() {
     if (!user || busy) return
@@ -47,18 +64,20 @@ function App() {
         <button type="button" className="theme" aria-label={dark ? 'Use light theme' : 'Use dark theme'}
           onClick={() => {
             setDark(!dark)
-            localStorage.setItem('theme', dark ? 'light' : 'dark')
+            if (!standalone) localStorage.setItem('theme', dark ? 'light' : 'dark')
           }}>{dark ? <Sun size={19}/> : <Moon size={19}/>}</button>
-        {user?.persona && <button className="secondary" disabled={busy} onClick={signOut}>
+        {demo && !standalone && <a className="secondary text-sm" href="/">Exit demo</a>}
+        {!demo && user?.persona && <button className="secondary" disabled={busy} onClick={signOut}>
           <LogOut size={16}/> Sign out
         </button>}
       </div>
     </header>
     {error && <p role="alert" className="mx-auto text-center">{error} <a href="/">Reload</a></p>}
     <main className="flex flex-1 items-center justify-center">
-      {!user ? !error && <p role="status">Connecting…</p>
+      {demo ? <Suspense fallback={<p>Loading sample cases…</p>}><Dashboard/></Suspense>
+        : !user ? !error && <p role="status">Connecting…</p>
         : user.persona === 'hr' ? <Hiring csrf={user.csrf}/>
-        : user.persona === 'professional' ? <Professional/>
+        : user.persona === 'professional' ? <Professional csrf={user.csrf}/>
         : <SignIn csrf={user.csrf}/>}
     </main>
   </div>

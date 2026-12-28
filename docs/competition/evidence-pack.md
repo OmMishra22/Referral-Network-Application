@@ -38,3 +38,11 @@ The [local runbook](../../README.md) reproduces this limited sample workflow.
 and [verification record](codex-usage.md) cover the UI migration, session API
 and packaged application. See [owner feedback](human-interventions.md) and the
 [React walkthrough](../../frontend/README.md) for the learning objective.
+
+## P4 · Dashboard and private profile checkpoint
+
+[Dashboard coverage](../design/dashboard.md) maps user problems to actions and
+separates working database operations from the browser-only simulation.
+See [implementation](https://github.com/OmMishra22/Referral-Network-Application/commit/bd6c0a1233018e27b339c51823241e948f33bfe9)
+and [test evidence](codex-usage.md). Reproduce the walkthrough with the
+[README](../../README.md).

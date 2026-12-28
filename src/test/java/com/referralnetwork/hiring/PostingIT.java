@@ -77,7 +77,8 @@ class PostingIT {
         for (String invalid : new String[]{"  ", "x".repeat(101)}) {
             mvc.perform(post(ROLES).contentType(MediaType.APPLICATION_JSON)
                     .content("{\"title\":\"" + invalid + "\"}").with(user("hr").roles("HR")).with(csrf()))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("Invalid input"));
         }
         assertEquals(before, count());
     }

@@ -1,5 +1,9 @@
 # Proposed persistence model
 
+[V2](../../src/main/resources/db/migration/V2__private_sample_profiles.sql) adds one
+private sample profile per demo username. The login credentials stay outside MySQL.
+There are no referral records in this table.
+
 The [first migration](../../src/main/resources/db/migration/V1__demo_hiring.sql) creates company, demo_hr_membership and job_role for a synthetic demo. The lists below are conceptual entities from planning.
 
 They are not claims about existing database tables or files.
