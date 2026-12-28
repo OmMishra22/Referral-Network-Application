@@ -36,6 +36,8 @@ jobs:
           export DEMO_PROFESSIONAL_PASSWORD=$(openssl rand -hex 24)
           docker compose up -d --wait db
           ./scripts/verify.sh
+          ./scripts/package-demo.sh
+          tar -tzf target/referral-demo.tar.gz
           java -jar target/referral-network-0.1.0-SNAPSHOT.jar > "$RUNNER_TEMP/server.log" 2>&1 &
           server=$!
           trap 'kill "$server" || true' EXIT

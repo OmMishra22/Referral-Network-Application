@@ -98,3 +98,10 @@ Use safe errors and appropriate validation feedback.
 Derive the actor from the authenticated session.
 
 Do not trust actor identity supplied by the client.
+
+In the members profile, GET /api/session includes members=true. POST /api/register
+requires a CSRF token and JSON username and password. Usernames start with a
+lowercase letter and contain 3–32 lowercase ASCII letters, digits or underscores.
+Passwords require at least 15 code points and at most 72 UTF-8 bytes. Registration
+creates a professional and private profile atomically. Expect 201, 400 for
+invalid input or 409 for a taken name. Sign in separately with POST /api/login.

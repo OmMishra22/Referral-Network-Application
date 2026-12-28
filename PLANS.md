@@ -1,6 +1,6 @@
 # Referral Network delivery plan
 
-Milestone 1 is underway. The [checkpoint](docs/progress.md) identifies what exists.
+Milestone 1 passed local packaging and isolation checks. Milestone 2 is underway. The [checkpoint](docs/progress.md) identifies what exists.
 The [owner decisions](docs/decisions.md) govern the [full policy](docs/business-rules.md).
 The original 25-day estimate assumed 54–71 hours. Rebase it on the confirmed deadline
 without consuming the final three days. See [scope by tier](docs/scope.md) and
@@ -19,11 +19,10 @@ without consuming the final three days. See [scope by tier](docs/scope.md) and
 The React and TypeScript client uses Spring MVC APIs. The demo supports sample HR and professional sessions,
 company-scoped role posting, MySQL persistence and a health probe. Owner-only sample profiles now persist.
 Both sample accounts have private, filterable activity reports for new writes.
-The [dashboard](docs/design/dashboard.md) provides a tab-local rehearsal. Next address
-judge isolation and server-side referral actions. Milestone 1 remains open.
+The [dashboard](docs/design/dashboard.md) provides a tab-local rehearsal. Separate Compose projects isolate local testers. Next implement accepted connections and server-side direct referrals.
 
 GitHub Actions now checks the packaged build. The owner-only preview serves the
-development UI while the session is running. Keep public hosting deferred.
+development UI while the session is running. Public hosting is approved only for the fictional Vercel walkthrough.
 For Milestone 2, implement referrer-selected routing with named consent and
 server-enforced hold expiry for manual decisions. Include a separate invitation
 flow with accepted connections and safe summaries for unverified HR.

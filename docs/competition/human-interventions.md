@@ -98,3 +98,9 @@ writes. The walkthrough illustrates referral actions using synthetic data.
 The owner specified that a candidate starts with the first referrer alone.
 After considering automatic rejection, the owner chose manual review when a
 hold ends. The owner requested private preview access and deferred public hosting.
+
+## 14. Feedback build and signup
+
+The owner approved a public fictional walkthrough on Vercel and requested
+both self-registration and invitations. Public member hosting remains outside
+that decision.

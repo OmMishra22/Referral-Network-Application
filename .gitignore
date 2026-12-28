@@ -6,3 +6,6 @@
 /frontend/dist/
 /frontend/.env*
 /frontend/walkthrough.html
+
+/walkthrough/
+/.vercel/

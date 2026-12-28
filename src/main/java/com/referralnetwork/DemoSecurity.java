@@ -1,5 +1,10 @@
 package com.referralnetwork;
 
+import org.springframework.context.annotation.Profile;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpMethod;
 import org.springframework.beans.factory.annotation.Value;
@@ -14,6 +19,24 @@ import org.springframework.security.web.SecurityFilterChain;
 @Configuration
 class DemoSecurity {
     @Bean
+    PasswordEncoder passwords() {
+        return PasswordEncoderFactories.createDelegatingPasswordEncoder();
+    }
+
+    @Bean
+    @Profile("members")
+    UserDetailsService memberAccounts(JdbcClient db) {
+        return username -> {
+            if (!username.matches("[a-z][a-z0-9_]{2,31}")) throw new UsernameNotFoundException("Unknown account");
+            return db.sql("SELECT password_hash FROM member_account WHERE username = ?")
+                    .param(username).query(String.class).optional()
+                    .map(hash -> User.withUsername(username).password(hash).roles("PROFESSIONAL").build())
+                    .orElseThrow(() -> new UsernameNotFoundException("Unknown account"));
+        };
+    }
+
+    @Bean
+    @Profile("!members")
     InMemoryUserDetailsManager sampleAccounts(@Value("${DEMO_HR_PASSWORD}") String hr,
                                               @Value("${DEMO_PROFESSIONAL_PASSWORD}") String professional) {
         if (hr.isBlank() || professional.isBlank() || hr.equals(professional)) {
@@ -30,6 +53,7 @@ class DemoSecurity {
         return http.authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.GET, "/", "/login", "/index.html", "/assets/**",
                                 "/health", "/api/session").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/register").permitAll()
                         .requestMatchers("/error").permitAll()
                         .requestMatchers("/api/me/profile", "/api/me/completions").authenticated()
                         .requestMatchers("/companies/*/roles", "/api/companies/*/roles").hasRole("HR")
