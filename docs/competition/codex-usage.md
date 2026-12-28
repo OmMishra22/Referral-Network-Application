@@ -185,3 +185,7 @@ mailbox and isolated sessions. Google redirect and subject mapping were tested
 without a live Google authorization. Vercel reported the branch build ready.
 Network policy blocked the preview probe. The initial local container build
 failed to download Maven, so the build now uses an official Maven image and CI.
+
+### Windows build follow-up
+
+The owner reported TS1261 and TS1149. A case-insensitive module-name test failed before renaming Reports.tsx to ReportPanel.tsx. All 17 frontend tests and the Vite build passed on Linux. Native Windows verification remains pending. Maven Central also had separate DNS and connection failures on the owner’s machine.

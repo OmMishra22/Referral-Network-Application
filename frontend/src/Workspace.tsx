@@ -3,7 +3,7 @@ import { useEffect, useState, type ReactNode, type SubmitEvent } from 'react'
 import { BriefcaseBusiness, Building2, CircleCheck, Plus } from 'lucide-react'
 import { ProfilePanel, TourCard } from './ProfilePanel'
 import { ApiError, listRoles, postRole, type Listing } from './api'
-import { Reports, ViewTabs } from './Reports'
+import { Reports, ViewTabs } from './ReportPanel'
 
 function WorkspaceTabs({ scope, children }: { scope: string; children: ReactNode }) {
   const [reports, setReports] = useState(false)
