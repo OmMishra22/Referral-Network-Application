@@ -67,6 +67,26 @@ existing transaction. Avoid reconstructing earlier events from current records.
 Restrict reports to the signed-in account. Keep fictional referral activity in
 the browser. Shared sample logins still require isolation before judge access.
 
+## D14 · Routing and holds · 2026-12-28
+
+The owner wants the initial request to reach the connected referrer alone. The
+referrer proposes a direct HR contact or asks one intermediary to suggest an
+eligible contact. Before consent the intermediary can see only the role, company
+and referrer. Candidate approval must cover the final route and vouch. A general
+platform invite never establishes a connection, membership or consent.
+
+The owner selected manual review after a hold expires. Ordinary deadlines keep
+running. The browser rehearsal offers 1, 24 and 48 hours where they fit, and a
+three-day routing example. These timings are illustrative. Confirm live routing
+and hold limits before implementing server policy.
+
+## D15 · Private preview and CI · 2026-12-28
+
+The owner requested GitHub Actions and owner-only live access for now. Keep the
+authenticated cloud preview separate from the public repository. Do not enable
+public hosting until the owner revisits it. The workflow has read-only repository
+access and uses disposable credentials. No deployment secrets are required.
+
 ## Remaining decisions by implementation need
 
 Resolve each when its first use case requires it. Record the owner’s choice, rationale, affected rules and tests here.

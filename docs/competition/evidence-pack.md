@@ -53,3 +53,10 @@ and [test evidence](codex-usage.md). Reproduce the walkthrough with the
 and [verification](codex-usage.md) cover account isolation, task recording and
 interactive charts. Follow the [test steps](../testing.md) to compare a filtered
 CSV with the visible breakdown and verify restart persistence.
+
+## P6 · Private preview, continuous integration and route selection
+
+Read the [verification workflow](../../.github/workflows/verify.yml),
+[route changes](https://github.com/OmMishra22/Referral-Network-Application/commit/f1b2a040e7dffa73a9080b0cbdf11330a11fbbe0)
+and [test evidence](codex-usage.md). The [README](../../README.md) separates
+the runnable sample backend from the browser simulation.

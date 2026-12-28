@@ -92,3 +92,9 @@ and deadlines visible. Its synthetic case transitions are separate from saved da
 The owner requested filtered daily, weekly and monthly reports and approved
 private completion history. The signed-in view reports only supported account
 writes. The walkthrough illustrates referral actions using synthetic data.
+
+## 13. Route selection, holds and hosting
+
+The owner specified that a candidate starts with the first referrer alone.
+After considering automatic rejection, the owner chose manual review when a
+hold ends. The owner requested private preview access and deferred public hosting.

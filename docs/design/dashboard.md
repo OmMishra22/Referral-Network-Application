@@ -42,6 +42,17 @@ tab-local state only. **Planned** needs the actual referral engine or further de
 - Keep each control useful on empty, denied, expired and failed requests. Provide
   an explicit recovery path before adding more metrics or charts.
 
+## Start from the candidate
+
+Use the account selector for Professional or HR. Within Professional, the
+second control switches the example person and their position in this case.
+Start with the Frontend engineer role to try the whole route. Earlier fixtures
+remain available to inspect later stages. The intermediary can suggest an HR
+connection without seeing applicant data. Only the candidate can approve the
+final route. The hold clock returns work to Needs you for a manual decision.
+Platform invite previews stay in memory and do not affect referral access.
+A separate server workflow for invites, verification and acceptance is pending.
+
 ## Completed tasks
 
 Open Reports to see completed work by action date. Daily groups local time into

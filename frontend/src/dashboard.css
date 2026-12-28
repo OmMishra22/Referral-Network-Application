@@ -97,3 +97,11 @@
   .overview .grow button { width:auto; flex:1; font-size:12px; flex-direction:column-reverse; gap:2px; }
   .overview strong { margin:auto; font-size:18px; }
 }
+.new-case,.invite { margin:0 0 16px; border:1px solid var(--stroke); padding:16px 20px; border-radius:16px; background:var(--tint); }
+.new-case .primary { width:auto; padding:10px 14px; }
+.new-case p,.invite p { font-size:14px; color:var(--sub); margin-top:4px; }
+.invite { background:var(--paper); margin:14px 0 0; padding:12px 14px; }
+.invite summary { color:var(--accent); cursor:pointer; font-weight:600; font-size:14px; }
+.invite button { margin:8px 6px 0 0; font-size:13px; padding:8px; }
+.route-options button { width:100%; margin-top:10px; }
+.route-options button:hover { border-color:var(--accent); }

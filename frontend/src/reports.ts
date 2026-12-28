@@ -52,6 +52,8 @@ export function summarize(tasks: Task[], range: ReturnType<typeof period>, type 
 }
 
 const taskNames: Record<string, string> = {
+  'Accept request': 'Request accepted', 'Ask intermediary': 'Route requested',
+  'Propose HR': 'HR proposed', Reject: 'Rejected',
   'Approve sharing': 'Consent approved', 'Send reminder': 'Reminder sent',
   'Finish sample vouch': 'Vouch finished', 'Accept handoff': 'Handoff accepted',
   'Start review': 'Review started', Shortlist: 'Shortlisted', Withdraw: 'Withdrawn', Decline: 'Declined',

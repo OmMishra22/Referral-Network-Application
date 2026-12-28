@@ -54,3 +54,18 @@
   .plot small { font-size:11px; }
   .plot { flex-basis:130px; }
 }
+.print-title { display:none; }
+@media screen and (max-width:670px) {
+  .report-tools select { flex:1 0 100%; }
+  .report-tools .secondary { flex:1; }
+}
+@media print {
+  @page { size:landscape; margin:10mm; }
+  .shell:has(.reports) { print-color-adjust:exact; -webkit-print-color-adjust:exact; background:white; color:#122d26; min-height:auto; }
+  .shell:has(.reports) main { padding:0; display:block; }
+  .shell:has(.reports) :is(header,.report-nav,.report-tools,.report-help,.report-caption button,.dash-title,.slice span,.workspace > .flex,.workspace > h1,.workspace > .eyebrow) { display:none; }
+  .print-title { display:block; }
+  .report-grid { grid-template-columns:minmax(0,2fr) minmax(295px,1fr); break-inside:avoid; }
+  .mix { color:var(--ink); }
+  .reports > .report-caption { color:#344f47; }
+}

@@ -1,13 +1,15 @@
-# Referral-Network-Application
-A common platform for the job seekers to make connections and seek referrals from the professionals not working in a company but still there referral matters
+# Referral Network
 
-## Referral Network
+**Milestone 1 · Interactive prototype with a working sample backend**
 
-Get referred by someone who really knows you, and see where you stand.
+| What you can try | Where the data goes |
+|---|---|
+| Sign in as Professional or HR, edit a profile, post a role as HR, review completed tasks | Spring Boot and MySQL store synthetic account activity. |
+| Explore referral decisions, consent, handoffs, withdrawal and reporting | The walkthrough runs in one browser tab with fictional examples. It sends no real applications or invitations. |
 
-A candidate chooses a role and asks someone who knows their work for a first-hand vouch.
-The candidate previews the disclosure and decides whether to share it. A connected HR
-representative can then review the recommendation and update the candidate’s timeline.
+There are two account types. A professional can apply for one job, vouch for
+someone else or help connect them with HR. End-to-end referrals between
+signed-in accounts are still planned. Use fictional data only.
 
 ## Try the dashboard
 
@@ -16,9 +18,17 @@ sample perspectives, inspect upcoming deadlines and try the consent walkthrough.
 The cases are synthetic and stay in the browser tab. Reset restarts the scenarios.
 The signed-in workspace stores sample profiles and posted roles in MySQL separately.
 
+Choose **Professional → Candidate → Request from Ben** in the inbox. Follow
+**Continue as…** to accept as the referrer. Propose a direct HR contact or ask
+an intermediary to propose one. Approve the named route as the candidate. For
+a two-hop referral the intermediary must also accept before HR receives it.
+Try **Put on hold**, **Resume**, **Decline** or **Reject** at an assigned step.
+Reset to try the other branch. Sample platform invitations grant no access.
+
 Select **Reports** in the walkthrough or in either signed-in workspace. Pick
 Daily, Weekly or Monthly, change periods with the arrows and filter by task type.
-Select a bar to inspect that interval and export its breakdown as CSV. The
+Select a bar to inspect that interval and export its breakdown as CSV. Use **Print / PDF** to save the charts with the
+current filters. CSV is a plain-text table. The
 walkthrough includes fictional history. Signed-in reports count new profile
 changes and HR role posts from migration V3 onward. Each login shares its
 activity with anyone using that same sample account.
@@ -27,6 +37,17 @@ For a portable demo with Node 24 only, run `npm --prefix frontend ci` followed b
 `npm --prefix frontend run walkthrough`. Open `frontend/walkthrough.html` in a
 browser that allows local files. It contains no passwords, sessions or server data.
 See the [dashboard design and coverage](docs/design/dashboard.md).
+
+## Access and automated checks
+
+Use the authenticated preview link from the cloud session for remote testing.
+Loopback addresses below work on the computer running the servers. A private
+preview can stop when the environment sleeps. There is no public deployment.
+
+[GitHub Actions](.github/workflows/verify.yml) verifies pull requests and pushes
+to develop and main on a disposable runner. It starts MySQL, runs the verification
+script, probes the packaged app and builds the portable demo. It does not publish
+a website or use the private preview's database.
 
 ## Local Milestone 1 demo
 
