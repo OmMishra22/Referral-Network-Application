@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ArrowDownToLine, CalendarDays, ChartNoAxesColumn, ChevronLeft, ChevronRight,
-  CircleCheck, History, LayoutGrid, RotateCcw } from 'lucide-react'
+  CircleCheck, History, LayoutGrid, Printer, RotateCcw } from 'lucide-react'
 import { completions } from './api'
 import { period, periods, summarize, type Period, type Task } from './reports'
 import './reports.css'
@@ -118,10 +118,14 @@ export function Reports({ sample, scope, matchingCases }: {
         <option value="">All task types</option>
         {options.map(name => <option key={name}>{name}</option>)}
       </select>
+      <button className="secondary" disabled={!data} onClick={() => window.print()}>
+        <Printer size={16}/>Print / PDF
+      </button>
       <button className="secondary" disabled={!sliceTotal} onClick={download}>
         <ArrowDownToLine size={16}/>Export CSV
       </button>
     </div>
+    <h2 className="print-title">{mode} · {title(mode, start, end)} · {type || 'All task types'}</h2>
     <div className="report-caption">
       <span>{scope} · {matchingCases ? 'Actions on matching cases' : simulated ? 'Fictional history and actions in this tab' : 'Private account activity'} · {Intl.DateTimeFormat().resolvedOptions().timeZone}</span>
       {(anchor !== undefined || type || slice) &&
@@ -162,7 +166,7 @@ export function Reports({ sample, scope, matchingCases }: {
           <article className="report-card mix">
             <h2>Task breakdown</h2>
             {slice && <button className="slice" onClick={() => setSelected(undefined)}>
-              {mode === 'Daily' ? slice.label : dateText(slice.at)} · Show all intervals
+              {mode === 'Daily' ? slice.label : dateText(slice.at)}<span> · Show all intervals</span>
             </button>}
             {sliceTotal ? <>
               <div className="type-ring" style={{background: 'conic-gradient(' + segments.join(',') + ')'}}>

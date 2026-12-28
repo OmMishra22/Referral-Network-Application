@@ -75,6 +75,22 @@ The intermediary receives only a minimal preview until acceptance.
 The exact fields visible to the intermediary after acceptance must
 remain consistent with the candidate's consent.
 
+## Request routing and platform invitations
+
+The initial referral request goes to the accepted first referrer. Only then
+does that person propose an HR recipient or ask an intermediary for a contact.
+A routing query contains no candidate identity, profile or vouch. The candidate
+approves the specific route before disclosure. Changing it requires new approval.
+Participants may invite professionals or HR to join independently of a case.
+An invitation cannot forward a case or grant access to its contents.
+
+## Manual holds
+
+The assigned referrer or intermediary may decline, and the receiving HR may
+reject. A reviewer may pause a pending decision and resume it. A hold ending
+returns it for a manual decision without automatic rejection or extension of
+other deadlines. Existing withdrawal rights continue during a hold.
+
 ## 8.3 duplicate ownership and six-month reservation
 
 The first complete, consented application that successfully reaches
