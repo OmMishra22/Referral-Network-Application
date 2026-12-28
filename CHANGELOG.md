@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added daily, weekly and monthly task reports, drill-down charts and filtered CSV.
+  V3 records account-scoped profile changes and HR posts separately from walkthrough actions.
 - Added owner-only sample profiles, HR role search and a repeated-title warning.
 - Added a four-perspective dashboard walkthrough and portable HTML export.
 

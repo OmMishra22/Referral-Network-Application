@@ -42,6 +42,19 @@ tab-local state only. **Planned** needs the actual referral engine or further de
 - Keep each control useful on empty, denied, expired and failed requests. Provide
   an explicit recovery path before adding more metrics or charts.
 
+## Completed tasks
+
+Open Reports to see completed work by action date. Daily groups local time into
+four-hour intervals, weeks start Monday and months follow calendar boundaries.
+The comparison uses the previous full period. The main total stays in context
+when a bar narrows the task breakdown and CSV. Export times use UTC.
+
+In the walkthrough, changing perspective switches the acting person. Inbox
+search or status filters restrict history to matching cases and exclude the
+fictional background history. Reset restores sample data. Signed-in history
+tracks changed profiles and successful HR posts only. Once server-side referral
+commands exist, connect their approved events to the same charts.
+
 ## Usability checks for the next review
 
 Without coaching, can a candidate identify the first deadline, explain exactly who
