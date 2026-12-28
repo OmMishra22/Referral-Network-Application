@@ -1,5 +1,7 @@
 package com.referralnetwork;
 
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.http.HttpMethod;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -26,12 +28,24 @@ class DemoSecurity {
     @Bean
     SecurityFilterChain demo(HttpSecurity http) throws Exception {
         return http.authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/health", "/error", "/demo.css").permitAll()
-                        .requestMatchers("/companies/*/roles").hasRole("HR")
-                        .requestMatchers("/").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/", "/login", "/index.html", "/assets/**",
+                                "/health", "/api/session").permitAll()
+                        .requestMatchers("/error").permitAll()
+                        .requestMatchers("/companies/*/roles", "/api/companies/*/roles").hasRole("HR")
                         .anyRequest().denyAll())
-                .formLogin(login -> login.loginPage("/login").defaultSuccessUrl("/", true).permitAll())
-                .logout(logout -> logout.permitAll())
+                .requestCache(cache -> cache.disable())
+                .exceptionHandling(errors -> errors.authenticationEntryPoint((request, response, error) -> {
+                    if (request.getRequestURI().startsWith("/companies/")) {
+                        response.sendRedirect("/login");
+                    } else {
+                        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                    }
+                }))
+                .formLogin(login -> login.loginPage("/login").loginProcessingUrl("/api/login")
+                        .successHandler((req, res, actor) -> res.setStatus(HttpServletResponse.SC_NO_CONTENT))
+                        .failureHandler((req, res, error) -> res.setStatus(HttpServletResponse.SC_UNAUTHORIZED)))
+                .logout(logout -> logout.logoutUrl("/api/logout")
+                        .logoutSuccessHandler((req, res, actor) -> res.setStatus(HttpServletResponse.SC_NO_CONTENT)))
                 .build();
     }
 }

@@ -1,18 +1,26 @@
 package com.referralnetwork.hiring;
 
+import java.util.List;
+
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
 @Controller
 class DemoController {
+    record SessionInfo(String persona, String csrf) {}
+    record RoleList(String company, List<String> titles) {}
+    record NewRole(@NotBlank @Size(max = 100) String title) {}
+
     private final JdbcClient db;
     private final JobRoles roles;
 
@@ -21,9 +29,22 @@ class DemoController {
         this.roles = roles;
     }
 
-    @GetMapping("/login")
-    String login() {
-        return "login";
+    @GetMapping({"/", "/login"})
+    String home() {
+        return "forward:/index.html";
+    }
+
+    @GetMapping("/companies/{companyId}/roles")
+    String companyPage(@PathVariable long companyId, Authentication actor) {
+        checkAccess(actor, companyId);
+        return home();
+    }
+
+    @GetMapping("/api/session")
+    @ResponseBody
+    SessionInfo session(Authentication actor, CsrfToken token) {
+        String persona = actor == null ? null : (isHr(actor) ? "hr" : "professional");
+        return new SessionInfo(persona, token.getToken());
     }
 
     @GetMapping("/health")
@@ -33,29 +54,29 @@ class DemoController {
         return "UP";
     }
 
-    @GetMapping("/")
-    String home(Authentication actor) {
-        return isHr(actor) ? "redirect:/companies/1/roles" : "professional";
-    }
-
-    @GetMapping("/companies/{companyId}/roles")
+    @GetMapping("/api/companies/{companyId}/roles")
+    @ResponseBody
     @Transactional(readOnly = true)
-    String listing(@PathVariable long companyId, Authentication actor, Model model) {
+    RoleList listing(@PathVariable long companyId, Authentication actor) {
         checkAccess(actor, companyId);
-        model.addAttribute("company", db.sql("SELECT name FROM company WHERE id = ?")
-                .param(companyId).query(String.class).single());
-        model.addAttribute("titles", roles.findTop10ByCompanyIdOrderByIdDesc(companyId)
-                .stream().map(JobRole::title).toList());
-        return "roles";
+        return latestRoles(companyId);
     }
 
-    @PostMapping("/companies/{companyId}/roles")
+    @PostMapping("/api/companies/{companyId}/roles")
+    @ResponseBody
+    @ResponseStatus(HttpStatus.CREATED)
     @Transactional
-    String post(@PathVariable long companyId, Authentication actor,
-                @RequestParam @NotBlank @Size(max = 100) String title) {
+    RoleList post(@PathVariable long companyId, Authentication actor, @Valid @RequestBody NewRole role) {
         checkAccess(actor, companyId);
-        roles.save(new JobRole(companyId, title.strip()));
-        return "redirect:/companies/" + companyId + "/roles";
+        roles.save(new JobRole(companyId, role.title().strip()));
+        return latestRoles(companyId);
+    }
+
+    private RoleList latestRoles(long companyId) {
+        String company = db.sql("SELECT name FROM company WHERE id = ?")
+                .param(companyId).query(String.class).single();
+        return new RoleList(company, roles.findTop10ByCompanyIdOrderByIdDesc(companyId)
+                .stream().map(JobRole::title).toList());
     }
 
     private void checkAccess(Authentication actor, long companyId) {
