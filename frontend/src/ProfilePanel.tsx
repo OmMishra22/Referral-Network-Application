@@ -40,10 +40,10 @@ function Editor({ initial, csrf, done, close }: {
   return <dialog className="case-dialog" ref={dialog} aria-labelledby="edit-title"
     onCancel={event => busy ? event.preventDefault() : close()}>
     <div className="between">
-      <h2 id="edit-title">Edit sample profile</h2>
+      <h2 id="edit-title">Edit private profile</h2>
       <button aria-label="Close profile" onClick={close} disabled={busy}><X size={19}/></button>
     </div>
-    <p className="hint my-3">Use fictional details only. Anyone signed into this sample account can see its profile.</p>
+    <p className="hint my-3">Use fictional details only. Your profile is visible to this account.</p>
     <form onSubmit={submit}>
       {fields.map(([key, label, max, placeholder]) => {
         const props = { name: key, defaultValue: initial[key], placeholder, maxLength: max, required: key === 'name' }
@@ -87,7 +87,7 @@ export function ProfilePanel({ csrf }: { csrf: string }) {
       </span>)}
     </div>
     <p className="hint mt-5">{incomplete.length
-      ? 'Next, add your ' + incomplete[0][1].toLowerCase() + ' to the sample profile.'
+      ? 'Next, add your ' + incomplete[0][1].toLowerCase() + ' to your profile.'
       : 'All fields complete. Editing this profile does not share it with anyone.'}</p>
     {message && <p className="success mt-2" role="status">{message}</p>}
     {editing && <Editor initial={profile} csrf={csrf} close={() => setEditing(false)}

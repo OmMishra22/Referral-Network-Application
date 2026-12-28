@@ -1,3 +1,4 @@
+import { InviteCard } from './Members'
 import { useEffect, useState, type ReactNode, type SubmitEvent } from 'react'
 import { BriefcaseBusiness, Building2, CircleCheck, Plus } from 'lucide-react'
 import { ProfilePanel, TourCard } from './ProfilePanel'
@@ -13,14 +14,14 @@ function WorkspaceTabs({ scope, children }: { scope: string; children: ReactNode
   </>
 }
 
-export function Professional({ csrf }: { csrf: string }) {
+export function Professional({ csrf, members }: { csrf: string; members: boolean }) {
   return <section className="workspace w-full">
     <p className="eyebrow">My workspace</p>
     <h1 className="mb-6">Professional account</h1>
     <WorkspaceTabs scope="Professional">
       <div className="grid md:grid-cols-2 gap-5">
         <ProfilePanel csrf={csrf}/>
-        <TourCard/>
+        {members ? <InviteCard/> : <TourCard/>}
       </div>
     </WorkspaceTabs>
   </section>

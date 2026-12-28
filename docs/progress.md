@@ -1,13 +1,13 @@
 # Resume here
 
-Milestone 1 is open. The [React decision](decisions.md) supersedes the original Thymeleaf choice.
+Milestone 1 is complete for isolated local use. The owner could not access the cloud portal. The [React decision](decisions.md) supersedes the original Thymeleaf choice.
 The frontend is under `frontend/` and Spring Boot serves the compiled build. See the [local runbook](../README.md)
 and [verification record](competition/codex-usage.md).
 
 ## Current scope
 
 - GitHub Actions verifies PRs and pushes to develop and main. The private
-  cloud preview requires running services. Public hosting remains deferred.
+  cloud preview requires running services. Only the fictional Vercel build is approved for public hosting.
 - The walkthrough supports an initial request, selectable routes, negative
   decisions, temporary holds, mock invites and chart printing. It cannot send
   a referral or an invitation between accounts.
@@ -25,7 +25,8 @@ and [verification record](competition/codex-usage.md).
 
 ## Next checkpoint
 
-Implement isolated demo workspaces before sharing a
-judge environment. Cover access denial and restart persistence first. Complete the
-[Milestone 1 exit tests](milestones.md), release packaging and rollback rehearsal.
-Real users, real employer verification, referrals and consent are outside this slice.
+The members profile supports professional signup, login and invitation links.
+The sample and member installations must have separate databases. Confirm Vercel
+Git access for the static walkthrough. Prepare secure hosted account infrastructure
+and implement accepted connections and the direct referral loop. No real user
+data should enter the test installation.

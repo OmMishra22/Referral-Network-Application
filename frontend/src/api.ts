@@ -1,5 +1,5 @@
 export type Persona = 'hr' | 'professional'
-export type Session = { persona: Persona | null; csrf: string }
+export type Session = { members: boolean; persona: Persona | null; csrf: string }
 export type Listing = { company: string; titles: string[] }
 
 export class ApiError extends Error {
@@ -23,8 +23,10 @@ function post(path: string, csrf: string, body?: URLSearchParams | string) {
 }
 
 export const session = async (): Promise<Session> => (await request('/session')).json()
-export const login = (csrf: string, username: Persona, password: string) =>
+export const login = (csrf: string, username: string, password: string) =>
   post('/login', csrf, new URLSearchParams({ username, password }))
+export const register = (csrf: string, username: string, password: string) =>
+  post('/register', csrf, JSON.stringify({ username, password }))
 export const logout = (csrf: string) => post('/logout', csrf)
 
 // The demo HR account belongs to Maple Studio. The server checks membership on every request.

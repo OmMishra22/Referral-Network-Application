@@ -71,3 +71,17 @@ proposed to reduce privacy and deployment complexity.
 
 Do not introduce external data processing without considering privacy
 and approval.
+
+## Professional pilot
+
+The members profile replaces the in-memory demo identities. Use a separate
+database and test data. Only professional registration is enabled. The server
+assigns the role, reserves demo identities and stores Spring Security bcrypt
+hashes with independent salts. Signup links are general entry points without
+tokens, authorization, recipient tracking or automatic connections. Membership
+approval, verified contacts and account recovery remain pending.
+
+Before admitting real users, require TLS and secure session cookies, request
+and login throttles, abuse monitoring, verified recovery, HR authorization,
+privacy and retention decisions, and an exercised backup restoration process.
+Never expose a demo database or place credentials in Vercel frontend settings.

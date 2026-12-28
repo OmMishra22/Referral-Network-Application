@@ -1,6 +1,10 @@
 # Referral Network
 
-**Milestone 1 · Interactive prototype with a working sample backend**
+**Local foundation complete · Professional onboarding pilot underway**
+
+The default build uses fictional accounts. An opt-in local pilot supports
+professional signup, login, private profiles and invitation links. Real
+referral delivery, HR approval and public account hosting are pending.
 
 | What you can try | Where the data goes |
 |---|---|
@@ -40,7 +44,8 @@ See the [dashboard design and coverage](docs/design/dashboard.md).
 
 ## Access and automated checks
 
-Use the authenticated preview link from the cloud session for remote testing.
+The owner reported a portal access denial. The Vercel configuration builds
+only the fictional walkthrough. Connecting Vercel to GitHub is still required.
 Loopback addresses below work on the computer running the servers. A private
 preview can stop when the environment sleeps. There is no public deployment.
 
@@ -83,6 +88,23 @@ The verification script installs the locked frontend dependencies, tests browser
 TypeScript, builds React, runs the Java and MySQL tests, packages the application
 and checks documentation. Build the frontend before packaging. Maven copies
 `frontend/dist` into the jar and does not run npm by itself.
+
+## Isolated installations and signup pilot
+
+After the build, use [the packaging and rollback guide](docs/deployment.md).
+To test signup, start a separate local database and app from the repository
+root with the passwords set above and JDK 21 on PATH.
+
+```bash
+SPRING_PROFILES_ACTIVE=members ./scripts/workspace.sh pilot 3123 3323
+```
+
+Open `http://127.0.0.1:3123/login#signup`. Use a test username and a unique
+test password. Copy the signup link or draft an invitation in your email app.
+Open the link in another browser profile to test a second account. Loopback
+links work only on the same machine. A general invitation grants no privileges.
+The members profile disables sample logins. Use a separate database per mode.
+Before internet access, complete the [security checklist](docs/security.md).
 
 ## Developing the UI
 
