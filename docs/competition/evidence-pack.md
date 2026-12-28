@@ -25,3 +25,9 @@ files, commit or PR, command, observed output, failure and fix, limitations and
 sanitized demo references. Use synthetic examples. Never reconstruct unavailable settings.
 Link actual test reports, review, debugging, integration, performance, deployment and
 final evaluation as they occur. A planned test is not evidence of execution.
+
+## P2 · First runnable local checkpoint
+
+[Option A trade-offs](../decisions.md) and [execution results](codex-usage.md)
+cover the approved stack, first migration, role posting and access denials.
+The [local runbook](../../README.md) reproduces this limited sample workflow.
