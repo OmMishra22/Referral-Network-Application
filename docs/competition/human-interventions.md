@@ -72,3 +72,10 @@ sample data only.
 Owner requested organized repository documentation, meaningful
 GitHub pushes, multiple development branches and future CI/CD
 automation.
+
+## 10. React and portfolio experience
+
+After the initial Thymeleaf implementation, the owner prioritized learning React
+and demonstrating full-stack skills. The revised recommendation retained the Java
+backend and moved the three views to React while the migration was small. The
+owner approved that change and delegated routine Git integration.

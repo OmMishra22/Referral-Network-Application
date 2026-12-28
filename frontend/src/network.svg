@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 315" fill="none">
+  <defs>
+    <pattern id="dots" width="23" height="23" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="1" fill="#d7ffda" opacity=".25"/>
+    </pattern>
+    <clipPath id="portrait"><circle r="49"/></clipPath>
+    <path id="star" d="M0 -12 Q1 -1 11 0 Q1 1 0 12 Q-1 1 -11 0 Q-1 -1 0 -12" fill="#d9ff9b"/>
+    <g id="node">
+      <circle r="56" fill="#0c473a" stroke="#a0cead" stroke-opacity=".55"/>
+      <circle r="50" fill="#fbddb7" stroke="#fff6dc" stroke-width="2"/>
+    </g>
+    <g id="tick">
+      <circle r="14" fill="#d5fca3" stroke="#10493e" stroke-width="3"/>
+      <path d="m-5 0 3 3 7-7" stroke="#10493e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </defs>
+  <path fill="url(#dots)" d="M0 0H520V315H0Z"/>
+  <g stroke="#a4d79a" opacity=".3">
+    <path d="M-30 199Q50 32 187 118T375 182T535 62"/>
+    <path d="M-10 63Q94 99 220 263T520 117"/>
+    <path d="M2 300Q102 49 275 58T520 188"/>
+    <circle cx="267" cy="125" r="93"/><circle cx="267" cy="125" r="115" opacity=".35"/>
+  </g>
+  <path d="M-5 257Q66 265 104 209C184 88 205 167 267 125S378 24 433 104Q482 170 536 129"
+    stroke="#d1f7a1" stroke-width="2" stroke-dasharray="4 7" stroke-linecap="round"/>
+  <g fill="#bee99b">
+    <circle cx="45" cy="102" r="4"/><circle cx="335" cy="189" r="4"/>
+    <circle cx="193" cy="222" r="3"/><circle cx="472" cy="250" r="4"/>
+  </g>
+  <use href="#star" x="128" y="57"/><use href="#star" x="381" y="228"/>
+  <use href="#star" transform="translate(224 273) scale(.6)"/>
+  <g transform="translate(104 209)">
+    <use href="#node"/>
+    <g clip-path="url(#portrait)">
+      <path fill="#241d2a" d="M-30 32Q-35 19-27-11C-26-47 21-50 26-18Q38 5 27 36Z"/>
+      <path fill="#e9794b" d="M-45 55Q-40 19-9 19H10Q40 21 45 55"/>
+      <path fill="#ad6242" d="M-9 7V22Q0 35 10 22V4"/>
+      <path fill="#da8660" d="M-16-10Q0-13 9-26Q11-15 19-9L18 1C16 23-14 22-16 0"/>
+      <path d="M-7-5v2m16-2v2M-2 7q4 3 8-1" stroke="#361e24" stroke-width="2" stroke-linecap="round"/>
+      <path stroke="#ffbc80" stroke-width="3" d="M-33 35h66m-74 10h80"/>
+      <circle cx="-18" cy="2" r="3" fill="#ffe185"/>
+    </g>
+    <use href="#tick" x="37" y="35"/>
+  </g>
+  <g transform="translate(267 125) scale(1.19)">
+    <use href="#node"/>
+    <g clip-path="url(#portrait)">
+      <circle r="49" fill="#c2dbff"/>
+      <path fill="#2858a4" d="M-43 53Q-45 22-10 18H10Q43 19 43 53"/>
+      <path fill="#fffaf1" d="M-14 20L0 50 15 20"/>
+      <path fill="#b7633b" d="M-10 6V21L0 29 10 21V5"/>
+      <path fill="#ed9f70" d="M-19-21H19V-7C28-10 26 3 19 2C16 26-17 23-19 2C-26 4-28-9-19-7Z"/>
+      <path fill="#202338" d="M-19-1Q-30-22-20-28Q-15-43-2-36Q13-45 21-32Q31-28 19-3L14-19Q6-14-1-20Q-7-13-16-17Z"/>
+      <g stroke="#252334" stroke-width="1.8">
+        <circle cx="-9" cy="-5" r="7"/><circle cx="9" cy="-5" r="7"/>
+        <path d="M-2-6H2M-10-5H-8M8-5H10M-5 7Q0 12 5 7"/>
+      </g>
+    </g>
+    <use href="#tick" x="37" y="35"/>
+  </g>
+  <g transform="translate(433 104) scale(.92)">
+    <use href="#node"/>
+    <g clip-path="url(#portrait)">
+      <circle r="49" fill="#d1ee98"/>
+      <g fill="#261d26">
+        <circle cy="-13" r="28"/><circle cx="-19" cy="-23" r="17"/><circle cx="17" cy="-26" r="16"/>
+      </g>
+      <path fill="#f4ebdc" d="M-42 51Q-42 21-10 17H10Q41 21 42 51"/>
+      <path fill="#754032" d="M-9 5V20L0 30 9 20V6"/>
+      <path fill="#9d5840" d="M-18-11Q-6-9 0-23Q3-12 18-14V1C14 23-15 23-18 0Z"/>
+      <path d="M-9-5v2m16-2v2" stroke="#28161e" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M-6 6Q0 13 6 6Z" fill="white"/>
+      <path d="M-17 21L-8 33L0 29L9 33L17 21M0 29V52" stroke="#bda785" stroke-width="2"/>
+      <g fill="#ffd47a"><circle cx="-19" cy="2" r="3"/><circle cx="19" cy="2" r="3"/></g>
+    </g>
+    <use href="#tick" x="37" y="35"/>
+  </g>
+</svg>

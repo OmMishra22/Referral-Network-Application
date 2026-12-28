@@ -1,0 +1,34 @@
+export type Persona = 'hr' | 'professional'
+export type Session = { persona: Persona | null; csrf: string }
+export type Listing = { company: string; titles: string[] }
+
+export class ApiError extends Error {
+  readonly status: number
+  constructor(status: number) {
+    super('Request failed')
+    this.status = status
+  }
+}
+
+async function request(path: string, options?: RequestInit) {
+  const response = await fetch('/api' + path, { cache: 'no-store', ...options })
+  if (!response.ok) throw new ApiError(response.status)
+  return response
+}
+
+function post(path: string, csrf: string, body?: URLSearchParams | string) {
+  const headers = new Headers({ 'X-CSRF-TOKEN': csrf })
+  if (typeof body === 'string') headers.set('Content-Type', 'application/json')
+  return request(path, { method: 'POST', headers, body })
+}
+
+export const session = async (): Promise<Session> => (await request('/session')).json()
+export const login = (csrf: string, username: Persona, password: string) =>
+  post('/login', csrf, new URLSearchParams({ username, password }))
+export const logout = (csrf: string) => post('/logout', csrf)
+
+// The demo HR account belongs to Maple Studio. The server checks membership on every request.
+const roles = '/companies/1/roles'
+export const listRoles = async (): Promise<Listing> => (await request(roles)).json()
+export const postRole = async (csrf: string, title: string): Promise<Listing> =>
+  (await post(roles, csrf, JSON.stringify({ title }))).json()

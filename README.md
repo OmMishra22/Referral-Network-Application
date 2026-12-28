@@ -11,7 +11,9 @@ representative can then review the recommendation and update the candidate’s t
 
 ## Local Milestone 1 demo
 
-Requires a JDK 21 with javac, Docker Compose v2, and Bash. Use a private
+Spring Boot serves the compiled React application and API on one origin. Docker runs
+MySQL. Install JDK 21 with javac, Node.js 24 with npm, Docker Compose v2, Python 3
+(for documentation checks) and Bash. Use a private
 machine with ports 3307 and 3000 available. This demo seeds two fictional companies
 and uses two in-memory sample logins. Enter synthetic data only.
 
@@ -26,7 +28,7 @@ read -rsp 'Sample HR password: ' DEMO_HR_PASSWORD && echo
 read -rsp 'Sample professional password: ' DEMO_PROFESSIONAL_PASSWORD && echo
 export DEMO_HR_PASSWORD DEMO_PROFESSIONAL_PASSWORD
 docker compose up -d --wait db
-./mvnw '-Dtest=*Test,*IT' verify
+./scripts/verify.sh
 java -jar target/referral-network-0.1.0-SNAPSHOT.jar
 ```
 
@@ -37,9 +39,23 @@ The database probe at `/health` returns UP on success. Stop Java with Ctrl+C and
 use `docker compose stop db` to preserve the database. Rerun only the startup
 commands with the same environment to resume.
 
-For fast policy tests use `./mvnw test`. The explicit verify command above also
-runs the MySQL integration tests. Run `python3 scripts/check_docs.py` for docs.
-The full referral, consent and judge workflows are still planned.
+The verification script installs the locked frontend dependencies, type-checks
+TypeScript, builds React, runs the Java and MySQL tests, packages the application
+and checks documentation. Build the frontend before packaging. Maven copies
+`frontend/dist` into the jar and does not run npm by itself.
+
+## Developing the UI
+
+With the backend running, use `npm --prefix frontend run dev` in another terminal.
+Open `http://127.0.0.1:5173`. Vite proxies API requests to Spring Boot and refreshes
+the UI on edits. Keep the development server local. Rebuild with the verification
+script before testing the packaged jar again.
+
+- `npm --prefix frontend run check` checks frontend types after installation.
+- `./mvnw test` runs the fast policy tests.
+- [Follow a React interaction](frontend/README.md) from the form to the database.
+- [Current API](docs/api/README.md) covers the sample workflow. Full referrals,
+  consent and isolated judge accounts are still planned.
 
 ## Project records
 

@@ -1,12 +1,13 @@
 # Resume here
 
-Milestone 1 is open. The first functional checkpoint is on feature/project-foundation.
-The owner approved [Option A](decisions.md). See the [local runbook](../README.md)
+Milestone 1 is open. The [React decision](decisions.md) supersedes the original Thymeleaf choice.
+The frontend is under `frontend/` and Spring Boot serves the compiled build. See the [local runbook](../README.md)
 and [verification record](competition/codex-usage.md).
 
 ## Current scope
 
-- JDK 21, Boot 4.2.1, Maven 3.9.11, Thymeleaf, MVC, Spring Security, validation,
+- React 19, TypeScript, Vite, Tailwind CSS and Lucide icons. Use Node 24 and npm.
+- JDK 21, Boot 4.2.1, Maven 3.9.11, MVC, Spring Security, validation,
   JPA, Flyway and MySQL 8.4 worked together locally. Docker runs the database.
 - Two synthetic logins, company-scoped job role posting and recent titles, health check.
   The HR landing page points to the seeded company. The professional page explains

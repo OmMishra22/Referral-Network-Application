@@ -36,6 +36,19 @@ updates. It adds a front-end toolchain, client state and API contracts. Revisit 
 live collaboration or complex queue interactions justify them. Either client needs
 server authorization and version checks. Keep business policy independent of views.
 
+## D11 · React migration approved on 2026-12-28
+
+Supersedes D10 for the client. The owner wants practical React experience and a
+portfolio example alongside the competition build. Switching while only three views
+exist limits the rewrite. React components can later support dynamic queues and
+consent previews. TypeScript makes form and response shapes explicit. The costs
+are a Node build, API contracts and handling asynchronous UI states.
+
+Use React, TypeScript, Vite, Tailwind CSS and Lucide icons. No routing, animation
+or data cache libraries are needed for this slice. Spring Boot serves Vite assets
+from the same origin. Retain session cookies, CSRF, company authorization and MySQL.
+No schema change. See the [frontend walkthrough](../frontend/README.md).
+
 ## Remaining decisions by implementation need
 
 Resolve each when its first use case requires it. Record the owner’s choice, rationale, affected rules and tests here.
