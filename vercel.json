@@ -1,0 +1,6 @@
+{
+  "framework": null,
+  "installCommand": "npm --prefix frontend ci",
+  "buildCommand": "npm --prefix frontend run check && npm --prefix frontend test && mkdir -p walkthrough && npm --prefix frontend run walkthrough -- ../walkthrough/index.html",
+  "outputDirectory": "walkthrough"
+}
