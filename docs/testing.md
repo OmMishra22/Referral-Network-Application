@@ -7,6 +7,13 @@ Run `npm --prefix frontend test` for the synthetic scenario transitions. The Jav
 suite covers anonymous denial, forged owner inputs, CSRF, validation and database
 isolation between the two sample logins. See [dashboard checks](design/dashboard.md).
 
+For the browser walkthrough, request the Frontend engineer role from Ben.
+Accept and choose Noor. Verify the limited preview and suggest Maya. Approve as
+the candidate and accept the handoff. HR can now hold, resume and reject. Reset
+and try the direct path through shortlisting. Repeat at 360 px. Verify the
+printed report shows the filter and charts. Unit tests exercise hold expiry at
+the exact boundary, alongside ordinary expiry and withdrawal during a hold.
+
 For reports, run `TZ=America/New_York npm --prefix frontend test` to exercise
 clock changes. Open the portable demo and verify that a completed action adds
 one task to the acting perspective. Select a task type and a bar, then sum the

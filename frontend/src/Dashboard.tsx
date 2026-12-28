@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowRight, ArrowUpRight, CalendarDays, Check, ChevronRight, Clock3, Filter,
   Layers, Leaf, Orbit, RadioTower, RotateCcw, Search, ShieldCheck, Sparkles, Triangle, Waves, X } from 'lucide-react'
-import { act, canWithdraw, examples, inbox, labels, received, viewers, type Case, type Entry, type Group, type Viewer } from './inbox'
+import { act, canWithdraw, examples, inbox, labels, received, startRequest, viewers, type Case, type Entry, type Group, type Viewer } from './inbox'
 import { Reports, ViewTabs } from './Reports'
 import { completed, sampleActivity, type SampleTask } from './reports'
 import art from './network.svg'
@@ -28,8 +28,24 @@ function Logo({ item }: { item: Entry }) {
   return <span className={'company-logo logo-' + index}><Icon size={21}/></span>
 }
 
-function Details({ item, viewer, close, run }: {
-  item: Entry; viewer: Viewer; close: () => void; run: (command: string) => void
+type Invitations = Partial<Record<Viewer, string[]>>
+
+function Invite({ pending, send }: { pending: string[]; send: (kind: string) => void }) {
+  return <details className="invite">
+    <summary>Invite someone to the platform{pending.length ? ' (' + pending.length + ')' : ''}</summary>
+    <p>Create a sample invite without sharing this application. No message leaves this tab.</p>
+    {['Professional', 'HR'].map(kind => <button key={kind} className="secondary"
+      disabled={pending.includes(kind)} onClick={() => send(kind)}>Invite {kind}</button>)}
+    <div role="status">
+      {pending.map(kind => <p key={kind}><strong>{kind === 'HR' ? 'Riya · HR' : 'Dev · Professional'}</strong> · Pending acceptance.
+        {kind === 'HR' ? ' Company verification and terms are required.' : ' Professionals can apply, refer or connect others.'}
+      </p>)}
+    </div>
+  </details>
+}
+
+function Details({ item, viewer, close, run, invite }: {
+  item: Entry; viewer: Viewer; close: () => void; run: (command: string) => void; invite: ReactNode
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   const [confirm, setConfirm] = useState(false)
@@ -38,16 +54,21 @@ function Details({ item, viewer, close, run }: {
     el.showModal()
     return () => el.close()
   }, [])
-  const limited = viewer === 'Intermediary' && item.stage === 'bridge'
+  const limited = item.limited
+  const drafting = item.stage === 'request' || item.stage === 'vouch'
+  const choosing = item.stage === 'vouch' && viewer === 'Referrer' && !item.held
   const hr = item.company === 'Maple Studio' ? viewers.HR : 'Rae Chen'
   const chain = [
     [limited ? 'Candidate' : item.candidate, 'Candidate'],
     [viewers.Referrer, 'Referrer'],
     ...(item.via ? [[viewers.Intermediary, 'Intermediary']] : []),
-    [hr, 'HR'],
+    ...(!drafting && item.stage !== 'routing' && item.group !== 'Closed' ? [[hr, 'HR']] : []),
   ]
   const reached = received(item.stage)
   const notes: Partial<Record<Entry['stage'], string>> = {
+    request: 'Only Ben has the request. After accepting, he can write a vouch and choose a route.',
+    routing: limited ? 'Choose an accepted HR connection for this role. The candidate will review the proposed route before anyone can forward it.' : 'Noor can suggest an HR contact using the role and company only.',
+    rejected: 'This application is closed. No further action is required.',
     withdrawn: 'Future access has stopped and the reservation was released. Previously viewed details cannot be recalled.',
     expired: 'The deadline passed. This request cannot reopen. Start a fresh request with an eligible connection.',
     declined: 'The route was declined. A new request can use another accepted connection.',
@@ -68,7 +89,7 @@ function Details({ item, viewer, close, run }: {
       <ol className="path">
         {chain.map(([name, role], i) => {
           const done = item.group !== 'Closed' && (reached || i === 0 ||
-            (i === 1 && item.stage !== 'vouch'))
+            (i === 1 && !drafting))
           return <li key={role}>
             <span className={done ? 'complete' : ''}>{done ? <Check size={16}/> : i + 1}</span>
             <strong>{name}</strong>
@@ -77,8 +98,9 @@ function Details({ item, viewer, close, run }: {
         })}
       </ol>
       {notes[item.stage] && <p className="case-note">{notes[item.stage]}</p>}
-      {limited ? <p className="case-note">Limited preview. Ben requests a handoff for this role. Accept to pass the approved version to HR.</p>
-        : item.group !== 'Closed' && (item.stage !== 'vouch' || viewer === 'Referrer') && <>
+      {item.stage === 'routing' && limited && <p className="case-note">Verified sample contact · {hr} at {item.company}</p>}
+      {limited && item.stage === 'bridge' ? <p className="case-note">Limited preview. Ben requests a handoff for this role. Accept to pass the approved version to HR.</p>
+        : !limited && item.group !== 'Closed' && (!drafting || choosing) && <>
           <h3>{item.stage === 'vouch' ? 'Sample draft' : 'First-hand vouch · v1'}</h3>
           <p className="case-note">“We shipped a dashboard together. {item.candidate} tested the workflow with users and cut the steps from six to three.” — Ben</p>
         </>}
@@ -86,13 +108,32 @@ function Details({ item, viewer, close, run }: {
         Approving shares your sample name, role and vouch v1 with {hr} at {item.company}.
         {item.via && ' Noor sees only the role, company and referrer before acceptance, then the same approved version.'}
       </p>}
-      <p className="hint my-4">Simulation only. No data leaves this tab.</p>
+      {choosing && <div className="route-options">
+        <h3>Who can help with this role?</h3>
+        <p className="hint">Finish the vouch and propose a route. Both are accepted connections. The candidate decides what to share.</p>
+        <button className="secondary" onClick={() => run('Finish sample vouch')}>Direct to {hr} · HR</button>
+        <button className="secondary" onClick={() => run('Ask intermediary')}>Ask Noor Ali · Intermediary</button>
+      </div>}
+      {item.holdUntil && <p className="case-note">
+        {item.held ? 'On hold until ' + date(item.holdUntil) : 'Hold expired. A manual decision is required.'}
+      </p>}
+      {item.holds.length > 0 && <details className="invite">
+        <summary>Put on hold</summary>
+        <p>When the hold ends, this returns for a decision. The original deadline stays in place.</p>
+        {item.holds.map(hours => <button key={hours} className="secondary"
+          onClick={() => run('Hold ' + hours + 'h')}>Hold {hours}h</button>)}
+      </details>}
+      {invite}
+      <p className="hint my-4">Simulation only. No real application or invitation is sent.</p>
       <div className="flex gap-3 flex-wrap">
         {canWithdraw(item, viewer) && <button className="danger" onClick={() => setConfirm(true)}>Withdraw</button>}
-        {item.command && ['consent','bridge'].includes(item.stage) &&
+        {item.owner === viewer && item.held && <button className="primary" onClick={() => run('Resume')}>Resume</button>}
+        {item.owner === viewer && !item.held && viewer !== 'HR' &&
           <button className="secondary" onClick={() => run('Decline')}>Decline</button>}
-        {item.command && <button className="primary flex-1" onClick={() => run(item.command!)}>
-          {item.command}<ArrowRight size={17}/></button>}
+        {item.owner === viewer && !item.held && viewer === 'HR' &&
+          <button className="danger" onClick={() => run('Reject')}>Reject</button>}
+        {item.command && !choosing && <button className="primary flex-1" onClick={() => run(item.command!)}>
+          {item.stage === 'routing' ? 'Propose ' + hr : item.command}<ArrowRight size={17}/></button>}
       </div>
     </>}
   </dialog>
@@ -121,6 +162,8 @@ export default function Dashboard() {
   const [filter, setFilter] = useState<Group | 'All'>('All')
   const [query, setQuery] = useState('')
   const [active, setActive] = useState<number>()
+  const [invites, setInvites] = useState<Invitations>({})
+  const [last, setLast] = useState<number>()
   const [notice, setNotice] = useState('')
   useEffect(() => {
     try {
@@ -134,16 +177,24 @@ export default function Dashboard() {
     return () => clearInterval(timer)
   }, [])
 
+  const pending = invites[viewer] ?? []
+  const invite = <Invite key={viewer} pending={pending}
+    send={kind => setInvites({ ...invites, [viewer]: [...pending, kind] })}/>
   const rows = inbox(items, viewer, now)
+  const recent = inbox(items, 'Referrer', now).find(row => row.id === last)
+  const nextViewer = recent?.owner
+  const canContinue = nextViewer && inbox(items, nextViewer, now).some(row => row.id === last)
+  const started = items.some(row => row.id === 10)
   const counts = groups.map(group => rows.filter(row => row.group === group).length)
   const first = rows.find(row => row.command)
-  const upcoming = rows.filter(row => row.due).sort((a,b) => a.due! - b.due!)
+  const upcoming = rows.filter(row => row.attentionAt).sort((a,b) => a.attentionAt! - b.attentionAt!)
   const selected = rows.find(row => row.id === active)
   const results = rows.filter(row => (filter === 'All' || row.group === filter) &&
-    [row.role, row.company, row.detail, ...(viewer === 'Intermediary' && row.stage === 'bridge' ? [] : [row.candidate])]
+    [row.role, row.company, row.detail, row.candidate]
       .join(' ').toLowerCase().includes(query.trim().toLowerCase()))
   const filtered = filter !== 'All' || !!query.trim()
   function clear() {
+    setLast(undefined)
     setNotice('')
     setQuery('')
     setFilter('All')
@@ -158,27 +209,34 @@ export default function Dashboard() {
     const task = completed(items.find(row => row.id === active)!, updated, viewer, command, time)
     if (task) setLog(prev => [...prev, task])
     clear()
-    setNotice(updated.company + ' · ' + (command === 'Send reminder' && updated.reminded
-      ? 'Reminder sent' : labels[updated.stage]))
+    setLast(updated.id)
+    const outcome = command.startsWith('Hold ') && updated.holdUntil ? 'Hold set'
+      : command === 'Send reminder' && updated.reminded ? 'Reminder sent' : labels[updated.stage]
+    setNotice(updated.company + ' · ' + outcome)
   }
 
   return <section className="dashboard">
     <div className="between dash-title">
       <div>
-        <p className="eyebrow">Interactive demo · This tab only</p>
+        <p className="eyebrow">{viewer === 'HR' ? 'HR' : 'Professional'} account · Sample data</p>
         <h1>{viewers[viewer].split(' ')[0]}’s dashboard</h1>
       </div>
-      <div className="flex items-center gap-2">
-        <select aria-label="View sample as" value={viewer} onChange={e => {
+      <div className="flex flex-wrap items-center gap-2">
+        <select aria-label="Account type" value={viewer === 'HR' ? 'HR' : 'Professional'}
+          onChange={e => { clear(); setViewer(e.target.value === 'HR' ? 'HR' : 'Candidate') }}>
+          <option>Professional</option><option>HR</option>
+        </select>
+        {viewer !== 'HR' && <select aria-label="Professional perspective" value={viewer} onChange={e => {
           clear()
           setViewer(e.target.value as Viewer)
         }}>
-          {Object.keys(viewers).map(role => <option key={role}>{role}</option>)}
-        </select>
+          {Object.keys(viewers).filter(role => role !== 'HR').map(role => <option key={role}>{role}</option>)}
+        </select>}
         <button className="secondary" onClick={() => {
           clear()
           const time = Date.now()
           setNow(time)
+          setInvites({})
           setItems(examples(time))
           setLog(sampleActivity(time))
           setNotice('Sample cases reset.')
@@ -190,7 +248,28 @@ export default function Dashboard() {
       Showing actions on matching inbox cases only. Fictional history excluded.
       <button onClick={clear}>Clear inbox filters</button>
     </div>}
-    {notice && <p role="status" className="success mb-3">{notice}</p>}
+    {!reports && viewer === 'Candidate' && !started && <div className="new-case between">
+      <div><strong>Start a referral</strong>
+        <p>Frontend engineer · Maple Studio. Only your connection Ben receives the request.</p></div>
+      <button className="primary" onClick={() => {
+        clear()
+        const request = startRequest(Date.now())
+        setItems(prev => [...prev, request])
+        setLog(prev => [...prev, { viewer, type: 'Invitation sent', at: Date.now(), caseId: request.id }])
+        setLast(request.id)
+        setNotice('Sample request sent to Ben Taylor.')
+      }}>Request from Ben <ArrowRight size={16}/></button>
+    </div>}
+    {notice && !reports && <div role="status" className="new-case between">
+      <strong>{recent?.holdUntil
+        ? recent.company + ' · ' + (recent.held ? 'On hold until ' + date(recent.holdUntil) : 'Hold expired · decision needed')
+        : notice}</strong>
+      {canContinue && <button className="secondary" onClick={() => {
+        clear()
+        setViewer(nextViewer)
+        setActive(last)
+      }}>Continue as {nextViewer}<ArrowRight size={16}/></button>}
+    </div>}
     {reports ? <Reports key={viewer} scope={viewer} matchingCases={filtered} sample={log.filter(task =>
       task.viewer === viewer && (!filtered || results.some(row => row.id === task.caseId)))}/>
       : <div className="dash-grid">
@@ -233,7 +312,7 @@ export default function Dashboard() {
         {results.map(row => <button className="case-row" key={row.id} onClick={() => setActive(row.id)}>
           <Logo item={row}/>
           <span className="identity"><strong>{row.role}</strong><small>{row.company}
-            {viewer !== 'Candidate' && !(viewer === 'Intermediary' && row.stage === 'bridge') && ' · ' + row.candidate}</small></span>
+            {viewer !== 'Candidate' && !row.limited && ' · ' + row.candidate}</small></span>
           <span className={'pill ' + row.group}>{row.detail}</span>
           <ChevronRight size={16}/>
         </button>)}
@@ -244,17 +323,18 @@ export default function Dashboard() {
         <article className="dash-card dates">
           <h2><CalendarDays size={19}/>Deadlines</h2>
           {upcoming.map(row => <button key={row.id} onClick={() => setActive(row.id)}>
-            <span className="day">{new Date(row.due!).toLocaleString('en', {month:'short'})}
-              <b>{new Date(row.due!).getDate()}</b></span>
+            <span className="day">{new Date(row.attentionAt!).toLocaleString('en', {month:'short'})}
+              <b>{new Date(row.attentionAt!).getDate()}</b></span>
             <span className="identity"><strong>{row.company}</strong>
-              <small>{labels[row.stage]} · {new Date(row.due!).toLocaleTimeString('en',{hour:'numeric',minute:'2-digit'})}</small></span>
+              <small>{row.held ? 'Hold ends' : labels[row.stage]} · {new Date(row.attentionAt!).toLocaleTimeString('en',{hour:'numeric',minute:'2-digit'})}</small></span>
             <ArrowUpRight size={16}/>
           </button>)}
           {!upcoming.length && <p className="muted"><Clock3 size={18}/> No upcoming deadlines</p>}
         </article>
+        {invite}
         <div className="privacy"><ShieldCheck size={22}/><p>Only synthetic data. Try a decision, switch views and see who can act next.</p></div>
       </aside>
     </div>}
-    {selected && <Details key={selected.stage} item={selected} viewer={viewer} close={() => setActive(undefined)} run={run}/>}
+    {selected && <Details key={selected.stage} item={selected} viewer={viewer} invite={invite} close={() => setActive(undefined)} run={run}/>}
   </section>
 }

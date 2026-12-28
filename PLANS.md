@@ -22,6 +22,12 @@ Both sample accounts have private, filterable activity reports for new writes.
 The [dashboard](docs/design/dashboard.md) provides a tab-local rehearsal. Next address
 judge isolation and server-side referral actions. Milestone 1 remains open.
 
+GitHub Actions now checks the packaged build. The owner-only preview serves the
+development UI while the session is running. Keep public hosting deferred.
+For Milestone 2, implement referrer-selected routing with named consent and
+server-enforced hold expiry for manual decisions. Include a separate invitation
+flow with accepted connections and safe summaries for unverified HR.
+
 ## Target architecture
 
 One Java modular monolith with Identity, Hiring, Network, Referrals and Inbox.

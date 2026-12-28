@@ -7,8 +7,8 @@
 | P2 · Option A and HR posting | GPT-6 (Codex) | Unavailable | Session default. Used execution and browser checks to verify compatibility. |
 | P3 · React migration | GPT-6 (Codex) | Unavailable | Session default. Verified generated UI with Chromium and API behavior with MySQL tests. |
 | P4 · Action dashboard | GPT-6 (Codex) | Unavailable | Session default. Used automated browser checks alongside the interactive development session. |
+| P5 · Completion reports | GPT-6 (Codex) | Unavailable | Session default. Checked aggregation with Java and Node tests and reconciled filtered CSV totals in Chromium. |
 
 For later entries record the visible model and effort, task risk, alternatives, why the
 selection fit, any switch and its observed impact. Use the [activity log](codex-usage.md)
 for results. Preserve only visible settings and concise decision summaries.
-| P5 · Completion reports | GPT-6 (Codex) | Unavailable | Session default. Checked aggregation with Java and Node tests and reconciled filtered CSV totals in Chromium. |

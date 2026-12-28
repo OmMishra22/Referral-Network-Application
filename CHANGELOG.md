@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Added a private development preview and a GitHub Actions verification workflow.
+- Split account and perspective controls. Added a walkthrough with direct and
+  intermediary routing, manual holds, decline, rejection and simulated invites.
+- Added chart printing alongside CSV export.
+
 - Added daily, weekly and monthly task reports, drill-down charts and filtered CSV.
   V3 records account-scoped profile changes and HR posts separately from walkthrough actions.
 - Added owner-only sample profiles, HR role search and a repeated-title warning.
