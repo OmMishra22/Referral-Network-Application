@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowRight, ArrowUpRight, CalendarDays, Check, ChevronRight, Clock3, Filter,
   Layers, Leaf, Orbit, RadioTower, RotateCcw, Search, ShieldCheck, Sparkles, Triangle, Waves, X } from 'lucide-react'
 import { act, canWithdraw, examples, inbox, labels, received, startRequest, viewers, type Case, type Entry, type Group, type Viewer } from './inbox'
-import { Reports, ViewTabs } from './Reports'
+import { Reports, ViewTabs } from './ReportPanel'
 import { completed, sampleActivity, type SampleTask } from './reports'
 import art from './network.svg'
 import './dashboard.css'
