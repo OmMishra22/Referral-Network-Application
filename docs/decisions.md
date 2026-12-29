@@ -107,9 +107,9 @@ Resolve each when its first use case requires it. Record the owner’s choice, r
 
 7. Whether intermediary participation consumes an open-case quota.
 
-8. Default HR priority.
+8. Default HR priority (resolved in D23).
 
-9. Priority tie-breaking order.
+9. Priority tie-breaking order (resolved in D23).
 
 10. Details visible to an intermediary following acceptance.
 
@@ -231,3 +231,36 @@ notice with no case ID. Remove the shared snapshot on withdrawal.
 The owner approved signed-in suggestions with name and username, a dedicated
 fictional judge database, a temporary private Cloud test installation and
 checked integration into main. Keep Vercel account calls gated. No paid host.
+
+## D22 · End reviewer access with the case
+
+The owner identified an access leak after decline and delegated the final
+stage policy. Both referrers lose the entire case, career snapshot and PDF
+at decline, expiry, withdrawal, rejection or closure. Access requires an
+explicit active stage even when no deadline exists. The candidate keeps their
+record. The authorized receiving HR retains delivered history on rejection
+and closure. Withdrawal continues to revoke that access. Already downloaded
+files cannot be recalled.
+
+## D23 · Private ordering and recruitment activity
+
+The owner selected 1–5 per HR owner and final referrer. Default to 3.
+Order by higher value, then newest delivery, then descending case ID.
+Direct cases use Referrer 1. Two-hop cases use Referrer 2. The authenticated
+HR-only queue applies this before pagination. The shared Inbox never returns
+priorities, private follow-ups or queue positions.
+
+The owner approved a shared case timeline with actor, action and time.
+Keep history with the candidate after withdrawal. Apply existing disclosure
+and active-stage checks for other participants. Record only committed actions
+from V13 onward. Do not invent prior actors or dates. All participants who
+can still read the case can see the scheduled interview. Private HR reminder
+and priority edits never enter this timeline.
+
+The owner approved screening, interview scheduling, offer, hired and rejection
+with daily follow-ups. Preserve the prior shortlist and close options. Allow
+interviews from screening or shortlist and rescheduling during interview.
+Record offers after interview and hiring after offer. These are in-app status
+changes. No external invitations, offers or calendar appointments are sent.
+Each open case has one private next follow-up. Today uses the browser's local
+calendar day and includes overdue follow-ups. Holds still require a decision.

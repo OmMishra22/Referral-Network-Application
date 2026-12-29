@@ -68,3 +68,10 @@ Added the two-referrer path, bounded advance consent, profile and discovery
 views, an isolated judge setup and withdrawal notifications. Next address
 private HR prioritization and deadline processing. Durable private hosting
 still depends on an external Java runtime and MySQL service.
+
+## P13 · Hiring and disclosure safeguards
+
+Use the [hiring desk](docs/member-pilot.md#try-the-hiring-desk) for daily work.
+Verify terminal denial through both case reads and previously issued PDF URLs.
+Next cover deadline processing, reminder delivery and concurrent expiry versus
+action. Keep private hosting gated on a persistent API and database.

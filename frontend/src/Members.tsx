@@ -51,8 +51,9 @@ export function MemberLogin({ csrf, google }: { csrf: string; google: boolean })
   }
   if (code) return <section className="card block-panel w-full max-w-lg">
     <ShieldCheck className="success mb-4"/>
-    <h1>Save your recovery code</h1>
-    <p className="muted my-4">Keep it in your password manager. It works once and replaces any previous code. You won’t see it again.</p>
+    <h1>Save your password reset code</h1>
+    <p className="muted my-4">Forgot your password? Use this code with your username under “Forgot password?” to set a new one. You don’t need it for normal sign-in.</p>
+    <p className="hint mb-4">Save it in a password manager and never share it. It works once, replaces any earlier code and won’t be shown again. While signed in, you can replace it under Profile.</p>
     <input aria-label="Recovery code" readOnly value={code} onFocus={e => e.target.select()}/>
     <button className="primary mt-5" onClick={() => location.replace('/login?saved')}>Saved · sign in</button>
   </section>
@@ -69,7 +70,7 @@ export function MemberLogin({ csrf, google }: { csrf: string; google: boolean })
     <section className="form-panel">
       <p className="eyebrow">Referral Network</p>
       <h1>{recover ? 'Reset password' : signup ? 'Create your account' : 'Welcome back'}</h1>
-      <p className="muted mt-2">Private pilot · Use test details only.</p>
+      <p className="muted mt-2">Test environment · Use fictional details only.</p>
       {!recover && <><div className="provider">
       {!google && <details>
         <summary className="cursor-pointer text-center secondary">Google sign-in · Setup required</summary>

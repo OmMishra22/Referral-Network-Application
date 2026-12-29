@@ -6,7 +6,7 @@ different browsers. Incognito windows in the same browser can share cookies.
 ## Update an existing local build
 
 Stop the old app in IntelliJ. Keep your existing MySQL volume and passwords.
-Back up your test database before applying Flyway V6 through V12. From the
+Back up your test database before applying Flyway V6 through V13. From the
 repository root in the IntelliJ PowerShell terminal, with JDK 21 and Node 24,
 use the same environment variables as your previous member build.
 
@@ -160,3 +160,31 @@ address such as `referrer@example.test`. The verification form has its own
 address. Changing it does not change the notification address. Earlier
 disabled or skipped events are not replayed. PENDING means queued or retrying.
 FAILED means check the SMTP service and port. SENT confirms SMTP acceptance.
+
+## Password reset code and test environment
+
+The code shown once after password signup is a single-use backup for
+**Forgot password?**. Save it privately. It is separate from the short
+Mailpit verification code. Resetting the password invalidates earlier
+sessions and replaces the recovery code. To replace a lost code while
+signed in, use **Profile → Replace recovery code** with your password.
+Google-only accounts use Google recovery.
+
+The test environment label identifies this build. It does not certify a
+deployment as access-restricted. Use fictional details and documents.
+The browser walkthrough has no account server. See [hosting](deployment.md)
+for the additional services needed by Vercel.
+
+## Try the hiring desk
+
+Back up before V13. Deliver a fictional referral and sign in as the named HR.
+In Workspace, open the row and adjust the final referrer's priority. Set a
+follow-up for today, choose Follow up and mark it done. Start screening,
+schedule an interview in local time and check the candidate timeline.
+Record an offer and confirm hiring. Past decisions stay in the Inbox for
+the candidate and receiving HR. Referrers lose access when a case ends.
+
+The desk tracks appointments and outcomes inside the app. Arrange the
+meeting and send the actual offer separately. Existing cases only have
+history for events recorded since V13. The HR Workspace uses private
+ordering. The general Inbox remains a shared activity view.

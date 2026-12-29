@@ -141,3 +141,11 @@ including the selected PDF, and two consent modes. They chose to count
 Referrer 2 at acceptance and apply the reverse block to both. They approved
 member name and username discovery, a separate judge database, temporary
 private access and a checked promotion to main. D21 records the boundaries.
+
+## P13 · Owner security review and HR workflow
+
+The owner identified continued access after a decline cleared the deadline
+and requested a download regression test. They approved default priority 3,
+newest delivery on ties, participant history retained by the withdrawing
+candidate, and screening through hire with interview times and daily tasks.
+They confirmed Mailpit delivery locally and reported the Vercel fallback.

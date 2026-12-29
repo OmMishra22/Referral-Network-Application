@@ -110,6 +110,8 @@ class NetworkIT {
                 .andExpect(jsonPath("$.items[0].caseId").doesNotExist())
                 .andExpect(jsonPath("$.items[0].delivery").value("OFF"));
         }
+        history("alice_test",id).andExpect(jsonPath("$[0].action").value("withdraw"));
+        history("cam_test",id).andExpect(status().isNotFound());
         org.junit.jupiter.api.Assertions.assertEquals(0,db.queryForObject(
             "SELECT COUNT(*) FROM member_notice WHERE case_id=?",Integer.class,id));
         mvc.perform(get(document).with(user("cam_test").roles("HR"))).andExpect(status().isNotFound());
@@ -169,7 +171,7 @@ class NetworkIT {
         for (int i=0;i<51;i++) {
             db.update("""
                 INSERT INTO referral_case(candidate,candidate_name,referrer,company_id,title,stage)
-                VALUES ('alice_test',?,'ben_test',1,'Engineer','declined')
+                VALUES ('alice_test',?,'ben_test',1,'Engineer','delivered')
                 """,i==0 ? "Earlier Name" : "New Name");
         }
         String filter="{\"candidate\":\"earlier\"}";
@@ -324,5 +326,122 @@ class NetworkIT {
             mvc.perform(get("/api/notifications").with(user(key).roles("PROFESSIONAL")))
                 .andExpect(jsonPath("$.items[0].title").value("A referral was withdrawn"));
         }
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings={"first","second","reject","close"})
+    void terminalCasesRevokeBothReferrers(String outcome) throws Exception {
+        for (String key : new String[]{"alice_test","ben_test","cam_test","dan_test"})
+            db.update("INSERT INTO sample_profile(username,display_name) VALUES (?,?)",key,key);
+        db.update("INSERT INTO demo_hr_membership VALUES ('cam_test',1)");
+        db.update("INSERT INTO career_profile(username,email,experience) VALUES ('alice_test','alice@example.test','Private career')");
+        db.update("INSERT INTO member_resume VALUES ('alice_test',?, 'pdf')","a".repeat(36));
+        connect("alice_test","ben_test");
+        connect("ben_test","dan_test");
+        connect("dan_test","cam_test");
+        send("alice_test","referrals","""
+            {"referrer":"ben_test","company":1,"title":"QA","share":true,"revision":"%s",
+             "advance":true,"email":"alice@example.test"}
+            """.formatted("a".repeat(36))).andExpect(status().isOk());
+        long id=db.queryForObject("SELECT MAX(id) FROM referral_case WHERE candidate='alice_test'",Long.class);
+        String file="/api/me/resume?referral="+id;
+        mvc.perform(get(file).with(user("ben_test").roles("PROFESSIONAL"))).andExpect(status().isOk());
+        if ("first".equals(outcome)) {
+            action("ben_test",id,"decline").andExpect(status().isOk());
+        } else {
+            action("ben_test",id,"accept").andExpect(status().isOk());
+            send("ben_test","referrals/act","""
+                {"id":%d,"action":"delegate","recipient":"dan_test","vouch":"Worked together"}
+                """.formatted(id)).andExpect(status().isOk());
+            mvc.perform(get(file).with(user("dan_test").roles("PROFESSIONAL"))).andExpect(status().isOk());
+            if ("second".equals(outcome)) {
+                action("dan_test",id,"decline").andExpect(status().isOk());
+            } else {
+                action("dan_test",id,"accept").andExpect(status().isOk());
+                action("dan_test",id,"propose").andExpect(status().isOk());
+                if ("close".equals(outcome)) action("cam_test",id,"shortlist").andExpect(status().isOk());
+                action("cam_test",id,outcome).andExpect(status().isOk());
+                mvc.perform(get(file).with(user("cam_test").roles("HR"))).andExpect(status().isOk());
+            }
+        }
+        for (String key : new String[]{"ben_test","dan_test"}) {
+            mvc.perform(get(file).with(user(key).roles("PROFESSIONAL"))).andExpect(status().isNotFound());
+            mvc.perform(get("/api/network").with(user(key).roles("PROFESSIONAL")))
+                .andExpect(jsonPath("$.cases").isEmpty());
+        }
+        mvc.perform(get(file).with(user("alice_test").roles("PROFESSIONAL"))).andExpect(status().isOk());
+    }
+
+    ResultActions hiring(String who,String path,String json) throws Exception {
+        return mvc.perform(post("/api/hr/"+path).with(user(who).roles("HR")).with(csrf())
+            .contentType("application/json").content(json));
+    }
+
+    ResultActions history(String who,long id) throws Exception {
+        return mvc.perform(get("/api/referrals/history").param("referral",""+id)
+            .with(user(who).roles("PROFESSIONAL")));
+    }
+
+    @Test void ownerPriorityAndFollowUpsStayPrivate() throws Exception {
+        for (String key : new String[]{"alice_test","ben_test","cam_test","dan_test","eve_test","first_test"})
+            db.update("INSERT INTO sample_profile(username,display_name) VALUES (?,?)",key,key);
+        db.update("INSERT INTO demo_hr_membership VALUES ('cam_test',1),('eve_test',1)");
+        for (String who : new String[]{"cam_test","eve_test"}) {
+            for (String ref : new String[]{"ben_test","dan_test"}) {
+                db.update("""
+                    INSERT INTO referral_case(candidate,candidate_name,referrer,second_referrer,company_id,
+                        title,recipient,stage,delivered_at)
+                    VALUES ('alice_test','Alice',?,?,1,'Developer',?,'delivered',?)
+                    """,ref.equals("ben_test")?"first_test":ref,ref.equals("ben_test")?ref:null,who,
+                    ref.equals("ben_test")?1000:2000);
+            }
+        }
+        long id=db.queryForObject("SELECT id FROM referral_case WHERE recipient='cam_test' AND second_referrer='ben_test'",Long.class);
+        String rank="{\"id\":"+id+",\"priority\":5}";
+        send("alice_test","hr/queue","{}").andExpect(status().isForbidden());
+        hiring("cam_test","queue","{}").andExpect(jsonPath("$.items[0].finalReferrer").value("dan_test"))
+            .andExpect(jsonPath("$.items[0].priority").value(3));
+        hiring("eve_test","priority",rank).andExpect(status().isNotFound());
+        hiring("cam_test","priority",rank.replace(":5}",":6}")).andExpect(status().isBadRequest());
+        hiring("cam_test","priority",rank).andExpect(status().isOk());
+        hiring("cam_test","follow-up","{\"id\":"+id+",\"at\":1234}").andExpect(status().isOk());
+        hiring("cam_test","queue","{}").andExpect(jsonPath("$.items[0].id").value(id))
+            .andExpect(jsonPath("$.items[0].priority").value(5)).andExpect(jsonPath("$.items[0].followUp").value(1234));
+        hiring("eve_test","queue","{}").andExpect(jsonPath("$.items[0].finalReferrer").value("dan_test"))
+            .andExpect(jsonPath("$.items[1].priority").value(3));
+        send("alice_test","network","{}").andExpect(jsonPath("$.cases[*].priority").isEmpty())
+            .andExpect(jsonPath("$.cases[*].followUp").isEmpty());
+        history("alice_test",id).andExpect(jsonPath("$").isEmpty());
+    }
+
+    @Test void recruitmentTransitionsAndHistory() throws Exception {
+        for (String key : new String[]{"alice_test","ben_test","cam_test","eve_test"})
+            db.update("INSERT INTO sample_profile(username,display_name) VALUES (?,?)",key,key);
+        db.update("INSERT INTO demo_hr_membership VALUES ('cam_test',1),('eve_test',1)");
+        db.update("INSERT INTO career_profile(username,email) VALUES ('alice_test','alice@example.test')");
+        connect("alice_test","ben_test");
+        connect("ben_test","cam_test");
+        send("alice_test","referrals","""
+            {"referrer":"ben_test","company":1,"title":"QA","share":true,"advance":true,"email":"alice@example.test"}
+            """).andExpect(status().isOk());
+        long id=db.queryForObject("SELECT MAX(id) FROM referral_case WHERE candidate='alice_test'",Long.class);
+        action("ben_test",id,"accept").andExpect(status().isOk());
+        action("ben_test",id,"propose").andExpect(status().isOk());
+        history("eve_test",id).andExpect(status().isNotFound());
+        history("ben_test",id).andExpect(jsonPath("$[0].stage").value("delivered"));
+        action("cam_test",id,"hire").andExpect(status().isConflict());
+        action("cam_test",id,"screen").andExpect(status().isOk());
+        action("cam_test",id,"interview").andExpect(status().isBadRequest());
+        send("cam_test","referrals/act","""
+            {"id":%d,"action":"interview","at":%d}
+            """.formatted(id,System.currentTimeMillis()+86400000)).andExpect(status().isOk());
+        action("cam_test",id,"offer").andExpect(status().isOk());
+        action("cam_test",id,"hire").andExpect(status().isOk());
+        history("ben_test",id).andExpect(status().isNotFound());
+        history("alice_test",id).andExpect(jsonPath("$[0].stage").value("hired"))
+            .andExpect(jsonPath("$[0].actor").value("cam_test")).andExpect(jsonPath("$[0].at").isNumber())
+            .andExpect(jsonPath("$[6].action").value("request"));
+        action("alice_test",id,"withdraw").andExpect(status().isConflict());
+        hiring("cam_test","queue","{}").andExpect(jsonPath("$.items").isEmpty());
     }
 }

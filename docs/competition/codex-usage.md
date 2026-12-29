@@ -241,3 +241,12 @@ sessions. Mailpit captured generic withdrawal messages. A Compose project
 name inherited from local tooling collided with the judge port during setup.
 Using an explicit judge project isolated the service. No live credentials
 or personal preview URL are committed.
+
+## P13 · Recruitment desk
+
+Reproduced the reported disclosure with synthetic cases. A previously valid
+PDF download returned 200 after a terminal action. Applied the same active
+stage list to reviewer reads, files, history and open-case accounting.
+Added a separate authenticated HR queue and private tools, then tested the
+candidate view after hiring. See D22–D23 for the owner decisions and
+[the evidence](evidence-pack.md) for verification and limitations.

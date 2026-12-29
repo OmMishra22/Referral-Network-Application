@@ -31,3 +31,11 @@ test('second referral steps have one decision maker each', () => {
     }
   }
 })
+test('hiring steps send HR to the next action and close for everyone at hire',()=>{
+  for(const stage of ['screening','interview','offer']){
+    assert.equal(view('maya',{stage}).group,'Action')
+    assert.equal(view('alex',{stage}).group,'Waiting')
+  }
+  assert.equal(view('maya',{stage:'hired'}).group,'Closed')
+  assert.equal(view('alex',{stage:'hired'}).group,'Closed')
+})

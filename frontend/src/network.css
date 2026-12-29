@@ -38,3 +38,8 @@
 .suggestions .initial { flex:none; display:grid; place-items:center; width:36px; height:36px; background:var(--tint); color:var(--accent); font-weight:700; border-radius:100%; }
 .member-tools .choice-row { display:flex; gap:10px; align-items:flex-start; margin:10px 0; cursor:pointer; }
 .member-tools .choice-row input[type=radio] { accent-color:var(--accent); margin-top:4px; flex-shrink:0; }
+.case-history { border-top:1px solid var(--stroke); padding-top:16px; }
+.case-history ol { margin:12px 0 0 6px; }
+.case-history li { padding:0 0 15px 16px; position:relative; border-left:2px solid var(--stroke); font-size:14px; }
+.case-history li:before { content:''; position:absolute; left:-6px; top:5px; width:10px; height:10px; border-radius:100%; background:var(--accent); }
+.case-history li:last-child { border-color:transparent; }

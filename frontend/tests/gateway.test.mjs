@@ -57,3 +57,16 @@ test('pilot exposes only the specified administrative and notification commands'
   for (const path of ['admin/overview','notifications'])
     assert.equal((await proxy(request(path),config,ok)).status,204)
 })
+test('recruitment and case history use narrowly scoped gateway routes',async()=>{
+  for (const path of ['hr/queue','hr/priority','hr/follow-up']) {
+    assert.equal((await proxy(request(path),config)).status,404)
+    const req={...request(path),method:'POST',body:{id:1}}
+    assert.equal((await proxy(req,config,async()=>new Response(null,{status:204}))).status,204)
+  }
+  const req=request('referrals/history')
+  Object.assign(req.query,{referral:'3',before:'8',username:'other'})
+  await proxy(req,config,async url=>{
+    assert.equal(url.search,'?referral=3&before=8')
+    return new Response(null,{status:200})
+  })
+})

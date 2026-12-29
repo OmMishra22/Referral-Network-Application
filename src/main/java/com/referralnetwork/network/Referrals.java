@@ -38,7 +38,7 @@ class Referrals {
                    @Pattern(regexp="[0-9a-f-]{36}") String revision, Boolean share, Boolean advance,
                    @Size(max=254) String email) {}
     record Action(long id, @NotBlank String action, @Size(max=50) String recipient, @Size(max=600) String vouch,
-                  @Size(max=254) String email) {}
+                  @Size(max=254) String email, Long at) {}
     record Case(long id, String candidate, String referrer, Long job, long company, String stage,
                 String recipient, Long holdUntil, Long deadline,String second,
                 boolean secondVisible,boolean advance,String approvedEmail,String title,boolean share) {
@@ -66,6 +66,18 @@ class Referrals {
         return Map.of("code",error.getMessage());
     }
 
+    static final String CASE_FIELDS = """
+            SELECT id,candidate,candidate_name AS candidateName,referrer,job_id AS job,
+              company_id AS company,title,link,note,recipient,recipient_name AS recipientName,
+              second_referrer AS second,second_name AS secondName,second_headline AS secondHeadline,
+              advance_consent AS advance,career_snapshot AS career,
+              IF(candidate=? AND advance_consent,shared_email,NULL) AS approvedEmail,
+              interview_ms AS interviewAt,recipient_headline AS recipientHeadline,vouch,deadline,hold_until AS holdUntil,reminded,
+              IF(recipient=? AND delivered_at IS NOT NULL,shared_email,NULL) AS contactEmail,
+              (candidate=? OR recipient=? OR career_snapshot IS NOT NULL) AND EXISTS(SELECT 1 FROM referral_resume d WHERE d.referral_id=r.id) AS attached,
+              IF(deadline<=?,'expired',stage) AS stage
+            """;
+
     @RequestMapping(value="/api/network",method={RequestMethod.GET,RequestMethod.POST})
     Map<String,Object> network(Principal actor, @RequestParam(defaultValue="0") int page,
             @RequestParam(defaultValue="0") int people, @RequestParam(defaultValue="0") int jobs,
@@ -75,23 +87,16 @@ class Referrals {
         String me=actor.getName();
         long now=System.currentTimeMillis();
         var cases=db.queryForList("""
-            SELECT id,candidate,candidate_name AS candidateName,referrer,job_id AS job,
-              company_id AS company,title,link,note,recipient,recipient_name AS recipientName,
-              second_referrer AS second,second_name AS secondName,second_headline AS secondHeadline,
-              advance_consent AS advance,career_snapshot AS career,
-              IF(candidate=? AND advance_consent,shared_email,NULL) AS approvedEmail,
-              recipient_headline AS recipientHeadline,vouch,deadline,hold_until AS holdUntil,reminded,
-              IF(recipient=? AND delivered_at IS NOT NULL,shared_email,NULL) AS contactEmail,
-              (candidate=? OR recipient=? OR career_snapshot IS NOT NULL) AND EXISTS(SELECT 1 FROM referral_resume d WHERE d.referral_id=r.id) AS attached,
-              IF(deadline<=?,'expired',stage) AS stage
+            %s
             FROM referral_case r WHERE
               (?='all' OR (?='candidate' AND candidate=?) OR (?='first' AND referrer=?) OR (?='second' AND second_referrer=?))
               AND LOCATE(?,candidate_name)>0 AND (candidate=? OR
               (withdrawn_at IS NULL AND (deadline IS NULL OR deadline>?) AND
-              (referrer=? OR (second_referrer=? AND second_shared_at IS NOT NULL) OR (recipient=? AND delivered_at IS NOT NULL AND EXISTS
+              ((stage IN %s AND (referrer=? OR (second_referrer=? AND second_shared_at IS NOT NULL)))
+               OR (recipient=? AND delivered_at IS NOT NULL AND EXISTS
                (SELECT 1 FROM demo_hr_membership h WHERE h.username=r.recipient AND h.company_id=r.company_id)))))
             ORDER BY id DESC LIMIT 50 OFFSET ?
-            """,me,me,me,me,now,lane,lane,me,lane,me,lane,me,name,me,now,me,me,me,offset(page));
+            """.formatted(CASE_FIELDS,Stages.ACTIVE_SQL),me,me,me,me,now,lane,lane,me,lane,me,lane,me,name,me,now,me,me,me,offset(page));
         return Map.of("email",db.queryForList("SELECT email FROM career_profile WHERE username=?",String.class,me)
                 .stream().findFirst().orElse(""),"resume",db.queryForList("SELECT revision FROM member_resume WHERE username=?",String.class,me)
                 .stream().findFirst().orElse(""),"username",me,"connections",edges.contacts(me,offset(people)),"cases",cases,
@@ -156,9 +161,9 @@ class Referrals {
     private void slot(String me,String who,long company,String title,long now) {
         var open=db.queryForList("""
             SELECT candidate,company_id,title FROM referral_case WHERE (referrer=? OR (second_referrer=? AND second_accepted_at IS NOT NULL))
-            AND stage IN ('requested','accepted','handoff','invited','routing','proposed','delivered','shortlisted')
+            AND stage IN %s
             AND (deadline IS NULL OR deadline>?)
-            """,who,who,now);
+            """.formatted(Stages.ACTIVE_SQL),who,who,now);
         for (var row : open) {
             if (me.equals(row.get("candidate")) && ((Number)row.get("company_id")).longValue()==company
                     && roleKey(title).equalsIgnoreCase(roleKey((String)row.get("title"))))
@@ -221,7 +226,9 @@ class Referrals {
                 SELECT LAST_INSERT_ID(),document FROM member_resume WHERE username=? AND revision=?
                 """,me,input.revision)==1,HttpStatus.PRECONDITION_FAILED);
         }
-        notices.add(input.referrer,Kind.REQUEST,db.queryForObject("SELECT LAST_INSERT_ID()",Long.class));
+        long id=db.queryForObject("SELECT LAST_INSERT_ID()",Long.class);
+        notices.add(input.referrer,Kind.REQUEST,id);
+        recordEvent(id,me,"request");
         completions.record(actor,Completions.Task.REFERRAL);
     }
 
@@ -247,17 +254,17 @@ class Referrals {
         boolean second=me.equals(c.second);
         if (candidate && input.action.equals("withdraw")) {
             require(c.deadline==null || c.deadline>System.currentTimeMillis(),HttpStatus.GONE);
-            if (!List.of("requested","accepted","handoff","invited","routing","proposed","delivered","shortlisted").contains(c.stage))
+            if (!Stages.ACTIVE.contains(c.stage))
                 throw new Conflict("inactive");
             db.update("""
                 UPDATE referral_case SET stage='withdrawn',withdrawn_at=?,hold_until=NULL,deadline=NULL,
-                 shared_email=NULL,career_snapshot=NULL,second_name=NULL,second_headline=NULL,note='',link='',candidate_name='',vouch=NULL,recipient_name=NULL,recipient_headline=NULL
+                 follow_up_ms=NULL,interview_ms=NULL,shared_email=NULL,career_snapshot=NULL,second_name=NULL,second_headline=NULL,note='',link='',candidate_name='',vouch=NULL,recipient_name=NULL,recipient_headline=NULL
                 WHERE id=?
                 """,System.currentTimeMillis(),c.id);
             notices.revoke(c.id);
             notices.add(c.referrer,Kind.WITHDRAWN,null);
             if (c.secondVisible) notices.add(c.second,Kind.WITHDRAWN,null);
-            if (List.of("delivered","shortlisted").contains(c.stage))
+            if (Stages.REVIEW.contains(c.stage))
                 notices.add(c.recipient,Kind.WITHDRAWN,null);
             db.update("DELETE FROM referral_resume WHERE referral_id=?",c.id);
             db.update("DELETE FROM company_reservation WHERE referral_id=?",c.id);
@@ -269,7 +276,7 @@ class Referrals {
             require(c.deadline==null || c.deadline>now,HttpStatus.GONE);
             boolean assigned=referrer && List.of("requested","accepted").contains(c.stage)
                 || second && List.of("invited","routing").contains(c.stage)
-                || hr && List.of("delivered","shortlisted").contains(c.stage);
+                || hr && Stages.REVIEW.contains(c.stage);
             boolean held=c.holdUntil!=null && c.holdUntil>now;
             require(!held || input.action.equals("resume") || input.action.equals("remind"),HttpStatus.CONFLICT);
             switch(input.action) {
@@ -344,20 +351,25 @@ class Referrals {
                     confirmEmail(me,input.email);
                     deliver(c,c.recipient,input.email,now);
                 }
-                case "shortlist","close","reject" -> {
+                case "screen","shortlist","interview","offer","hire","close","reject" -> {
                     require(hr && assigned,HttpStatus.FORBIDDEN);
                     String stage=switch(input.action) {
-                        case "shortlist" -> {
-                            require(c.stage.equals("delivered"),HttpStatus.CONFLICT);
-                            yield "shortlisted";
+                        case "screen" -> from(c,"screening","delivered");
+                        case "shortlist" -> from(c,"shortlisted","delivered","screening");
+                        case "interview" -> {
+                            String next=from(c,"interview","screening","shortlisted","interview");
+                            require(input.at!=null && input.at>now && input.at<253402300800000L,HttpStatus.BAD_REQUEST);
+                            db.update("UPDATE referral_case SET interview_ms=? WHERE id=?",input.at,c.id);
+                            yield next;
                         }
-                        case "close" -> {
-                            require(c.stage.equals("shortlisted"),HttpStatus.CONFLICT);
-                            yield "closed";
-                        }
+                        case "offer" -> from(c,"offer","interview");
+                        case "hire" -> from(c,"hired","offer");
+                        case "close" -> from(c,"closed","shortlisted","interview","offer");
                         default -> "rejected";
                     };
                     transition(c,stage,null);
+                    if (!Stages.ACTIVE.contains(stage))
+                        db.update("UPDATE referral_case SET follow_up_ms=NULL WHERE id=?",c.id);
                 }
                 default -> throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
             }
@@ -367,7 +379,40 @@ class Referrals {
                 default -> notices.add(candidate ? c.referrer : c.candidate,Kind.UPDATE,c.id);
             }
         }
+        recordEvent(c.id,me,input.action);
         completions.record(actor,Completions.Task.REFERRAL);
+    }
+
+    private static String from(Case c,String next,String... allowed) {
+        require(List.of(allowed).contains(c.stage),HttpStatus.CONFLICT);
+        return next;
+    }
+
+    private void recordEvent(long id,String actor,String action) {
+        db.update("""
+            INSERT INTO referral_event(referral_id,actor,operation,stage,occurred_ms,interview_ms)
+            SELECT id,?,?,stage,?,IF(stage='interview' AND ?='interview',interview_ms,NULL)
+            FROM referral_case WHERE id=?
+            """,actor,action,System.currentTimeMillis(),action,id);
+    }
+
+    @GetMapping("/api/referrals/history")
+    List<Map<String,Object>> history(Principal user,@RequestParam long referral,
+            @RequestParam(required=false) Long before) {
+        String me=user.getName();
+        // A left join distinguishes a pre-history case from an unauthorized one.
+        var rows=db.queryForList("""
+            SELECT e.id,e.actor,e.operation AS action,e.stage,e.occurred_ms AS at,e.interview_ms AS interviewAt
+            FROM referral_case r LEFT JOIN referral_event e ON e.referral_id=r.id AND e.id<?
+            WHERE r.id=? AND (r.candidate=? OR (r.withdrawn_at IS NULL AND
+                (r.deadline IS NULL OR r.deadline>?) AND
+                ((r.stage IN %s AND (r.referrer=? OR (r.second_referrer=? AND r.second_shared_at IS NOT NULL)))
+                 OR (r.recipient=? AND r.delivered_at IS NOT NULL AND EXISTS
+                    (SELECT 1 FROM demo_hr_membership h WHERE h.username=r.recipient AND h.company_id=r.company_id)))))
+            ORDER BY e.id DESC LIMIT 20
+            """.formatted(Stages.ACTIVE_SQL),before==null?Long.MAX_VALUE:before,referral,me,System.currentTimeMillis(),me,me,me);
+        require(!rows.isEmpty(),HttpStatus.NOT_FOUND);
+        return rows.getFirst().get("id")==null ? List.of() : rows;
     }
 
     private void inviteSecond(Case c,String who,long now) {
