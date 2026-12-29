@@ -67,3 +67,78 @@ the runnable sample backend from the browser simulation.
 and [member pilot](https://github.com/OmMishra22/Referral-Network-Application/commit/1743fd33a063a62a1eb2b54e7aee36f0c2bdf823)
 are covered in the [verification record](codex-usage.md). The portal denied
 the owner access. Vercel deployment is pending.
+
+## P8 · Deployment and onboarding
+
+The [model record](model-decisions.md) now accompanies each new activity entry.
+The documentation check fails for missing rows, blank selection evidence and
+reused placeholder values. The [initial Vercel deployment](https://vercel.com/ommishra22/referral-network-application/GYHV3hr5H4KXgtGZd2Ehhtq2mLkC)
+was reported by GitHub for the walkthrough only.
+
+## P9 · Member pilot
+
+- [Repeat the three-session flow](../member-pilot.md). Test fixtures are fictional.
+- [Network integration tests](../../src/test/java/com/referralnetwork/identity/NetworkIT.java)
+  and [recovery tests](../../src/test/java/com/referralnetwork/identity/RegistrationIT.java)
+  cover access boundaries. Local results were 19 frontend tests and 22 Java tests
+  with zero failures. The React production build included TypeScript checking.
+- Eight simultaneous HTTP requests to one referrer produced five successes
+  and three 429 responses. Five approvals at the same company produced one
+  delivery and four 409 responses. Withdrawing a losing case preserved the
+  winning reservation. These were local concurrency exercises outside CI.
+- Browser checks used 360 px Chromium, three isolated sessions, password
+  recovery, a synthetic PDF, operator approval SQL, connection acceptance,
+  a tracked role, a named proposal, consent, PDF download, shortlist and
+  withdrawal. Native Windows and external OAuth were not exercised.
+
+## P10 · Delegated HR review and test notifications
+
+- [Admin integration checks](../../src/test/java/com/referralnetwork/identity/AdminIT.java)
+  exercise temporary login, request versions, independent grants, session
+  invalidation, audit and member isolation. [Network tests](../../src/test/java/com/referralnetwork/identity/NetworkIT.java)
+  check disclosure and notice withdrawal.
+- [Member Inbox checks](../../frontend/tests/memberInbox.test.mjs) cover
+  perspectives, holds, sorting and search. Browser checks exercised the
+  login, shared board, action modal and a 360 px member view.
+- Follow [local setup](../member-pilot.md). On a fresh database the owner
+  delegated review, the reviewer replaced a temporary password and approved a
+  request, and the member received a notice and signed in as HR. Mailpit
+  captured welcome, test verification and approval email. No external
+  provider received mail. The owner signed in again without the seed variable.
+
+## P11 · Active cases, approved contact and search
+
+- [D20](../decisions.md) and [Windows steps](../member-pilot.md) cover the
+  decisions and reproduction. [NetworkIT](../../src/test/java/com/referralnetwork/identity/NetworkIT.java)
+  first reported six failures in eight tests against the previous behavior.
+  The final suite covers stale consent, later edits, sender-only cancellation,
+  guarded disconnection, rejection, closure, expiry and cross-page search.
+- Local MySQL with V11, Maven `-Dtest='*Test,*IT' clean verify` passed 28
+  tests. `npm --prefix frontend test` passed 22. The production build with
+  TypeScript, offline walkthrough and local hosted-profile proxy checks passed.
+- Concurrent HTTP experiment with synthetic accounts and one referrer.
+  Eight equivalent titles produced one success and seven conflicts. After
+  withdrawal, eight distinct titles produced five successes and three quota
+  responses. Five concurrent approvals produced one delivery. Withdrawing
+  a losing case preserved the winner.
+- Chromium verified the packaged member Inbox at 360 px, name filtering,
+  selection by keyboard and mouse, distinct conflict messages, the exact
+  address before approval, recipient-only contact and no withdrawal after
+  rejection. These were local checks. Production traffic, Windows and live
+  external delivery were outside this run.
+
+## P12 · Isolated judge flow and multi-party authorization
+
+- [NetworkIT](../../src/test/java/com/referralnetwork/identity/NetworkIT.java)
+  initially found an old connection notice in place of a withdrawal. Additional
+  tests reproduced missing discovery and professional PDF access. Final tests
+  cover both consent modes, no premature access, slot timing, blocked reverse
+  requests, restricted email, immutable snapshots and revocation.
+- MySQL 8.4 and Java 21, Maven clean verify with *Test and *IT passed 32 tests.
+  Node 24 frontend tests passed 23. Production TypeScript and Vite build passed.
+- Four separate 360 px Chromium sessions completed stepwise and advance
+  two-hop delivery followed by withdrawal. Profile edits, navigation and
+  prefix suggestions were exercised. A direct withdrawal produced two
+  generic Mailpit messages. An ineligible domain was skipped.
+- [Reproduce with the isolated judge setup](../judge.md). No public backend
+  deployment, production load test or native Windows run is claimed.

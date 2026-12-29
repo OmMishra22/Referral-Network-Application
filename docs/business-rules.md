@@ -70,7 +70,8 @@ Maximum one intermediary.
 
 There must never be a third referrer in the current product scope.
 
-The intermediary receives only a minimal preview until acceptance.
+In the signed-in pilot, Referrer 2 receives nothing until authorized.
+Consent permits review of the application and optional PDF before acceptance.
 
 The exact fields visible to the intermediary after acceptance must
 remain consistent with the candidate's consent.
@@ -79,8 +80,8 @@ remain consistent with the candidate's consent.
 
 The initial referral request goes to the accepted first referrer. Only then
 does that person propose an HR recipient or ask an intermediary for a contact.
-A routing query contains no candidate identity, profile or vouch. The candidate
-approves the specific route before disclosure. Changing it requires new approval.
+D21 requires consent at each new recipient or explicit advance consent for
+the bounded route. Only the first referrer provides the original vouch.
 Participants may invite professionals or HR to join independently of a case.
 An invitation cannot forward a case or grant access to its contents.
 
@@ -122,6 +123,10 @@ Use six calendar months unless a different interpretation is approved.
 
 ## 8.4 withdrawal
 
+Only the candidate can withdraw, and only during an active, unexpired case,
+including a hold. Rejection or closure retains the reservation until its
+original end. Declined and expired requests cannot be withdrawn either.
+
 When a candidate withdraws:
 
 - Stop further access to shared candidate information immediately.
@@ -148,15 +153,16 @@ limitation honestly.
 
 ## 8.5 referral limits
 
+The owner selected D18 for direct pilot cases. Count requests through shortlist. Expiry, rejection, decline, closure or withdrawal frees a slot. Check reverse pairs for six calendar months from HR delivery.
+
 Maximum five candidates per job role per referrer.
 
 This is not a global limit of five candidates for an entire job role.
 
 Maximum five open referral cases per referrer across roles.
 
-The exact counting point, slot recycling rules and whether a second
-referrer consumes the same quota require explicit clarification if
-they materially affect the design.
+Referrer 2 consumes a slot only upon acceptance. Both referrers are
+subject to the six-month reverse rule following HR delivery.
 
 Use transactional enforcement to prevent concurrent over-allocation.
 
@@ -209,7 +215,8 @@ Use server-side access control and separate owner-only projections.
 
 No candidate personal data reaches a company before valid consent.
 
-Before submission the candidate must clearly understand:
+In stepwise mode the candidate reviews the following before each handoff.
+D21 also permits advance consent to a bounded route before names are known.
 
 - Who receives the information.
 - Which company receives the information.
@@ -337,3 +344,22 @@ calendar months from successful HR submission.
 
 Confirm edge cases involving intermediary participation before
 implementing them.
+
+## Administration
+
+D19 adds a separate operator identity. Admin is never a signup option or
+referral participant. Approval grants HR for the reviewed company only.
+Professional and HR remain the two member account types.
+
+## Direct pilot clarification (D20)
+
+A connection invite can be cancelled by the sender before acceptance.
+Either member can remove an accepted connection once no active case uses
+that link. The five slots span distinct open requests. A second submission
+for the same candidate, referrer, company and normalized title is blocked.
+Only a company reservation conflict uses “Already in process”.
+
+Consent includes the exact career email for the named HR recipient.
+An address change before submission requires a new review. A later edit
+does not update HR's copy. Withdrawal revokes future access and clears the
+copy. This does not recall downloaded files or messages sent outside the app.

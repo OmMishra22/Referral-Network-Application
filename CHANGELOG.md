@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+- Added two-hop routing, scoped consent, shared application snapshots,
+  generic withdrawal notices, delivery status, searchable member suggestions,
+  Profile and participation views, and a disposable judge installation.
+
+- Protected closed cases and reservations, blocked duplicate open requests,
+  added email consent, invitation cancellation, guarded disconnection,
+  searchable dropdowns and candidate filtering. Back up before V11.
+
+- Added administrator bootstrap, scoped grants, HR approvals, audit history,
+  notifications and opt-in Mailpit delivery. Signed-in referrals share the demo
+  Inbox design. Updated the member login and password controls.
+
+- Added a member Inbox, named consent, PDF snapshots, connection acceptance, direct HR delivery, role requests, career sections and recovery codes.
+
+- Added a Vercel API gateway, private pilot host configuration, optional Google sign-in and a simulated test mailbox.
+
 - Added isolated local demo packaging and a static Vercel walkthrough build.
 - Added opt-in professional registration, private login and general signup links.
 

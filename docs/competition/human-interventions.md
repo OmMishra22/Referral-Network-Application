@@ -104,3 +104,40 @@ hold ends. The owner requested private preview access and deferred public hostin
 The owner approved a public fictional walkthrough on Vercel and requested
 both self-registration and invitations. Public member hosting remains outside
 that decision.
+
+## 15. Hosted app and effort tracking
+
+The owner connected referral-network-application and requested private testing
+of implemented account features through Vercel. A standalone walkthrough was
+insufficient. The owner also requested explicit effort tracking after finding
+that earlier sessions did not report the selected setting.
+
+## P9 · Member pilot
+
+The owner tested on Windows and asked for an Inbox after activity, two account
+types, easier onboarding and named consent after the referrer proposes HR.
+They confirmed D18, private contact fields, PDF snapshots, recovery codes and
+that only Vercel is connected. They will pull develop for local feedback.
+
+## P10 · HR access and notifications
+
+The owner found the SQL approval gap while testing two local accounts.
+They chose a dedicated admin, additional admins with selected permissions,
+last-admin protection and a private bell with local Mailpit delivery. They
+requested the demo Inbox layout for real cases and suggested SecurePay Core
+as a reference for sign-in, permission checks and notification delivery.
+
+## P11 · Protect final decisions and share a reachable contact
+
+The owner caught the withdrawal and duplicate-request gaps, asked to lead
+with candidate names, and required reversible connections and searchable
+choices. They chose to block disconnection while a referral still needs it
+and to freeze the approved address for the named HR member. See D20.
+
+## P12 · Review access and simpler participation
+
+The owner requested full professional review of submitted materials,
+including the selected PDF, and two consent modes. They chose to count
+Referrer 2 at acceptance and apply the reverse block to both. They approved
+member name and username discovery, a separate judge database, temporary
+private access and a checked promotion to main. D21 records the boundaries.

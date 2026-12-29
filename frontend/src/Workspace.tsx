@@ -1,12 +1,16 @@
-import { InviteCard } from './Members'
-import { useEffect, useState, type ReactNode, type SubmitEvent } from 'react'
+import { lazy, Suspense, useEffect, useState, type ReactNode, type SubmitEvent } from 'react'
 import { BriefcaseBusiness, Building2, CircleCheck, Plus } from 'lucide-react'
 import { ProfilePanel, TourCard } from './ProfilePanel'
 import { ApiError, listRoles, postRole, type Listing } from './api'
-import { Reports, ViewTabs } from './Reports'
+import { Reports, ViewTabs } from './ReportPanel'
 
-function WorkspaceTabs({ scope, children }: { scope: string; children: ReactNode }) {
+const MemberTabs = lazy(() => import('./Network'))
+
+function WorkspaceTabs({ scope, children, members, csrf }: { scope: string; children: ReactNode; members: boolean; csrf: string }) {
   const [reports, setReports] = useState(false)
+  if (members) return <Suspense fallback={<p>Loading workspace…</p>}>
+    <MemberTabs scope={scope} csrf={csrf}>{children}</MemberTabs>
+  </Suspense>
   return <>
     <ViewTabs home="Workspace" reports={reports} change={setReports}/>
     {reports && <Reports scope={scope}/>}
@@ -18,16 +22,15 @@ export function Professional({ csrf, members }: { csrf: string; members: boolean
   return <section className="workspace w-full">
     <p className="eyebrow">My workspace</p>
     <h1 className="mb-6">Professional account</h1>
-    <WorkspaceTabs scope="Professional">
+    <WorkspaceTabs members={members} csrf={csrf} scope="Professional">
       <div className="grid md:grid-cols-2 gap-5">
-        <ProfilePanel csrf={csrf}/>
-        {members ? <InviteCard/> : <TourCard/>}
+        {!members && <><ProfilePanel csrf={csrf}/><TourCard/></>}
       </div>
     </WorkspaceTabs>
   </section>
 }
 
-export function Hiring({ csrf }: { csrf: string }) {
+export function Hiring({ csrf, members, company }: { csrf: string; members: boolean; company: number }) {
   const [listing, setListing] = useState<Listing>()
   const [search, setSearch] = useState('')
   const [title, setTitle] = useState('')
@@ -36,8 +39,8 @@ export function Hiring({ csrf }: { csrf: string }) {
   const [error, setError] = useState('')
 
   useEffect(() => {
-    listRoles().then(setListing).catch(() => setError('The role list could not be loaded.'))
-  }, [])
+    listRoles(company).then(setListing).catch(() => setError('The role list could not be loaded.'))
+  }, [company])
 
   async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -46,7 +49,7 @@ export function Hiring({ csrf }: { csrf: string }) {
     setMessage('')
     setBusy(true)
     try {
-      setListing(await postRole(csrf, title.trim()))
+      setListing(await postRole(csrf, title.trim(), company))
       setTitle('')
       setSearch('')
       setMessage('Role posted.')
@@ -71,7 +74,7 @@ export function Hiring({ csrf }: { csrf: string }) {
       <Building2 className="symbol"/>
       <div><p className="eyebrow">HR workspace</p><h1>{listing.company}</h1></div>
     </div>
-    <WorkspaceTabs scope="HR">
+    <WorkspaceTabs members={members} csrf={csrf} scope="HR">
       <div className="grid md:grid-cols-2 items-start gap-5">
         <form className="card block-panel" onSubmit={submit}>
           <h2>Post a job role</h2>
@@ -104,8 +107,7 @@ export function Hiring({ csrf }: { csrf: string }) {
                 <span className="wrap-anywhere">{name}</span>
               </li>)}</ol>}
         </div>
-        <ProfilePanel csrf={csrf}/>
-        <TourCard/>
+        {!members && <><ProfilePanel csrf={csrf}/><TourCard/></>}
       </div>
     </WorkspaceTabs>
   </section>

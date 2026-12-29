@@ -75,3 +75,12 @@
 Read PLANS.md, docs/progress.md, docs/decisions.md and docs/business-rules.md first.
 Check Git status and available branches. Follow CONTRIBUTING.md and record actual
 verification in docs/competition/evidence-pack.md. Treat proposed designs as drafts.
+
+## Evidence for each checkpoint
+
+Before implementation, record the model and selected reasoning effort shown
+by the runtime or confirmed by the owner in docs/competition/model-decisions.md.
+Identify the source, task risk, why the choice fits and validation results.
+Record setting changes separately. If the setting is hidden, ask for the UI
+selection and mark it pending until confirmed. Never infer it from task length
+or reconstruct old settings. Pair each P8+ usage entry with its own row.

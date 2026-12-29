@@ -100,8 +100,68 @@ Derive the actor from the authenticated session.
 Do not trust actor identity supplied by the client.
 
 In the members profile, GET /api/session includes members=true. POST /api/register
-requires a CSRF token and JSON username and password. Usernames start with a
+requires CSRF and JSON username, password, name, email, optional mobile, role (Professional or HR) and company ID for HR requests. Usernames start with a
 lowercase letter and contain 3–32 lowercase ASCII letters, digits or underscores.
 Passwords require at least 15 code points and at most 72 UTF-8 bytes. Registration
 creates a professional and private profile atomically. Expect 201, 400 for
 invalid input or 409 for a taken name. Sign in separately with POST /api/login.
+
+For members, GET /api/me/email reads the owner's synthetic mailbox. POST to
+the same path with an address under example.test replaces its eight-digit
+test code. POST /api/me/email/confirm with code consumes it. Ten minutes or
+five guesses end a challenge. Only synthetic codes can be read this way.
+Session JSON includes google. When enabled, GET /api/authorize/google starts
+Google OIDC and /api/google/callback handles the response.
+
+## Member pilot commands
+
+- Registration returns a one-use code. POST /api/recover takes username, code
+  and a new password. POST /api/me/recovery takes the current password.
+  Both issue a replacement code. Keep codes out of logs.
+- GET and POST /api/me/career read and replace owner-only details. Company
+  requests never authorize HR tools. GET and POST /api/me/resume read and
+  replace the current PDF. Upload JSON contains base64 data.
+- GET /api/network supplies username, contacts, companies, open roles, cases
+  and the owner's résumé revision. Query people, jobs and page are independent
+  zero-based 50-row pages. POST /api/connections takes peer and action
+  (invite, accept, decline, cancel or remove). A 422 blocks removal during
+  active referrals. POST /api/network with a candidate string searches visible
+  candidate names before pagination. It uses CSRF and keeps names out of URLs.
+- POST /api/referrals takes referrer, company, optional job ID or title and
+  optional HTTPS link, note and selected résumé revision. POST /api/referrals/act
+  takes id and action. Propose also needs recipient and vouch. Approve requires email matching
+  the current career address. Stale consent returns 412. Only the authorized
+  HR recipient gets contactEmail after approval. GET /api/me/resume?referral=ID checks the session,
+  case, recipient company, delivery and withdrawal on every request.
+
+## Administration and alerts
+
+GET /api/admin/overview?page=0 projects only granted sections, 25 rows per
+page. POST /api/admin/request requires REVIEW_HR and a matching username,
+company and request version. POST /api/admin/account requires MANAGE_ADMINS
+and supports create, edit, disable and enable. POST /api/admin/password
+requires the current and replacement passwords. Temporary logins have
+password change access only. Audit rows require VIEW_AUDIT.
+
+GET /api/notifications?page=0 returns ten recent member notices and the unread
+total. POST /api/notifications/read takes an id scoped to the current owner.
+In local Mailpit mode /api/me/email returns pending and mailpit flags and
+never discloses the code.
+
+## V12 handoffs
+
+- GET /api/connections accepts lowercase username prefix and exclusive
+  after cursor. Up to 12 unconnected matches return peer and name.
+- POST /api/network adds lane (all, candidate, first or second). Authorization
+  and filters apply before pagination.
+- New clients send share=true to include the application snapshot and
+  selected résumé for authorized professional reviewers. Missing flags
+  preserve legacy scope. Advance=true requires the displayed career email.
+- After accept, Referrer 1 may propose HR directly or delegate with recipient
+  and vouch. Stepwise mode enters handoff until the candidate calls
+  approveSecond. Advance mode goes directly to invited. Referrer 2 may
+  decline or accept to enter routing, then propose a connected HR member.
+  Stepwise delivery requires approve. Advance delivery happens on propose.
+- Withdrawal revokes linked notices, deletes the document copy and sends
+  unlinked notices to prior reviewers only. Bell items include delivery
+  (OFF, PENDING, SKIPPED, FAILED or SENT).

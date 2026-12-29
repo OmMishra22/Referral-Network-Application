@@ -166,3 +166,78 @@ Frontend tests passed 13 cases and TypeScript and Vite built the client.
 Chromium exercised signup by link and direct signup in separate sessions,
 private edits, HR denial, mail draft, logout and login at 360 px. No email
 was sent. Hosted onboarding remains pending.
+
+## P8 · 2026-12-28 UTC
+
+Owner requested a full private test deployment and explicit effort tracking.
+GitHub reported a successful Vercel build of ddc030f. Its configuration
+generated the single-file walkthrough. The project dashboard could not be
+opened by the cloud browser. A Git status alone cannot establish backend access.
+
+P8 used GPT-6 with Medium effort confirmed by the owner. The deployment test
+failed on the original walkthrough output. The new frontend suite passed 16
+tests. Email tests first returned 403. The initial Google configuration lacked
+the Boot client registration bean. Using the Boot OAuth2 client starter and
+adding the authenticated mailbox routes produced 16 passing Java tests with
+Maven clean verify. A local relay test exercised direct access denial, secure
+cookies, registration, login, HR denial and logout. Chromium tested the local
+mailbox and isolated sessions. Google redirect and subject mapping were tested
+without a live Google authorization. Vercel reported the branch build ready.
+Network policy blocked the preview probe. The initial local container build
+failed to download Maven, so the build now uses an official Maven image and CI.
+
+### Windows build follow-up
+
+The owner reported TS1261 and TS1149. A case-insensitive module-name test failed before renaming Reports.tsx to ReportPanel.tsx. All 17 frontend tests and the Vite build passed on Linux. Native Windows verification remains pending. Maven Central also had separate DNS and connection failures on the owner’s machine.
+
+## P9 · Direct member pilot
+
+GPT-6, Medium per the owner's session selection. The first connection test
+returned 403 and the first proxy test returned 404. A missing JSON boolean
+initially prevented requests without documents. The final API uses an optional
+revision to identify the exact uploaded PDF. MockMvc with MySQL checked the
+consent gate, deadlines, withdrawal, profile access, recovery and quota.
+Chromium ran three separate mobile sessions against the packaged app. The
+local relay test ran against the hosted Spring profile on loopback. Live
+OAuth and external hosting remain unverified.
+
+## P10 · HR administration, shared Inbox and test mail
+
+Reviewed the SecurePay Core login, member and staff bells, permission
+authorities, outbox publisher, SMTP dispatcher and Compose configuration at
+revision 473b073526f670635f9f33c0150535037c05b8a6. Adapted the patterns to
+the existing session-based application. The same InboxBoard renders sample
+and authorized data, with distinct commands and data sources.
+
+The initial admin test found a missing pilot_admin table. The proxy route
+test returned 404 until the specific methods were listed. The first live
+Inbox filter test caught missing owner names. The final build passed all
+24 Java and 22 frontend tests, including the authorization and Inbox checks.
+Used local MySQL, Chromium with isolated sessions and a loopback Mailpit
+container. A second launch omitted the bootstrap password. Native Windows
+execution and external delivery remain untested.
+
+## P11 · Referral integrity and candidate discovery
+
+The owner identified a withdrawal bypass and the repeated-request quota
+fixture. Codex reproduced six failures in NetworkIT before changing the API.
+Changes cover guarded state transitions, normalized duplicate detection,
+consent-bound contact sharing, reversible connections and searchable controls.
+D20 records the owner's choices. Retained MySQL transactions and documented
+Kafka as a future option. No infrastructure or dependency change.
+
+Used Java 21, MySQL 8.4, Node 24 and Chromium. The first browser assertion for
+email matched both the invitation link and HR link. Scoping it to the case
+dialog verified the intended disclosure. See the evidence pack for results.
+
+## P12 · Routing and release
+
+Codex reproduced missing withdrawal notifications and missing reviewer
+access, implemented bounded two-hop consent, and added directory pagination,
+a dedicated Profile and Inbox filters. Legacy requests initially returned
+400 because new primitive flags were absent. Nullable flags now opt in only
+on explicit true. Validated role access with MySQL and separate Chromium
+sessions. Mailpit captured generic withdrawal messages. A Compose project
+name inherited from local tooling collided with the judge port during setup.
+Using an explicit judge project isolated the service. No live credentials
+or personal preview URL are committed.

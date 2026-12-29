@@ -1,13 +1,15 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { FlaskConical, LogOut, Moon, Sun } from 'lucide-react'
-import { logout, session, type Session } from './api'
+import { ApiError, logout, session, type Session } from './api'
+import { NotificationBell } from './NotificationBell'
 import { MemberLogin } from './Members'
 import SignIn from './SignIn'
 import { Hiring, Professional } from './Workspace'
 import './styles.css'
 
 const standalone = import.meta.env.MODE === 'walkthrough'
+const Admin = lazy(()=>import('./Admin'))
 const Dashboard = lazy(() => import('./Dashboard'))
 
 function App() {
@@ -32,9 +34,16 @@ function App() {
     session().then(current => {
       if (!currentScreen) return
       setUser(current)
-      const path = !current.persona ? '/login' : current.persona === 'hr' ? '/companies/1/roles' : '/'
+      const path = !current.persona ? '/login' : current.persona === 'hr' ? `/companies/${current.companyId}/roles` : '/'
       history.replaceState(null, '', path + location.hash)
-    }).catch(() => currentScreen && setError('Unable to connect to the demo.'))
+    }).catch(e => {
+      if (!currentScreen) return
+      if (location.pathname==='/' && e instanceof ApiError && e.status===503) {
+        location.hash='demo'
+        return
+      }
+      setError('Account services are unavailable. No sign-in details were sent.')
+    })
     return () => { currentScreen = false }
   }, [demo])
 
@@ -62,24 +71,33 @@ function App() {
       </div>
       <div className="flex items-center gap-3">
         <span className="badge"><FlaskConical size={15}/>{user?.members && !demo ? 'Private pilot' : 'Sample data'}</span>
+        {!demo && user?.members && user.persona && user.persona!=='admin' && <NotificationBell csrf={user.csrf}/>}
         <button type="button" className="theme" aria-label={dark ? 'Use light theme' : 'Use dark theme'}
           onClick={() => {
             setDark(!dark)
             if (!standalone) localStorage.setItem('theme', dark ? 'light' : 'dark')
           }}>{dark ? <Sun size={19}/> : <Moon size={19}/>}</button>
-        {demo && !standalone && <a className="secondary text-sm" href="/">Exit demo</a>}
+        {demo && !standalone && <a className="secondary text-sm" href="/login">Exit demo</a>}
         {!demo && user?.persona && <button className="secondary" disabled={busy} onClick={signOut}>
           <LogOut size={16}/> Sign out
         </button>}
       </div>
     </header>
-    {error && <p role="alert" className="mx-auto text-center">{error} <a href="/">Reload</a></p>}
+    {error && <div role="alert" className="card mx-auto max-w-lg mt-12 p-8">
+      <h1>{user ? 'Session issue' : 'Unable to connect'}</h1>
+      <p className="muted mt-3">{error}</p>
+      <div className="flex flex-wrap gap-4 mt-5">
+        <a className="secondary" href="/">Try again</a>
+        {!user && <a className="success self-center" href="#demo">Explore fictional cases →</a>}
+      </div>
+    </div>}
     <main className="flex flex-1 items-center justify-center">
       {demo ? <Suspense fallback={<p>Loading sample cases…</p>}><Dashboard/></Suspense>
         : !user ? !error && <p role="status">Connecting…</p>
-        : user.persona === 'hr' ? <Hiring csrf={user.csrf}/>
+        : user.persona === 'admin' ? <Suspense fallback={<p>Loading administration…</p>}><Admin csrf={user.csrf}/></Suspense>
+        : user.persona === 'hr' ? <Hiring csrf={user.csrf} members={user.members} company={user.companyId}/>
         : user.persona === 'professional' ? <Professional csrf={user.csrf} members={user.members}/>
-        : user.members ? <MemberLogin csrf={user.csrf}/>
+        : user.members ? <MemberLogin google={user.google} csrf={user.csrf}/>
         : <SignIn csrf={user.csrf}/>}
     </main>
   </div>

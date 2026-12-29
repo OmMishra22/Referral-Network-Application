@@ -27,6 +27,18 @@ for path in sorted(files):
         target = (path.parent / unquote(url.path)).resolve()
         if root not in target.parents or not target.is_file():
             errors.append(f"{path.relative_to(root)}: broken file link {link}")
+# Each new activity log entry needs a matching, sourced effort record.
+competition = root / "docs/competition"
+usage = (competition / "codex-usage.md").read_text()
+records = (competition / "model-decisions.md").read_text()
+for number in re.findall(r"^## P(\d+)\b", usage, re.MULTILINE):
+    if int(number) < 8:
+        continue
+    rows = re.findall(rf"^\| P{number} .*", records, re.MULTILINE)
+    fields = [part.strip() for part in rows[0].split("|")[1:-1]] if len(rows) == 1 else []
+    if (len(fields) != 4 or not all(fields) or fields[2].lower() == "unavailable"
+            or "Source" not in fields[3] or "Validation" not in fields[3]):
+        errors.append(f"P{number} requires one model and effort row with Source and Validation")
 if errors:
     raise SystemExit("\n".join(errors))
 print(f"Checked {len(files)} Markdown files and relative file links.")

@@ -37,7 +37,7 @@ class CompletionIT {
             mvc.perform(put("/api/me/profile").contentType(MediaType.APPLICATION_JSON)
                     .content("""
                         {"name":"Demo","headline":"Private headline","summary":"","skills":""}
-                        """).with(user("professional")).with(csrf()))
+                        """).with(user("professional").roles("PROFESSIONAL")).with(csrf()))
                 .andExpect(status().isOk());
         }
         String url = URL + "?from=" + from + "&until=" + (from + 60000);
@@ -47,7 +47,7 @@ class CompletionIT {
             .andExpect(jsonPath("$[0].type").value("Role posted"))
             .andExpect(jsonPath("$[0].count").value(1))
             .andExpect(content().string(not(containsString("Private"))));
-        mvc.perform(get(url).with(user("professional")))
+        mvc.perform(get(url).with(user("professional").roles("PROFESSIONAL")))
             .andExpect(jsonPath("$.length()").value(1))
             .andExpect(jsonPath("$[0].type").value("Profile updated"))
             .andExpect(jsonPath("$[0].count").value(1))
@@ -59,10 +59,10 @@ class CompletionIT {
         for (long time : new long[]{999,1000,1999,2000}) {
             db.update("INSERT INTO task_completion (username, task_type, completed_ms) VALUES ('hr','Role posted',?)", time);
         }
-        mvc.perform(get(URL + "?from=1000&until=2000").with(user("hr")))
+        mvc.perform(get(URL + "?from=1000&until=2000").with(user("hr").roles("HR")))
             .andExpect(jsonPath("$[0].count").value(2));
         for (long until : new long[]{0, 1000, Duration.ofDays(65).toMillis()}) {
-            mvc.perform(get(URL + "?from=1000&until=" + until).with(user("hr")))
+            mvc.perform(get(URL + "?from=1000&until=" + until).with(user("hr").roles("HR")))
                 .andExpect(status().isBadRequest());
         }
     }

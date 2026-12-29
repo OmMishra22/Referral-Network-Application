@@ -7,7 +7,7 @@ and [verification record](competition/codex-usage.md).
 ## Current scope
 
 - GitHub Actions verifies PRs and pushes to develop and main. The private
-  cloud preview requires running services. Only the fictional Vercel build is approved for public hosting.
+  cloud preview requires running services. Private account testing via Vercel requires the protected API host.
 - The walkthrough supports an initial request, selectable routes, negative
   decisions, temporary holds, mock invites and chart printing. It cannot send
   a referral or an invitation between accounts.
@@ -23,10 +23,30 @@ and [verification record](competition/codex-usage.md).
   Use a full JDK 21. Maven needs a writable cache and the managed proxy where required.
   The session used a workspace JDK, Maven settings and cache outside Git.
 
-## Next checkpoint
+## Member pilot and next checkpoint
 
-The members profile supports professional signup, login and invitation links.
-The sample and member installations must have separate databases. Confirm Vercel
-Git access for the static walkthrough. Prepare secure hosted account infrastructure
-and implement accepted connections and the direct referral loop. No real user
-data should enter the test installation.
+[Try P9 locally](member-pilot.md) with a separate member database. The Inbox
+appears after connection activity. Direct delivery uses adjacent acceptance,
+a fixed disclosure, candidate consent and a six-month reservation. Recovery
+codes and private PDF copies are stored separately from test mail.
+
+Only Vercel is connected. Verify an approved zero-cost host, persistent MySQL,
+Google OAuth credentials and private proxy access before real onboarding.
+P10 adds separate administration, gated HR review and grants, a private bell,
+local Mailpit delivery and the shared demo/member Inbox. See the
+[Windows pilot setup](member-pilot.md). Next implement the intermediary
+handoff and private HR ordering. Configure external infrastructure separately.
+
+P11 resolves active-only withdrawal, duplicate requests, approved email,
+connection cancellation and removal, searchable dropdowns and candidate
+discovery. Back up before V11. Existing deliveries retain their original
+consent scope. [Data and scaling](architecture/storage.md) describes the
+local pilot. Kafka remains a design option. Next implement the intermediary
+handoff. For rollback, stop writes and restore the pre-V11 backup with its
+matching build in isolation. Earlier builds lack the withdrawal fix.
+
+P12 implements D21. Use [the judge guide](judge.md) or [the persistent pilot](member-pilot.md).
+Back up before V12. Earlier builds do not understand new stages, so stop
+writes and restore a matching pre-V12 backup in isolation for rollback.
+The public walkthrough uses simulated transitions. The signed-in flow uses
+Spring and MySQL. Mailpit is a separate local Compose and Spring opt-in.

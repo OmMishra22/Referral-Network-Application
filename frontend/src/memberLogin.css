@@ -1,0 +1,18 @@
+.member-login .illustration {
+  background: radial-gradient(ellipse at 72% 100%,#22795c,transparent 70%),#093e33;
+  padding-top:52px;
+}
+.member-login .pitch { font-size:clamp(46px,4.6vw,64px); }
+.assurances { display:grid; gap:13px; margin:32px 10% 12px; }
+.assurances li { border:none; display:flex; align-items:center; gap:12px; color:#edf7ec; font-size:15px; }
+.assurances svg { color:#d5faa0; width:18px; height:18px; flex-shrink:0; }
+.member-login .form-panel { min-width:0; padding-block:44px; }
+.member-login .illustration img { max-height:340px; }
+.or-line { display:flex; gap:12px; align-items:center; color:var(--sub); font-size:13px; }
+.or-line::before,.or-line::after { content:''; background:var(--stroke); flex:1; height:1px; }
+.provider { margin:24px 0 16px; }
+.provider summary { border-radius:10px; font-size:14px; font-weight:600; color:var(--sub); }
+.member-login a { font-weight:600; text-underline-offset:3px; }
+.member-login .form-panel input { font-weight:400; }
+.member-login input:focus { background:var(--tint); }
+@media(max-width:640px){ .member-login .form-panel { padding-block:28px; } }

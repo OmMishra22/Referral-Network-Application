@@ -155,3 +155,79 @@ a general invitation link. New accounts always start as professionals. HR
 approval is a separate future operation. The pilot uses usernames, salted
 password hashes and private profiles. The email draft requires the sender to
 choose the recipient and send it. No outbound mail service is configured.
+
+## D17 · Private integrated pilot · 2026-12-28
+
+The owner approved a full React client on Vercel, an authenticated proxy and
+separate zero-cost Spring Boot and MySQL hosting for private testing. No provider
+account or payment has been provisioned. The owner approved a local test mailbox
+and Spring Security OAuth2 for Google. A Google subject owns its own professional
+profile. Never link an existing password account by matching email. A simulated
+mailbox success has no security privileges.
+
+## D18 · Member pilot · 2026-12-28
+
+The owner chose name, private email, optional mobile, private career sections,
+a PDF résumé and a one-use recovery code saved at signup. Authenticated
+operators review HR requests outside the app. New members have no HR rights.
+For the pilot a member can connect by exact username. Only the display name
+and headline accompany that identity. Use synthetic data.
+
+The initial request names a connected professional, a company and role. A job
+posting or external URL is optional. A request consumes one of five open
+slots until closed or expired. The reverse pair is blocked for six calendar
+months from HR delivery. The proposal fixes the HR contact and vouch.
+Only the named HR recipient may receive the frozen application and selected
+PDF upon approval. Vercel is the only connected hosting service reported.
+
+## D19 · Administration and test delivery · 2026-12-28
+
+The owner approved a dedicated administrator bootstrapped from a private
+environment password, additional administrators with specific grants,
+protection of the last administrator, and an audit trail. Keep Professional
+and HR as the only signup options. Use separate grants for HR decisions,
+administrator management and audit reading. Disable accounts reversibly.
+Preserve at least one active manager with a permanent password.
+
+The owner approved private notifications and a MySQL outbox with Spring Mail
+and local Mailpit. No delivery to external providers. Keep application content,
+contacts, credentials and PDFs out of notification messages.
+
+## D20 · Active referrals and contact consent
+
+The owner flagged the withdrawal bypass and duplicate slot usage. A final
+decision preserves HR history and the original six-month reservation. Count
+one open case per candidate, referrer, company and role. For this pilot,
+compare the resolved title ignoring case and repeated whitespace, even when
+one request references a posting. Existing duplicates stay in history.
+
+The owner chose to finish or withdraw active referrals before removing a
+connection. This protects ongoing work at the cost of delaying disconnection.
+The sender may cancel an outstanding connection invitation.
+
+The owner chose a snapshot of the displayed career email at approval. Only
+the selected HR member at the relevant company can read the copy. Later
+profile changes and existing deliveries are deliberately isolated. No mobile
+field is shared. The copy adds retention obligations before public launch.
+
+## D21 · Professional participation, discovery and consent
+
+The owner chose optional advance consent per application or approval at
+each handoff (default). Limit advance consent to one optional connected
+second referrer and one authorized HR member at the target company. The
+owner requested application details and the selected résumé for everyone
+reviewing the case. Share a snapshot of professional fields, the note and
+optional PDF with Referrer 1 on submission and Referrer 2 on authorization.
+Keep the D20 contact boundary. HR gets the approved address and mobile is
+excluded. Free text and PDFs may themselves contain contact information.
+Existing requests retain their original scope.
+
+Referrer 2 consumes a slot on acceptance. Both referrers have the six-month
+reverse restriction from delivery. Use the existing three-day invitation,
+five-day approval and ten-day pending work windows. Preserve Referrer 1's
+vouch. Only participants who received a case get a generic withdrawal
+notice with no case ID. Remove the shared snapshot on withdrawal.
+
+The owner approved signed-in suggestions with name and username, a dedicated
+fictional judge database, a temporary private Cloud test installation and
+checked integration into main. Keep Vercel account calls gated. No paid host.

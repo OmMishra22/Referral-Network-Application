@@ -1,0 +1,411 @@
+import { SearchSelect } from './SearchSelect'
+import { Documents, download } from './Documents'
+import { InboxBoard } from './InboxBoard'
+import type { Group } from './inbox'
+import { memberRows, stageLabels, type Referral } from './memberInbox'
+import { ProfilePanel } from './ProfilePanel'
+import { InviteCard, TestEmail } from './Members'
+import { Discovery } from './Discovery'
+import Career from './Career'
+import { useRef, useEffect, useState, type ReactNode, type SubmitEvent } from 'react'
+import { UserRound, Inbox, LayoutGrid, ChartNoAxesColumn, UserRoundPlus, Send, RefreshCw, X, Check } from 'lucide-react'
+import { ApiError, request, post } from './api'
+import { Reports } from './ReportPanel'
+import './network.css'
+
+type Contact = {
+  peer: string; name: string; headline: string; company: number | null
+  status: 'accepted' | 'incoming' | 'sent'
+}
+type Network = {
+  username: string; email:string; resume: string; connections: Contact[]; companies: {id: number; name: string}[]
+  roles: {id: number; company: number; title: string}[]; cases: Referral[]
+}
+function conflictMessage(path:string,data:object,code?:string) {
+  if (path==='/connections') return 'action' in data && data.action==='invite'
+    ? 'You already have a connection or pending invite with this member.'
+    : 'This connection or invitation has changed. Check your network.'
+  switch (code) {
+    case 'reserved': return 'Already in process'
+    case 'duplicate_request': return 'You already have an open request for this role, company and referrer.'
+    case 'reverse': return 'A referral in the opposite direction is blocked for six months after HR delivery.'
+    case 'inactive': return 'Only active applications can be withdrawn.'
+    default: return 'This action is no longer available. Check the case status and hold details.'
+  }
+}
+
+type Command = (path: string, data: object, success: string) => Promise<boolean>
+function People({ data, command }: {data: Network; command: Command}) {
+  return <article className="card block-panel">
+    <div className="between gap-2"><h2>My network</h2><UserRoundPlus className="success"/></div>
+    <p className="hint my-3">Your username is <b>@{data.username}</b>. Manage invitations and accepted connections here.</p>
+    {!data.connections.length && <p className="panel-note">Find someone you know to start your network.</p>}
+    <ul className="mt-4">{data.connections.map(c => <li key={c.peer} className="py-3 flex flex-wrap items-center gap-2">
+      <div className="grow"><b>{c.name}</b> <small>@{c.peer}</small>
+        <div className="hint">{c.headline}</div>
+        {c.company && <div className="success text-sm">HR · {data.companies.find(x => x.id === c.company)?.name}</div>}
+      </div>
+      {c.status === 'incoming' ? <div className="flex gap-2">{['accept','decline'].map(action =>
+        <button className="secondary capitalize" key={action} onClick={() => command('/connections',
+          {peer:c.peer,action}, action === 'accept' ? 'Connected.' : 'Request declined.')}>{action === 'accept' ? 'Accept' : 'Decline'}</button>)}</div>
+        : c.status === 'sent' ? <button className="secondary" onClick={() =>
+          command('/connections',{peer:c.peer,action:'cancel'},'Invitation cancelled.')}>Cancel invite</button>
+        : <button className="secondary danger" onClick={() => {
+          if (confirm('Remove your connection with @'+c.peer+'?'))
+            command('/connections',{peer:c.peer,action:'remove'},'Connection removed.')
+        }}>Remove connection</button>}
+    </li>)}</ul>
+  </article>
+}
+
+function Ask({data,command}: {data:Network;command:Command}) {
+  const [company,setCompany] = useState(data.companies[0]?.id)
+  const [job,setJob] = useState('')
+  const people = data.connections.filter(c => !c.company && c.status === 'accepted')
+  async function submit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const form = event.currentTarget
+    const fields = new FormData(form)
+    if (await command('/referrals', { referrer:fields.get('referrer'),title:fields.get('title'),
+      link:fields.get('link'),note:fields.get('note'),company, job:job ? Number(job) : null,
+      share:true, advance:fields.get('consent')==='advance',email:fields.get('consent')==='advance'?data.email:null,
+      revision:fields.has('attached') ? data.resume : null },'Request sent to your referrer.')) {
+      form.reset()
+      setJob('')
+    }
+  }
+  return <article className="card block-panel">
+    <div className="between"><h2>Ask for a referral</h2><Send size={21} className="success"/></div>
+    {!people.length ? <p className="panel-note mt-4">Connect with a professional first. Once they accept, you can ask about any role, even without a posted vacancy.</p> :
+      <form className="grid gap-4 mt-4" onSubmit={submit}>
+        <label>Referrer<SearchSelect name="referrer" required defaultValue="">
+          <option value="" disabled>Choose a connection</option>
+          {people.map(c => <option key={c.peer} value={c.peer}>{c.name} (@{c.peer})</option>)}</SearchSelect></label>
+        <label>Company<SearchSelect value={company} onPick={value => {setCompany(Number(value));setJob('')}}>
+          {data.companies.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</SearchSelect></label>
+        <label>Vacancy<SearchSelect value={job} onPick={value => setJob(value)}>
+          <option value="">No listing or external vacancy</option>
+          {data.roles.filter(r => r.company === company).map(r =>
+            <option key={r.id} value={r.id}>RN-{r.id} · {r.title}</option>)}</SearchSelect></label>
+        {!job && <>
+          <label>Target role<input name="title" required maxLength={100} placeholder="e.g. Backend engineer"/></label>
+          <label>External job link (optional)<input name="link" type="url" pattern="https://.+" placeholder="https://" maxLength={500}/></label>
+        </>}
+        <label>Application note<textarea name="note" maxLength={600} rows={3} placeholder="Why this role? Include relevant skills and experience."/></label>
+        {data.resume && <label><span className="flex items-center gap-2">
+          <input type="checkbox" name="attached" value={data.resume} key={data.resume}/>Attach my current résumé
+        </span><span className="hint">Everyone authorized on this application can download the attached PDF. Later uploads won’t change this copy.</span></label>}
+        <fieldset className="panel-note">
+          <legend className="font-semibold">Sharing for this application</legend>
+          <p className="hint">Sending shares your name, username, role, note, job details, career profile and selected PDF with Referrer 1. Review your Profile before sending. Only HR receives your contact email. Your profile mobile stays private.</p>
+          <label className="choice-row"><input type="radio" name="consent" value="review" defaultChecked/>
+            <span>Review each handoff<small className="block hint">Approve Referrer 2, if needed, and the named HR recipient separately.</small></span></label>
+          <label className="choice-row"><input type="radio" name="consent" value="advance" disabled={!data.email}/>
+            <span>Approve this route in advance<small className="block hint">Allow one optional connected second referrer and one approved HR member at {data.companies.find(x=>x.id===company)?.name} to receive the same application without another prompt.
+              {data.email ? ' HR gets '+data.email+'.' : ' Add an email in Profile to enable.'}</small></span></label>
+        </fieldset>
+        <button className="primary">Send referral request</button>
+      </form>}
+  </article>
+}
+
+function CaseCard({item:c, data,command,close,error,message}: {
+  item:Referral;data:Network;command:Command;close:()=>void;error:string;message:string
+}) {
+  const dialog=useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    const el=dialog.current!
+    el.showModal()
+    return () => el.close()
+  },[])
+  const candidate = c.candidate === data.username
+  const referrer = c.referrer === data.username
+  const second = c.second === data.username
+  const [via,setVia]=useState(false)
+  const reviewing = c.stage === 'delivered' || c.stage === 'shortlisted'
+  const active = ['requested','accepted','handoff','invited','routing','proposed'].includes(c.stage) || reviewing
+  const assigned = (referrer && ['requested','accepted'].includes(c.stage)) ||
+    (second && ['invited','routing'].includes(c.stage)) || (c.recipient === data.username && reviewing)
+  const delegating=referrer && via
+  const contacts = data.connections.filter(p => p.status==='accepted' && p.peer!==c.candidate &&
+    p.peer!==c.referrer && (delegating ? !p.company : p.company===c.company))
+  function act(action:string, extra:object = {}) {
+    return command('/referrals/act',{id:c.id,action,...extra},'Referral updated.')
+  }
+  const button = (action:string,label:string,danger=false) =>
+    <button className={danger ? 'secondary danger' : 'secondary'} onClick={() => act(action)}>{label}</button>
+  function propose(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault()
+    act(delegating?'delegate':'propose',Object.fromEntries(new FormData(event.currentTarget)))
+  }
+  const held = c.holdUntil && c.holdUntil > Date.now()
+  const path = [
+    [c.candidateName || '@'+c.candidate,'Candidate'],
+    ['@'+c.referrer,'Referrer 1'],
+    ...(c.second ? [[c.secondName || '@'+c.second,'Referrer 2']] : []),
+    ...(c.recipient ? [[c.recipientName || '@'+c.recipient, reviewing || ['rejected','closed'].includes(c.stage) ? 'HR · received' : 'HR · no access']] : [])
+  ]
+  return <dialog className="case-dialog member-case" ref={dialog} aria-labelledby="case-heading" onCancel={close}>
+    <div className="grid gap-4">
+    <div className="between flex-wrap gap-2">
+      <p className="eyebrow">#{c.id} · {candidate ? 'My application' : referrer ? 'Referrer 1' : second ? 'Referrer 2' : 'Hiring'}</p>
+      <button aria-label="Close case" onClick={close}><X size={20}/></button>
+    </div>
+    <h2 id="case-heading">{!candidate && c.candidateName + ' · '}{c.title}</h2>
+    <div className="between">
+      <span>{data.companies.find(x => x.id === c.company)?.name}</span>
+      <span className="badge">{stageLabels[c.stage]}</span>
+    </div>
+    {active && <div className="steps" aria-label="Application progress">
+      {['Request','Vouch','Handoff','HR review'].map((label,index) => {
+        const step = reviewing ? 3 : c.stage==='requested'?0:c.stage==='accepted'?1:2
+        return <span key={label} data-complete={step >= index} aria-current={step===index ? 'step' : undefined}>{label}</span>
+      })}
+    </div>}
+    {error && <p role="alert">{error}</p>}
+    {message && <p role="status" className="success">{message}</p>}
+    <div>
+      <h3>Referral path</h3>
+      <ol className="path">{path.map(([name,role],index) => {
+        const done = index===0 || (index===1 && !!c.vouch) || role==='HR · received'
+          || (role==='Referrer 2' && (c.stage==='routing' || !!c.recipient))
+        return <li key={role}><span className={done ? 'complete' : ''}>{done ? <Check size={16}/> : index+1}</span>
+          <strong>{name}</strong><small>{role}</small></li>
+      })}</ol>
+    </div>
+    <div>
+      <b>{c.candidateName} (@{c.candidate})</b> via @{c.referrer}
+      {c.job && <span> · Vacancy RN-{c.job}</span>}
+      {c.link && <p><a rel="noreferrer" target="_blank" href={c.link}>{c.link}</a></p>}
+      <p className="whitespace-pre-wrap mt-2">{c.note}</p>
+    </div>
+    {c.career && <details className="panel-note"><summary className="cursor-pointer font-semibold">Submitted career profile</summary>
+      <p className="mt-3 whitespace-pre-wrap">{c.career}</p></details>}
+    {c.advance && <p className="hint">Advance consent for this application{candidate && c.approvedEmail ? ' · HR email '+c.approvedEmail : ''}</p>}
+    {c.second && <div className="panel-note">
+      <p className="eyebrow">Referrer 2</p><b>{c.secondName} (@{c.second})</b>
+      <p className="hint">{c.secondHeadline}</p>
+      {!c.recipient && <p className="mt-2 whitespace-pre-wrap">Vouch from @{c.referrer} · {c.vouch}</p>}
+      {candidate && c.stage==='handoff' && <p className="mt-3">Approval shares this application, career details, vouch and any selected PDF with @{c.second}. You will review HR separately.</p>}
+    </div>}
+    {Boolean(c.attached) && <button className="secondary" onClick={() => download(c.id)}>Download attached résumé</button>}
+    {c.recipient && <div className="panel-note">
+      <p className="eyebrow">HR recipient · {data.companies.find(x => x.id === c.company)?.name}</p>
+      <strong>{c.recipientName} (@{c.recipient})</strong>
+      <p className="hint">{c.recipientHeadline}</p>
+      <p className="mt-3 whitespace-pre-wrap"><b>Vouch from @{c.referrer}</b> · {c.vouch}</p>
+      {c.contactEmail && <p className="mt-3">Candidate email · <a className="success underline"
+        href={'mailto:'+encodeURIComponent(c.contactEmail).replace('%40','@')}>{c.contactEmail}</a></p>}
+      {candidate && c.stage === 'proposed' && <p className="mt-3">{data.email ?
+        <>Approval sends your application, vouch, any selected PDF and <strong>{data.email}</strong> to @{c.recipient}.
+          Your profile mobile stays private. Review the note and PDF for contact details before sharing.</> :
+        'Add an email to your career details in Profile before approving.'}</p>}
+    </div>}
+    {active && c.deadline && <p className="hint">Due {new Date(c.deadline).toLocaleString()}</p>}
+    {active && c.holdUntil && <p>{held ? 'On hold until ' + new Date(c.holdUntil).toLocaleString() : 'Hold expired · manual decision required'}</p>}
+    {c.reminded && c.stage === 'accepted' && <span className="success">Reminder sent</span>}
+    {((referrer && c.stage==='accepted') || (second && c.stage==='routing')) && !held && <>
+      {referrer && c.career!=null && <div className="lanes">
+        <button aria-pressed={!via} onClick={()=>setVia(false)}>Direct to HR</button>
+        <button aria-pressed={via} onClick={()=>setVia(true)}>Via Referrer 2</button>
+      </div>}
+      {contacts.length ?
+      <form onSubmit={propose} className="grid gap-3">
+        <label>{delegating?'Choose Referrer 2':'Choose HR'}<SearchSelect key={String(delegating)} name="recipient" required defaultValue="">
+          <option value="" disabled>Select a connection</option>
+          {contacts.map(p => <option value={p.peer} key={p.peer}>{p.name} (@{p.peer})</option>)}</SearchSelect></label>
+        {referrer && <label>First-hand vouch<textarea name="vouch" required maxLength={600} placeholder="How do you know their work? Give a specific example."/></label>}
+        <button className="primary">{c.advance ? (delegating?'Send to Referrer 2':'Send to HR') : 'Ask candidate for approval'}</button>
+      </form> : <p className="panel-note">No matching connection on this page. Open Profile → Connections to connect with {delegating?'a professional':'an approved HR member at this company'}.</p>}
+    </>}
+    {candidate && c.stage==='handoff' && <div className="flex gap-2 flex-wrap">
+      {button('approveSecond','Approve Referrer 2')}{button('decline','Decline sharing',true)}
+    </div>}
+    <div className="flex gap-2 flex-wrap">
+      {candidate && c.stage === 'accepted' && !c.reminded && button('remind','Remind once')}
+      {candidate && c.stage === 'proposed' && <><button className="primary" disabled={!data.email}
+        onClick={() => act('approve',{email:data.email})}>Approve and send to HR</button>{button('decline','Decline sharing',true)}</>}
+      {assigned && (held ? button('resume','Resume') : <>
+        {['requested','invited'].includes(c.stage) && button('accept','Accept referral')}
+        {c.stage === 'delivered' && button('shortlist','Shortlist')}
+        {c.stage === 'shortlisted' && button('close','Close case')}
+        {button('hold','Hold for 24 hours')}
+        {reviewing ? button('reject','Reject',true) : button('decline','Decline',true)}
+      </>)}
+      {candidate && active && (c.deadline===null || c.deadline>Date.now()) && <button className="secondary danger" onClick={() => {
+        if (confirm('Revoke future access and release this reservation? Files already downloaded cannot be recalled.')) act('withdraw')
+      }}>Withdraw</button>}
+    </div>
+    </div>
+  </dialog>
+}
+
+function LiveInbox({data,command,refresh,error,message,clearNotice}:{
+  data:Network; command:Command; refresh:()=>void; error:string; message:string; clearNotice:()=>void
+}) {
+  const [active,setActive] = useState<number>()
+  const [query,setQuery] = useState('')
+  const [filter,setFilter] = useState<Group|'All'>('All')
+  const now=Date.now()
+  const rows=memberRows(data.cases,data.companies,data.username,now)
+  const selected=data.cases.find(c => c.id===active)
+  const pending=data.connections.filter(c => c.status!=='accepted')
+  return <div className="dashboard">
+    {pending.length>0 && <details className="new-case" open={pending.some(c=>c.status==='incoming')}>
+      <summary className="cursor-pointer font-semibold">Connection requests · {pending.length}</summary>
+      <People data={{...data,connections:pending}} command={command}/>
+    </details>}
+    <InboxBoard rows={rows} now={now} query={query} setQuery={setQuery} filter={filter}
+      setFilter={setFilter} clear={() => {setQuery('');setFilter('All')}}
+      setActive={id => {clearNotice();setActive(id)}}
+      empty="No referrals on this page. Start a request in Workspace."
+      privacy="Sharing follows the candidate’s choice for each application. A second referrer needs a connected HR recipient at the selected company."
+      invite={<button className="secondary mt-4" onClick={refresh}><RefreshCw size={15}/>Refresh inbox</button>}/>
+    {selected && <CaseCard item={selected} data={data} close={() => setActive(undefined)}
+      command={command} error={error} message={message}/>}
+  </div>
+}
+
+export default function MemberTabs({scope,csrf,children}:{scope:string;csrf:string;children:ReactNode}) {
+  const [tab,setTab] = useState('Workspace')
+  const [data,setData] = useState<Network>()
+  const [lane,setLane] = useState('all')
+  const [candidate,setCandidate] = useState('')
+  const [pages,setPages] = useState({page:0,people:0,jobs:0})
+  const [refresh,setRefresh] = useState(0)
+  const [message,setMessage] = useState('')
+  const [busy,setBusy] = useState(false)
+  const [error,setError] = useState('')
+  useEffect(() => {
+    let current = true
+    const poll = () => setRefresh(x => x+1)
+    const timer = setTimeout(poll,30000)
+    window.addEventListener('focus',poll)
+    const path=`/network?page=${pages.page}&people=${pages.people}&jobs=${pages.jobs}`
+    const name=tab==='Inbox' ? candidate.trim() : ''
+    const load=setTimeout(() => {
+      const response=tab==='Inbox' && (name || lane!=='all') ? post(path,csrf,JSON.stringify({candidate:name,lane})) : request(path)
+      response.then(r => r.json()).then(result => {
+        if (current) setData(result)
+      }).catch(() => {
+        if (current) {setData(undefined);setError('Could not refresh. Reload to check your session.')}
+      })
+    },name ? 200 : 0)
+    return () => {current=false;clearTimeout(load);clearTimeout(timer);window.removeEventListener('focus',poll)}
+  },[refresh,pages,tab,candidate,csrf,lane])
+
+  useEffect(()=>{
+    function navigate(event:Event) {
+      const destination=(event as CustomEvent).detail
+      if(!['Inbox','Workspace','Profile','Connections'].includes(destination))return
+      setCandidate('')
+      setLane('all')
+      setTab(destination)
+      setPages({page:0,people:0,jobs:0})
+      setMessage('')
+      setError('')
+      setRefresh(x=>x+1)
+    }
+    window.addEventListener('member-view',navigate)
+    return ()=>window.removeEventListener('member-view',navigate)
+  },[])
+  const command: Command = async (path,data,success) => {
+    if (busy) return false
+    setBusy(true)
+    setMessage('')
+    setError('')
+    try {
+      await post(path,csrf,JSON.stringify(data))
+      setMessage(success)
+      if (path === '/referrals') {setCandidate('');setLane('candidate');setTab('Inbox'); setPages(p => ({...p,page:0}))}
+      return true
+    } catch (e) {
+      setError(e instanceof ApiError && e.status === 412 ? (path === '/referrals'
+          ? 'Your email or résumé changed. Review your selections and try again.'
+          : 'Review your current career email before approving again.')
+        : e instanceof ApiError && e.status === 422 ? 'Finish or withdraw active referrals before removing this connection.'
+        : e instanceof ApiError && e.status === 410 ? 'This request has expired.'
+        : e instanceof ApiError && e.status === 409 ? conflictMessage(path,data,e.code)
+        : e instanceof ApiError && e.status === 429 ? 'This referrer has five open cases.'
+        : 'Check the member, connection and request details. Your session or the case may have changed.')
+      return false
+    } finally {
+      setRefresh(x => x+1)
+      setBusy(false)
+    }
+  }
+  function pager(key:keyof typeof pages,label:string,count:number) {
+    const page = pages[key]
+    if (!page && count < 50) return null
+    return <div className="flex flex-wrap gap-2 items-center mb-3 text-sm">
+      <span>{label} · page {page+1}</span>
+      <button className="secondary" disabled={!page} onClick={() => setPages({...pages,[key]:page-1})}>Previous</button>
+      <button className="secondary" disabled={count<50} onClick={() => setPages({...pages,[key]:page+1})}>Next</button>
+    </div>
+  }
+  const showInbox = pages.page>0 || pages.people>0 || tab === 'Inbox' || !!data?.cases.length || !!data?.connections.length
+  return <>
+    <div className="report-nav member-nav">
+      {['Workspace',...(showInbox ? ['Inbox'] : []),'Reports','Profile'].map(name =>
+        <button key={name} aria-pressed={tab===name || (name==='Profile' && tab==='Connections')} onClick={() => {
+          if (name!=='Inbox') { setCandidate(''); setPages(p=>({...p,page:0})) }
+          setTab(name);setMessage('');setError('');setRefresh(x => x+1)
+        }}>{name === 'Profile' ? <UserRound size={17}/> : name === 'Reports' ? <ChartNoAxesColumn size={18}/> : name === 'Inbox' ?
+          <Inbox size={17}/> : <LayoutGrid size={17}/>}{name}</button>)}
+    </div>
+    {tab === 'Reports' && <Reports scope={scope}/>}
+    {tab !== 'Reports' && <fieldset className="member-tools min-w-0 mb-5" disabled={busy}>
+      {message && <p className="success mb-3" role="status">{message}</p>}
+      {error && <p role="alert" className="mb-3">{error}</p>}
+      {data && tab!=='Profile' && pager('people','Connections',data.connections.length)}
+      {tab==='Inbox' && scope!=='HR' && <div className="lanes mb-4" role="group" aria-label="My participation">
+        {Object.entries({all:'All activity',candidate:'My applications',first:'Referrer 1',second:'Referrer 2'}).map(([key,label]) =>
+          <button key={key} aria-pressed={lane===key} onClick={()=>{
+            setLane(key);setPages(p=>({...p,page:0}));setCandidate('')
+          }}>{label}</button>)}
+      </div>}
+      {tab === 'Inbox' && <label className="mb-4 max-w-sm text-sm">Filter by candidate name
+        <input type="search" placeholder="Search across all referral pages" maxLength={60} value={candidate}
+          onChange={e => { setCandidate(e.target.value);setPages(p => ({...p,page:0})) }}/>
+      </label>}
+      {data && tab === 'Inbox' && pager('page','Referrals',data.cases.length)}
+      {data && tab === 'Workspace' && scope !== 'HR' && pager('jobs','Vacancies',data.roles.length)}
+      {data && tab==='Workspace' && scope!=='HR' && <div className="grid md:grid-cols-2 items-start gap-5">
+        <Ask data={data} command={command}/>
+        <article className="card block-panel">
+          <p className="eyebrow">Your network</p>
+          <h2 className="mt-3">Find a referrer</h2>
+          <p className="hint my-3">Connect with someone who knows your work. After they accept, choose them in your request.</p>
+          <button className="secondary" onClick={()=>setTab('Connections')}><UserRoundPlus size={17}/>Find connections</button>
+        </article>
+      </div>}
+      {data && tab==='Profile' && <div className="grid md:grid-cols-2 items-start gap-5">
+        <div className="grid gap-5">
+          <ProfilePanel csrf={csrf}/>
+          <button className="card block-panel between" onClick={()=>setTab('Connections')}>
+            <UserRoundPlus className="success"/>Connections <span className="success">View &amp; add →</span>
+          </button>
+          <Documents csrf={csrf} data={data} refresh={() => setRefresh(x => x+1)}/>
+        </div>
+        <div className="grid gap-5">
+          <Career csrf={csrf} hr={scope === "HR"}/>
+          <TestEmail csrf={csrf}/>
+        </div>
+      </div>}
+      {data && tab==='Connections' && <>
+        <button className="success mb-4" onClick={()=>setTab('Profile')}>← Back to profile</button>
+        <div className="grid md:grid-cols-2 items-start gap-5">
+          <div className="grid gap-5">
+            <People data={data} command={command}/>
+            <InviteCard/>
+          </div>
+          <Discovery invite={peer=>command('/connections',{peer,action:'invite'},'Connection request sent.')}/>
+        </div>
+      </>}
+      {data && tab==='Inbox' &&
+        <LiveInbox key={lane} data={data} command={command} refresh={() => setRefresh(x=>x+1)}
+          error={error} message={message} clearNotice={() => {setError('');setMessage('')}}/>}
+    </fieldset>}
+    <div hidden={tab !== 'Workspace'}>{children}</div>
+  </>
+}

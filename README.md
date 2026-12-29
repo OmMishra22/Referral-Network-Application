@@ -1,19 +1,22 @@
 # Referral Network
 
-**Local foundation complete · Professional onboarding pilot underway**
+**Member pilot · direct and two-hop referrals, per-application consent and Mailpit**
 
-The default build uses fictional accounts. An opt-in local pilot supports
-professional signup, login, private profiles and invitation links. Real
-referral delivery, HR approval and public account hosting are pending.
+[Start an isolated judge demo with four connected accounts](docs/judge.md)
+
+[Run the Windows / IntelliJ test with three accounts](docs/member-pilot.md).
+For the first admin, follow the [one-time setup](docs/member-pilot.md#update-an-existing-local-build).
+Sign in as `admin.owner` to review HR requests and delegate admin grants.
+Use `members,mailpit` for local test email, member notifications and referrals. Use fictional details only. A live backend, hosted MySQL
+and Google credentials are still needed for the private cloud pilot.
 
 | What you can try | Where the data goes |
 |---|---|
-| Sign in as Professional or HR, edit a profile, post a role as HR, review completed tasks | Spring Boot and MySQL store synthetic account activity. |
+| Sign in as Professional or HR, edit a profile, connect, route real pilot requests, post roles and review tasks | Spring Boot and MySQL store synthetic account activity. |
 | Explore referral decisions, consent, handoffs, withdrawal and reporting | The walkthrough runs in one browser tab with fictional examples. It sends no real applications or invitations. |
 
 There are two account types. A professional can apply for one job, vouch for
-someone else or help connect them with HR. End-to-end referrals between
-signed-in accounts are still planned. Use fictional data only.
+someone else or help connect them with HR. Referrer 1 and Referrer 2 are positions within a case. Use fictional data only.
 
 ## Try the dashboard
 
@@ -44,10 +47,10 @@ See the [dashboard design and coverage](docs/design/dashboard.md).
 
 ## Access and automated checks
 
-The owner reported a portal access denial. The Vercel configuration builds
-only the fictional walkthrough. Connecting Vercel to GitHub is still required.
-Loopback addresses below work on the computer running the servers. A private
-preview can stop when the environment sleeps. There is no public deployment.
+Vercel builds the React client and an owner-gated API proxy. A working login
+also requires a separate running Java service and MySQL database. Follow the
+[private pilot guide](docs/deployment.md) for configuration and Google sign-in.
+Use the portable walkthrough for offline testing.
 
 [GitHub Actions](.github/workflows/verify.yml) verifies pull requests and pushes
 to develop and main on a disposable runner. It starts MySQL, runs the verification
@@ -116,8 +119,7 @@ script before testing the packaged jar again.
 - `npm --prefix frontend run check` checks frontend types after installation.
 - `./mvnw test` runs the fast policy tests.
 - [Follow a React interaction](frontend/README.md) from the form to the database.
-- [Current API](docs/api/README.md) covers the sample workflow. Full referrals,
-  consent and isolated judge accounts are still planned.
+- [Current API](docs/api/README.md) covers the sample workflow. See the [pilot flow](docs/member-pilot.md) for member actions.
 
 ## Project records
 

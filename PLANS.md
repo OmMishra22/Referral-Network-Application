@@ -19,13 +19,15 @@ without consuming the final three days. See [scope by tier](docs/scope.md) and
 The React and TypeScript client uses Spring MVC APIs. The demo supports sample HR and professional sessions,
 company-scoped role posting, MySQL persistence and a health probe. Owner-only sample profiles now persist.
 Both sample accounts have private, filterable activity reports for new writes.
-The [dashboard](docs/design/dashboard.md) provides a tab-local rehearsal. Separate Compose projects isolate local testers. Next implement accepted connections and server-side direct referrals.
+The [dashboard](docs/design/dashboard.md) provides a tab-local rehearsal. Separate Compose projects isolate local testers. The [member pilot](docs/member-pilot.md) adds accepted connections, private PDFs, recovery and direct referrals in MySQL.
 
 GitHub Actions now checks the packaged build. The owner-only preview serves the
-development UI while the session is running. Public hosting is approved only for the fictional Vercel walkthrough.
-For Milestone 2, implement referrer-selected routing with named consent and
-server-enforced hold expiry for manual decisions. Include a separate invitation
-flow with accepted connections and safe summaries for unverified HR.
+development UI while the session is running. Keep account testing owner-only. Verify Vercel, the Java host and MySQL together before launch.
+Milestone 2 now has a local direct flow, manual holds and named consent.
+Next verify external services before public onboarding. Milestone 3 includes
+the intermediary path and private HR ordering. P10 covers admin grants, HR
+approval, shared Inbox components, private notices and a local SMTP outbox.
+External mail, hosted acceptance and production hardening remain open.
 
 ## Target architecture
 
@@ -52,3 +54,17 @@ participant, deadline where applicable and a safe next action.
 - Resolve quota, edit and closure semantics before encoding affected transitions.
 - Keep hosting at ₹0 with a [runnable release fallback](docs/deployment.md). Cut optional tiers first.
 - Confirm competition eligibility, deadline and submission rights before relying on the schedule.
+
+## P11 · Milestone 2 safeguards
+
+Verified terminal case protection, uniqueness under concurrency, approved
+contact disclosure and connection lifecycle. The next slice is an
+intermediary suggestion with restricted visibility and named consent.
+See [the evidence](docs/competition/evidence-pack.md) and [storage plan](docs/architecture/storage.md).
+
+## P12 · Milestone 2 routing and release
+
+Added the two-referrer path, bounded advance consent, profile and discovery
+views, an isolated judge setup and withdrawal notifications. Next address
+private HR prioritization and deadline processing. Durable private hosting
+still depends on an external Java runtime and MySQL service.

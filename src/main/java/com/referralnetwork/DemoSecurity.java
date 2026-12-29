@@ -5,6 +5,9 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import com.referralnetwork.identity.GoogleAccounts;
+import com.referralnetwork.identity.Staff;
+import org.springframework.beans.factory.ObjectProvider;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpMethod;
 import org.springframework.beans.factory.annotation.Value;
@@ -18,6 +21,14 @@ import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
 class DemoSecurity {
+    private static final class Member extends User {
+        final long version;
+        Member(String name,String password,long version,String authority) {
+            super(name,password,java.util.List.of(new org.springframework.security.core.authority.SimpleGrantedAuthority(authority)));
+            this.version=version;
+        }
+    }
+
     @Bean
     PasswordEncoder passwords() {
         return PasswordEncoderFactories.createDelegatingPasswordEncoder();
@@ -25,12 +36,15 @@ class DemoSecurity {
 
     @Bean
     @Profile("members")
-    UserDetailsService memberAccounts(JdbcClient db) {
+    UserDetailsService memberAccounts(JdbcClient db,Staff staff) {
         return username -> {
+            if (username.startsWith("admin.")) return staff.load(username);
             if (!username.matches("[a-z][a-z0-9_]{2,31}")) throw new UsernameNotFoundException("Unknown account");
-            return db.sql("SELECT password_hash FROM member_account WHERE username = ?")
-                    .param(username).query(String.class).optional()
-                    .map(hash -> User.withUsername(username).password(hash).roles("PROFESSIONAL").build())
+            return db.sql("""
+                SELECT m.password_hash,m.credential_version,h.company_id FROM member_account m
+                LEFT JOIN demo_hr_membership h ON h.username=m.username WHERE m.username=?
+                """).param(username).query((rs,i) -> new Member(username,rs.getString(1),rs.getLong(2),
+                    rs.getObject(3)==null ? "ROLE_PROFESSIONAL" : "ROLE_HR")).optional()
                     .orElseThrow(() -> new UsernameNotFoundException("Unknown account"));
         };
     }
@@ -49,13 +63,50 @@ class DemoSecurity {
     }
 
     @Bean
-    SecurityFilterChain demo(HttpSecurity http) throws Exception {
+    SecurityFilterChain demo(HttpSecurity http, JdbcClient db, ObjectProvider<GoogleAccounts> identities,
+                             @Value("${PILOT_PUBLIC_ORIGIN:}") String origin) throws Exception {
+        GoogleAccounts google = identities.getIfAvailable();
+        if (google != null) {
+            http.oauth2Login(oauth -> oauth.loginPage("/login")
+                .authorizationEndpoint(endpoint -> endpoint.baseUri("/api/authorize"))
+                .redirectionEndpoint(endpoint -> endpoint.baseUri("/api/google/callback"))
+                .userInfoEndpoint(info -> info.oidcUserService(request -> {
+                    var token = request.getIdToken();
+                    return google.principal(google.resolve(token.getSubject(), token.getEmailVerified()), token);
+                }))
+                .successHandler((req, res, actor) -> res.sendRedirect(origin + "/"))
+                .failureHandler((req, res, error) -> res.sendRedirect(origin + "/login?google=failed")));
+        }
+        // Reset revokes all older sessions, including sessions on a different server.
+        http.addFilterBefore((request,response,chain) -> {
+            var auth=org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+            Object principal=auth==null ? null : auth.getPrincipal();
+            boolean expired=principal instanceof Member member &&
+                    db.sql("SELECT credential_version FROM member_account WHERE username=?")
+                    .param(member.getUsername()).query(Long.class).optional().orElse(-1L)!=member.version;
+            if (principal instanceof Staff.Admin admin) {
+                expired=db.sql("SELECT credential_version FROM pilot_admin WHERE username=? AND enabled")
+                    .param(admin.getUsername()).query(Long.class).optional().orElse(-1L)!=admin.version;
+            }
+            if (expired) {
+                var req=(jakarta.servlet.http.HttpServletRequest)request;
+                if (req.getSession(false)!=null) req.getSession(false).invalidate();
+                org.springframework.security.core.context.SecurityContextHolder.clearContext();
+                ((HttpServletResponse)response).setStatus(401);
+                return;
+            }
+            chain.doFilter(request,response);
+        },org.springframework.security.web.access.intercept.AuthorizationFilter.class);
         return http.authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.GET, "/", "/login", "/index.html", "/assets/**",
                                 "/health", "/api/session").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/register").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/register", "/api/recover").permitAll()
+                        .requestMatchers("/api/admin/request").hasAuthority("REVIEW_HR")
+                        .requestMatchers("/api/admin/account").hasAuthority("MANAGE_ADMINS")
+                        .requestMatchers("/api/admin/overview","/api/admin/password").hasRole("ADMIN")
+                        .requestMatchers("/api/notifications","/api/notifications/read","/api/me/recovery", "/api/me/resume", "/api/me/career", "/api/connections", "/api/network", "/api/referrals", "/api/referrals/act").hasAnyRole("PROFESSIONAL","HR")
                         .requestMatchers("/error").permitAll()
-                        .requestMatchers("/api/me/profile", "/api/me/completions").authenticated()
+                        .requestMatchers("/api/me/profile", "/api/me/completions", "/api/me/email", "/api/me/email/confirm").hasAnyRole("PROFESSIONAL","HR")
                         .requestMatchers("/companies/*/roles", "/api/companies/*/roles").hasRole("HR")
                         .anyRequest().denyAll())
                 .requestCache(cache -> cache.disable())

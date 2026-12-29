@@ -1,22 +1,27 @@
 export type Persona = 'hr' | 'professional'
-export type Session = { members: boolean; persona: Persona | null; csrf: string }
+export type Session = { companyId: number; google: boolean; members: boolean; persona: Persona | 'admin' | null; csrf: string }
 export type Listing = { company: string; titles: string[] }
 
 export class ApiError extends Error {
   readonly status: number
-  constructor(status: number) {
+  readonly code?: string
+  constructor(status: number, code?:string) {
     super('Request failed')
     this.status = status
+    this.code = code
   }
 }
 
-async function request(path: string, options?: RequestInit) {
+export async function request(path: string, options?: RequestInit) {
   const response = await fetch('/api' + path, { cache: 'no-store', ...options })
-  if (!response.ok) throw new ApiError(response.status)
+  if (!response.ok) {
+    const details = response.status===409 ? await response.json().catch(() => null) : null
+    throw new ApiError(response.status,details?.code)
+  }
   return response
 }
 
-function post(path: string, csrf: string, body?: URLSearchParams | string) {
+export function post(path: string, csrf: string, body?: URLSearchParams | string) {
   const headers = new Headers({ 'X-CSRF-TOKEN': csrf })
   if (typeof body === 'string') headers.set('Content-Type', 'application/json')
   return request(path, { method: 'POST', headers, body })
@@ -25,15 +30,13 @@ function post(path: string, csrf: string, body?: URLSearchParams | string) {
 export const session = async (): Promise<Session> => (await request('/session')).json()
 export const login = (csrf: string, username: string, password: string) =>
   post('/login', csrf, new URLSearchParams({ username, password }))
-export const register = (csrf: string, username: string, password: string) =>
-  post('/register', csrf, JSON.stringify({ username, password }))
+export const register = (csrf: string, fields: FormData) =>
+  post('/register', csrf, JSON.stringify({...Object.fromEntries(fields),company:Number(fields.get('company')) || null}))
 export const logout = (csrf: string) => post('/logout', csrf)
 
-// The demo HR account belongs to Maple Studio. The server checks membership on every request.
-const roles = '/companies/1/roles'
-export const listRoles = async (): Promise<Listing> => (await request(roles)).json()
-export const postRole = async (csrf: string, title: string): Promise<Listing> =>
-  (await post(roles, csrf, JSON.stringify({ title }))).json()
+export const listRoles = async (company: number): Promise<Listing> => (await request(`/companies/${company}/roles`)).json()
+export const postRole = async (csrf: string, title: string, company: number): Promise<Listing> =>
+  (await post(`/companies/${company}/roles`, csrf, JSON.stringify({ title }))).json()
 
 export type Profile = { name: string; headline: string; skills: string; summary: string }
 export const loadProfile = async (): Promise<Profile> => (await request('/me/profile')).json()
@@ -46,4 +49,12 @@ export const saveProfile = async (csrf: string, profile: Profile): Promise<Profi
 
 export async function completions(from: number, until: number): Promise<import('./reports').Task[]> {
   return (await request(`/me/completions?from=${from}&until=${until}`)).json()
+}
+
+export type Mailbox = { mailpit:boolean; pending:boolean; address: string | null; testCode: string | null; verified: boolean }
+export async function mailbox(csrf: string, payload?: { address: string } | { code: string }): Promise<Mailbox> {
+  const path = '/me/email'
+  return (await (payload
+    ? post(path + ('code' in payload ? '/confirm' : ''), csrf, JSON.stringify(payload))
+    : request(path))).json()
 }

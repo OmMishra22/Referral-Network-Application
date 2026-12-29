@@ -78,10 +78,34 @@ The members profile replaces the in-memory demo identities. Use a separate
 database and test data. Only professional registration is enabled. The server
 assigns the role, reserves demo identities and stores Spring Security bcrypt
 hashes with independent salts. Signup links are general entry points without
-tokens, authorization, recipient tracking or automatic connections. Membership
-approval, verified contacts and account recovery remain pending.
+tokens, authorization, recipient tracking or automatic connections. Admin approval and one-time password recovery are local pilot features.
+Real contact verification remains pending.
 
 Before admitting real users, require TLS and secure session cookies, request
 and login throttles, abuse monitoring, verified recovery, HR authorization,
 privacy and retention decisions, and an exercised backup restoration process.
 Never expose a demo database or place credentials in Vercel frontend settings.
+
+V5 stores only simulated messages for example.test in test_mailbox. Their codes
+are visible to the issuing account in simulated mode and hidden in Mailpit mode. Never use its verified flag for
+authorization, recovery or proof of real mailbox ownership. Google identities
+use the verified Google subject and a separate opaque profile key. They do not
+grant HR membership or automatically link to a password account.
+
+## Staff boundary
+
+V10 keeps administrators in a separate table and reserves the `admin.`
+namespace. BCrypt protects staff passwords. One-time bootstrap is inactive
+without PILOT_ADMIN_PASSWORD and never overwrites a populated table.
+Admin routes check Spring Security authorities and recheck actor versions
+under lock for writes. Disabling and editing invalidate active sessions.
+Audit entries have no passwords, profile bodies or application contents.
+There is no destructive admin deletion path. Treat the management grant
+as a privileged account. Back up the pilot before migration.
+
+The local mail dispatcher is off in the hosted profile. Outbox rows carry
+event types and internal IDs. Messages contain no case or contact details.
+Verification codes are read from the separate test mailbox at dispatch.
+Mailpit is loopback-only. SMTP delivery can repeat after a crash before
+the transaction commits. A real provider needs a verified recipient source,
+rate limits, delivery monitoring, retention policy and TLS configuration.
