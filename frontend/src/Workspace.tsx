@@ -1,4 +1,3 @@
-import { InviteCard, TestEmail } from './Members'
 import { lazy, Suspense, useEffect, useState, type ReactNode, type SubmitEvent } from 'react'
 import { BriefcaseBusiness, Building2, CircleCheck, Plus } from 'lucide-react'
 import { ProfilePanel, TourCard } from './ProfilePanel'
@@ -25,8 +24,7 @@ export function Professional({ csrf, members }: { csrf: string; members: boolean
     <h1 className="mb-6">Professional account</h1>
     <WorkspaceTabs members={members} csrf={csrf} scope="Professional">
       <div className="grid md:grid-cols-2 gap-5">
-        <ProfilePanel csrf={csrf}/>
-        {members ? <div className="grid gap-5"><TestEmail csrf={csrf}/><InviteCard/></div> : <TourCard/>}
+        {!members && <><ProfilePanel csrf={csrf}/><TourCard/></>}
       </div>
     </WorkspaceTabs>
   </section>
@@ -109,8 +107,7 @@ export function Hiring({ csrf, members, company }: { csrf: string; members: bool
                 <span className="wrap-anywhere">{name}</span>
               </li>)}</ol>}
         </div>
-        <ProfilePanel csrf={csrf}/>
-        {members ? <div className="grid gap-5"><TestEmail csrf={csrf}/><InviteCard/></div> : <TourCard/>}
+        {!members && <><ProfilePanel csrf={csrf}/><TourCard/></>}
       </div>
     </WorkspaceTabs>
   </section>

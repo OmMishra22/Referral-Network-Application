@@ -38,6 +38,25 @@ class Connections {
         }
     }
 
+    record Suggestion(String peer,String name) {}
+
+    @GetMapping("/api/connections")
+    List<Suggestion> discover(Principal actor,@RequestParam(defaultValue="") String prefix,
+                              @RequestParam(defaultValue="") String after) {
+        if (!prefix.matches("[a-z0-9_-]{0,50}") || !after.matches("[a-z0-9_-]{0,50}"))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        return db.query("""
+            SELECT p.username,p.display_name FROM sample_profile p
+            WHERE p.username>? AND p.username LIKE ? ESCAPE '!'
+              AND p.username NOT IN (?, 'hr','professional')
+              AND NOT EXISTS (SELECT 1 FROM member_connection c
+                 WHERE c.member_a=LEAST(?,p.username) AND c.member_b=GREATEST(?,p.username)
+                 AND (c.accepted OR c.expires_ms>?))
+            ORDER BY p.username LIMIT 12
+            """,(rs,i)->new Suggestion(rs.getString(1),rs.getString(2)),after,
+            prefix.replace("_","!_")+"%",actor.getName(),actor.getName(),actor.getName(),System.currentTimeMillis());
+    }
+
     // A canonical key prevents two simultaneous invites from implying acceptance.
     @PostMapping("/api/connections")
     @Transactional(isolation=Isolation.READ_COMMITTED)
@@ -65,11 +84,12 @@ class Connections {
                 throw new ResponseStatusException(HttpStatus.CONFLICT);
             if (!db.queryForList("""
                     SELECT 1 FROM referral_case
-                    WHERE ((referrer=? AND (candidate=? OR recipient=?))
-                        OR (referrer=? AND (candidate=? OR recipient=?)))
-                    AND stage IN ('requested','accepted','proposed','delivered','shortlisted')
+                    WHERE ((referrer=? AND (candidate=? OR COALESCE(second_referrer,recipient)=?))
+                        OR (referrer=? AND (candidate=? OR COALESCE(second_referrer,recipient)=?))
+                        OR (second_referrer=? AND recipient=?) OR (second_referrer=? AND recipient=?))
+                    AND stage IN ('requested','accepted','handoff','invited','routing','proposed','delivered','shortlisted')
                     AND (deadline IS NULL OR deadline>?) LIMIT 1
-                    """,me,input.peer,input.peer,input.peer,me,me,System.currentTimeMillis()).isEmpty())
+                    """,me,input.peer,input.peer,input.peer,me,me,me,input.peer,input.peer,me,System.currentTimeMillis()).isEmpty())
                 throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT);
             db.update("DELETE FROM member_connection WHERE member_a=? AND member_b=?",pair.a,pair.b);
             return;

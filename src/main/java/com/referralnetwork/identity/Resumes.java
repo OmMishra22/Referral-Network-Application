@@ -49,9 +49,11 @@ class Resumes {
             db.queryForList("""
                 SELECT d.document FROM referral_resume d JOIN referral_case r ON r.id=d.referral_id
                 WHERE d.referral_id=? AND r.withdrawn_at IS NULL AND (r.candidate=? OR
+                  (r.career_snapshot IS NOT NULL AND (r.deadline IS NULL OR r.deadline>?)
+                    AND (r.referrer=? OR (r.second_referrer=? AND r.second_shared_at IS NOT NULL))) OR
                   (r.recipient=? AND r.delivered_at IS NOT NULL AND EXISTS
                     (SELECT 1 FROM demo_hr_membership h WHERE h.username=r.recipient AND h.company_id=r.company_id)))
-                """,byte[].class,referral,me,me);
+                """,byte[].class,referral,me,System.currentTimeMillis(),me,me,me);
         if (rows.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         return ResponseEntity.ok().contentType(MediaType.APPLICATION_OCTET_STREAM)
             .cacheControl(CacheControl.noStore()).header("Content-Disposition","attachment; filename=resume.pdf")

@@ -18,14 +18,17 @@ public class Notices {
     public enum Kind {
         WELCOME("Welcome to Referral Network","Workspace"),
         HR_APPROVED("HR access approved. Sign out and sign in again.","Workspace"),
-        HR_DECLINED("HR request declined. Review your company selection.","Workspace"),
-        CONNECTION("New connection request","Inbox"),
-        CONNECTED("Connection accepted","Workspace"),
-        DECLINED("Connection request declined","Workspace"),
+        HR_DECLINED("HR request declined. Review your company selection.","Profile"),
+        CONNECTION("New connection request","Connections"),
+        CONNECTED("Connection accepted","Connections"),
+        DECLINED("Connection request declined","Connections"),
         REQUEST("New referral request","Inbox"),
+        HANDOFF("Review a proposed second referrer","Inbox"),
+        SECOND("A referral needs a second referrer","Inbox"),
         PROPOSAL("Review a proposed HR recipient","Inbox"),
         REMINDER("A candidate is waiting for your vouch","Inbox"),
         DELIVERY("A referral is ready for HR review","Inbox"),
+        WITHDRAWN("A referral was withdrawn","Inbox"),
         UPDATE("Your referral has an update","Inbox"),
         VERIFY("Your test verification code","Workspace");
 
@@ -58,12 +61,12 @@ public class Notices {
     Map<String,Object> list(Principal owner,@RequestParam(defaultValue="0") int page) {
         if (page<0 || page>100000) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         var items=db.query("""
-            SELECT id,kind,created_ms,seen FROM member_notice WHERE username=? AND kind<>'VERIFY'
+            SELECT id,kind,created_ms,seen,email_status FROM member_notice WHERE username=? AND kind<>'VERIFY'
             ORDER BY id DESC LIMIT 10 OFFSET ?
             """,(rs,i)->{
                 var kind=Kind.valueOf(rs.getString(2));
                 return Map.of("id",rs.getLong(1),"title",kind.title,"destination",kind.destination,
-                    "at",rs.getLong(3),"seen",rs.getBoolean(4));
+                    "at",rs.getLong(3),"seen",rs.getBoolean(4),"delivery",rs.getString(5));
             },owner.getName(),page*10);
         return Map.of("items",items,"unread",db.queryForObject("""
             SELECT COUNT(*) FROM member_notice WHERE username=? AND NOT seen AND kind<>'VERIFY'

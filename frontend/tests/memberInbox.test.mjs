@@ -24,3 +24,10 @@ test('order and filter by action, deadline, case number and member name', () => 
   assert.equal(matches(rows,'All','alex').length,3)
   assert.equal(rows[2].attentionAt,null)
 })
+test('second referral steps have one decision maker each', () => {
+  for (const [stage,actor] of [['handoff','alex'],['invited','sam'],['routing','sam'],['proposed','alex']]) {
+    for(const who of ['alex','ben','sam']) {
+      assert.equal(view(who,{stage,second:'sam'}).group,who===actor?'Action':'Waiting')
+    }
+  }
+})

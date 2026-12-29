@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added two-hop routing, scoped consent, shared application snapshots,
+  generic withdrawal notices, delivery status, searchable member suggestions,
+  Profile and participation views, and a disposable judge installation.
+
 - Protected closed cases and reservations, blocked duplicate open requests,
   added email consent, invitation cancellation, guarded disconnection,
   searchable dropdowns and candidate filtering. Back up before V11.

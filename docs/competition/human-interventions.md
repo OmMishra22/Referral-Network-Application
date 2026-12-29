@@ -133,3 +133,11 @@ The owner caught the withdrawal and duplicate-request gaps, asked to lead
 with candidate names, and required reversible connections and searchable
 choices. They chose to block disconnection while a referral still needs it
 and to freeze the approved address for the named HR member. See D20.
+
+## P12 · Review access and simpler participation
+
+The owner requested full professional review of submitted materials,
+including the selected PDF, and two consent modes. They chose to count
+Referrer 2 at acceptance and apply the reverse block to both. They approved
+member name and username discovery, a separate judge database, temporary
+private access and a checked promotion to main. D21 records the boundaries.

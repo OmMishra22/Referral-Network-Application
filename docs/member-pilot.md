@@ -6,7 +6,7 @@ different browsers. Incognito windows in the same browser can share cookies.
 ## Update an existing local build
 
 Stop the old app in IntelliJ. Keep your existing MySQL volume and passwords.
-Back up your test database before applying Flyway V6 through V11. From the
+Back up your test database before applying Flyway V6 through V12. From the
 repository root in the IntelliJ PowerShell terminal, with JDK 21 and Node 24,
 use the same environment variables as your previous member build.
 
@@ -41,7 +41,7 @@ separate database. Check health and login before switching over.
 1. Sign up as two Professionals and one HR applicant. For example, use
    `candidate_demo`, `referrer_demo` and `recruiter_demo`. Choose Maple Studio
    for HR. Save each one-time code separately. Existing password accounts
-   can generate their first code from **Workspace → Replace recovery code**
+   can generate their first code from **Profile → Replace recovery code**
    using the current password. **Forgot password?** rotates the code and
    invalidates old sessions. A lost password and lost code cannot be recovered
    through the simulated mailbox. Google identities use Google recovery.
@@ -51,7 +51,7 @@ separate database. Check health and login before switching over.
    Sign out and sign in again as the applicant to open HR tools. Post a role
    if desired. A declined applicant remains a Professional and can request
    HR again under **Career profile**. No real employer is verified here.
-3. In **Workspace → My network**, send a connection by username from candidate
+3. In **Profile → Connections**, find a username and send an invite from candidate
    to referrer and from referrer to HR. Have each recipient accept. Incoming
    and sent connections make **Inbox** appear. Refresh on window focus or
    wait up to 30 seconds. A signup link does not establish a connection.
@@ -59,14 +59,15 @@ separate database. Check health and login before switching over.
    a fictional PDF under **Private résumé**. Under **Ask for a referral**,
    choose the connected professional, company and a role. Select a posting
    by RN number or enter a target role with an optional HTTPS job link.
-   Check the PDF box only if the named HR recipient should later receive it.
-   The referrer sees name, username, company, role, vacancy and note.
+   The PDF and professional snapshot are shared with each authorized
+   reviewer, starting with Referrer 1. Choose stepwise or advance consent.
 5. In the referrer's **Inbox**, accept, choose a connected HR member of that
    company, and write a first-hand vouch. The candidate reviews the HR
    account, company, headline, application, vouch and optional frozen PDF.
    Check the email shown. Approve to share that address with the named HR
    member or decline to stop. Mobile stays private. HR sees nothing about this case
-   until approval. A replacement upload never updates a sent request.
+   until approval. Advance consent authorizes automatic delivery to the
+   selected eligible recipient. A replacement upload never updates a sent request.
 6. HR can hold, reject or shortlist and close. The pilot hold is 24 hours
    with manual review when it ends. Earlier deadlines still apply. On a separate active case, withdraw
    as the candidate, refresh HR and check that access was revoked. Copies
@@ -98,7 +99,7 @@ under `example.test` receive local test mail. Open [Mailpit](http://localhost:80
 on the computer running Docker. The local inbox is shared by all test
 accounts and has no login. Do not expose it or use real data.
 
-- Look for the welcome message. In **Workspace → Email verification**, send
+- Look for the welcome message. In **Profile → Email verification**, send
   a test code, read it in Mailpit and enter it in the application. It lasts
   ten minutes and allows five attempts. This never grants permissions.
 - Approve an HR request, connect accounts and send a referral. Check each
@@ -122,7 +123,7 @@ as a test user. In the private IntelliJ run environment set
 `PILOT_PUBLIC_ORIGIN=http://localhost:3000` and
 `SPRING_PROFILES_ACTIVE=members,google`. Restart. Keep the same frontend origin
 for launch and callback. Google creates a separate account even when email
-matches. Set your name and request HR in Workspace if needed.
+matches. Set your name and request HR in Profile if needed.
 
 Vercel builds the UI and proxy. The separate [host checklist](deployment.md)
 covers MySQL and Spring Boot. Keep external access disabled until configured
@@ -144,3 +145,18 @@ file retention policy and public launch are outstanding.
   Withdraw disappears. The company block and HR history should remain.
 
 See [local data and scaling](architecture/storage.md) before testing with files.
+
+## If Mailpit is empty
+
+Run `docker compose --profile mailpit ps` and confirm that both services are
+healthy. In IntelliJ's Spring Boot run configuration set active profiles to
+`members,mailpit`. Restart the app and check the startup log for both profiles.
+Docker's Compose profile and Spring's profiles are independent.
+
+Use a fresh event. The bell shows delivery status for each notification.
+OFF means Mailpit was disabled at creation. SKIPPED means the recipient
+needs an eligible address under Profile → Career profile. Use a fictional
+address such as `referrer@example.test`. The verification form has its own
+address. Changing it does not change the notification address. Earlier
+disabled or skipped events are not replayed. PENDING means queued or retrying.
+FAILED means check the SMTP service and port. SENT confirms SMTP acceptance.

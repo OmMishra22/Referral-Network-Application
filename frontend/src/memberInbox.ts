@@ -3,12 +3,15 @@ import type { Group } from './inbox'
 export type Referral = {
   id: number; company: number; title: string; note: string; link: string; job: number | null
   candidate: string; referrer: string; recipient: string | null
+  second?: string; secondName?:string; secondHeadline?:string; career?:string|null
+  advance?:boolean; approvedEmail?:string
   contactEmail?: string; candidateName: string; recipientName: string; recipientHeadline: string
   vouch: string; stage: string; deadline: number | null; reminded: boolean
   holdUntil: number | null; attached: boolean
 }
 
 export const stageLabels: Record<string,string> = {
+  handoff:'Review Referrer 2', invited:'Awaiting Referrer 2', routing:'Choose HR',
   requested:'Awaiting referrer', accepted:'Vouch needed', proposed:'Approval needed',
   delivered:'In HR review', shortlisted:'Shortlisted', declined:'Declined', rejected:'Rejected',
   expired:'Expired', withdrawn:'Withdrawn', closed:'Closed'
@@ -36,6 +39,8 @@ export function memberRows(items:Referral[],companies:{id:number;name:string}[],
     const closed = ['declined','rejected','expired','withdrawn','closed'].includes(c.stage)
     const held = !closed && !!c.holdUntil && c.holdUntil > now
     const commands: Record<string,string|false> = {
+      handoff: owner && 'Approve Referrer 2', invited: c.second===me && 'Review request',
+      routing: c.second===me && 'Choose HR',
       requested: reviewer && 'Review request', accepted: reviewer && 'Write a vouch',
       proposed: owner && 'Review consent', delivered: hr && 'Review application',
       shortlisted: hr && 'Review shortlist',

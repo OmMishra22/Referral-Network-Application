@@ -61,3 +61,10 @@ Verified terminal case protection, uniqueness under concurrency, approved
 contact disclosure and connection lifecycle. The next slice is an
 intermediary suggestion with restricted visibility and named consent.
 See [the evidence](docs/competition/evidence-pack.md) and [storage plan](docs/architecture/storage.md).
+
+## P12 · Milestone 2 routing and release
+
+Added the two-referrer path, bounded advance consent, profile and discovery
+views, an isolated judge setup and withdrawal notifications. Next address
+private HR prioritization and deadline processing. Durable private hosting
+still depends on an external Java runtime and MySQL service.

@@ -35,11 +35,15 @@ class Referrals {
 
     record Request(@NotBlank @Size(max=50) String referrer, long company, Long job,
                    @Size(max=100) String title, @Size(max=500) String link, @Size(max=600) String note,
-                   @Pattern(regexp="[0-9a-f-]{36}") String revision) {}
+                   @Pattern(regexp="[0-9a-f-]{36}") String revision, Boolean share, Boolean advance,
+                   @Size(max=254) String email) {}
     record Action(long id, @NotBlank String action, @Size(max=50) String recipient, @Size(max=600) String vouch,
                   @Size(max=254) String email) {}
     record Case(long id, String candidate, String referrer, Long job, long company, String stage,
-                String recipient, Long holdUntil, Long deadline) {}
+                String recipient, Long holdUntil, Long deadline,String second,
+                boolean secondVisible,boolean advance,String approvedEmail,String title,boolean share) {
+        String last() { return second==null ? referrer : second; }
+    }
 
     static void require(boolean valid, HttpStatus status) {
         if (!valid) throw new ResponseStatusException(status);
@@ -50,7 +54,7 @@ class Referrals {
         return page*50;
     }
 
-    record Filter(@Size(max=60) String candidate) {}
+    record Filter(@Size(max=60) String candidate, @Pattern(regexp="all|candidate|first|second") String lane) {}
 
     private static class Conflict extends RuntimeException {
         Conflict(String code) { super(code); }
@@ -66,22 +70,28 @@ class Referrals {
     Map<String,Object> network(Principal actor, @RequestParam(defaultValue="0") int page,
             @RequestParam(defaultValue="0") int people, @RequestParam(defaultValue="0") int jobs,
             @Valid @RequestBody(required=false) Filter filter) {
+        String lane=filter==null || filter.lane==null ? "all" : filter.lane;
         String name=filter==null ? "" : text(filter.candidate);
         String me=actor.getName();
         long now=System.currentTimeMillis();
         var cases=db.queryForList("""
             SELECT id,candidate,candidate_name AS candidateName,referrer,job_id AS job,
               company_id AS company,title,link,note,recipient,recipient_name AS recipientName,
+              second_referrer AS second,second_name AS secondName,second_headline AS secondHeadline,
+              advance_consent AS advance,career_snapshot AS career,
+              IF(candidate=? AND advance_consent,shared_email,NULL) AS approvedEmail,
               recipient_headline AS recipientHeadline,vouch,deadline,hold_until AS holdUntil,reminded,
               IF(recipient=? AND delivered_at IS NOT NULL,shared_email,NULL) AS contactEmail,
-              (candidate=? OR recipient=?) AND EXISTS(SELECT 1 FROM referral_resume d WHERE d.referral_id=r.id) AS attached,
+              (candidate=? OR recipient=? OR career_snapshot IS NOT NULL) AND EXISTS(SELECT 1 FROM referral_resume d WHERE d.referral_id=r.id) AS attached,
               IF(deadline<=?,'expired',stage) AS stage
-            FROM referral_case r WHERE LOCATE(?,candidate_name)>0 AND (candidate=? OR
+            FROM referral_case r WHERE
+              (?='all' OR (?='candidate' AND candidate=?) OR (?='first' AND referrer=?) OR (?='second' AND second_referrer=?))
+              AND LOCATE(?,candidate_name)>0 AND (candidate=? OR
               (withdrawn_at IS NULL AND (deadline IS NULL OR deadline>?) AND
-              (referrer=? OR (recipient=? AND delivered_at IS NOT NULL AND EXISTS
+              (referrer=? OR (second_referrer=? AND second_shared_at IS NOT NULL) OR (recipient=? AND delivered_at IS NOT NULL AND EXISTS
                (SELECT 1 FROM demo_hr_membership h WHERE h.username=r.recipient AND h.company_id=r.company_id)))))
             ORDER BY id DESC LIMIT 50 OFFSET ?
-            """,me,me,me,now,name,me,now,me,me,offset(page));
+            """,me,me,me,me,now,lane,lane,me,lane,me,lane,me,name,me,now,me,me,me,offset(page));
         return Map.of("email",db.queryForList("SELECT email FROM career_profile WHERE username=?",String.class,me)
                 .stream().findFirst().orElse(""),"resume",db.queryForList("SELECT revision FROM member_resume WHERE username=?",String.class,me)
                 .stream().findFirst().orElse(""),"username",me,"connections",edges.contacts(me,offset(people)),"cases",cases,
@@ -92,12 +102,16 @@ class Referrals {
                 """,offset(jobs)));
     }
 
-    private void lockPeople(String candidate,String referrer) {
+    private void lockPeople(String candidate,String referrer,String second) {
         var users=db.queryForList("""
-            SELECT username FROM sample_profile WHERE username IN (?,?) ORDER BY username FOR UPDATE
-            """,String.class,candidate,referrer);
-        require(users.size()==2 && users.contains(referrer),HttpStatus.FORBIDDEN);
+            SELECT username FROM sample_profile WHERE username IN (?,?,?) ORDER BY username FOR UPDATE
+            """,String.class,candidate,referrer,second);
+        require(users.size()==(second==null ? 2 : 3) && users.contains(referrer),HttpStatus.FORBIDDEN);
         edges.requireAccepted(candidate,referrer);
+        if (second!=null) {
+            require(users.contains(second),HttpStatus.FORBIDDEN);
+            edges.requireAccepted(referrer,second);
+        }
     }
 
     private void available(String candidate,long company,long now) {
@@ -108,9 +122,9 @@ class Referrals {
 
     private void checkReverse(String me,String referrer,long now) {
         var deliveries=db.queryForList("""
-            SELECT delivered_at FROM referral_case WHERE candidate=? AND referrer=? AND delivered_at IS NOT NULL
+            SELECT delivered_at FROM referral_case WHERE candidate=? AND (referrer=? OR second_referrer=?) AND delivered_at IS NOT NULL
             ORDER BY delivered_at DESC LIMIT 1
-            """,Long.class,referrer,me);
+            """,Long.class,referrer,me,me);
         if (!deliveries.isEmpty() && sixMonths(deliveries.getFirst())>now) throw new Conflict("reverse");
     }
 
@@ -139,11 +153,31 @@ class Referrals {
         return title.replaceAll("(?U)\\s+"," ").strip();
     }
 
+    private void slot(String me,String who,long company,String title,long now) {
+        var open=db.queryForList("""
+            SELECT candidate,company_id,title FROM referral_case WHERE (referrer=? OR (second_referrer=? AND second_accepted_at IS NOT NULL))
+            AND stage IN ('requested','accepted','handoff','invited','routing','proposed','delivered','shortlisted')
+            AND (deadline IS NULL OR deadline>?)
+            """,who,who,now);
+        for (var row : open) {
+            if (me.equals(row.get("candidate")) && ((Number)row.get("company_id")).longValue()==company
+                    && roleKey(title).equalsIgnoreCase(roleKey((String)row.get("title"))))
+                throw new Conflict("duplicate_request");
+        }
+        require(open.size()<5,HttpStatus.TOO_MANY_REQUESTS);
+    }
+
+    private void confirmEmail(String me,String email) {
+        require(email!=null && !email.isBlank() &&
+            db.queryForList("SELECT email FROM career_profile WHERE username=? FOR SHARE",
+                String.class,me).contains(email),HttpStatus.PRECONDITION_FAILED);
+    }
+
     @PostMapping("/api/referrals")
     @Transactional(isolation=Isolation.READ_COMMITTED)
     void request(Principal actor,@Valid @RequestBody Request input) {
         String me=actor.getName();
-        lockPeople(me,input.referrer);
+        lockPeople(me,input.referrer,null);
         long now=System.currentTimeMillis();
         require(db.queryForList("SELECT username FROM demo_hr_membership WHERE username IN (?,?) FOR SHARE",
             me,input.referrer).isEmpty(),HttpStatus.FORBIDDEN);
@@ -154,17 +188,13 @@ class Referrals {
         String title=input.job==null ? text(input.title) : listing(input.job,input.company);
         String link=text(input.link);
         require(!title.isBlank(),HttpStatus.BAD_REQUEST);
-        var open=db.queryForList("""
-            SELECT candidate,company_id,title FROM referral_case WHERE referrer=?
-            AND stage IN ('requested','accepted','proposed','delivered','shortlisted')
-            AND (deadline IS NULL OR deadline>?)
-            """,input.referrer,now);
-        for (var row : open) {
-            if (me.equals(row.get("candidate")) && ((Number)row.get("company_id")).longValue()==input.company
-                    && roleKey(title).equalsIgnoreCase(roleKey((String)row.get("title"))))
-                throw new Conflict("duplicate_request");
+        slot(me,input.referrer,input.company,title,now);
+        boolean advance=Boolean.TRUE.equals(input.advance);
+        boolean share=Boolean.TRUE.equals(input.share);
+        if (advance) {
+            require(share,HttpStatus.BAD_REQUEST);
+            confirmEmail(me,input.email);
         }
-        require(open.size()<5,HttpStatus.TOO_MANY_REQUESTS);
         if (!link.isEmpty()) {
             try {
                 URI url=URI.create(link);
@@ -176,6 +206,15 @@ class Referrals {
             INSERT INTO referral_case(candidate,candidate_name,referrer,company_id,job_id,title,link,note,stage,deadline)
             SELECT username,display_name,?,?,?,?,?,?,'requested',? FROM sample_profile WHERE username=?
             """,input.referrer,input.company,input.job,title,link,text(input.note),now+Duration.ofDays(7).toMillis(),me);
+        if (share) db.update("""
+            UPDATE referral_case r JOIN sample_profile p ON p.username=r.candidate
+            LEFT JOIN career_profile c ON c.username=p.username
+            SET r.advance_consent=?,r.shared_email=?,r.career_snapshot=CONCAT_WS(CHAR(10),
+              NULLIF(p.headline,''),NULLIF(p.summary,''),NULLIF(p.skills,''),NULLIF(c.location,''),
+              NULLIF(c.experience,''),NULLIF(c.education,''),NULLIF(c.projects,''),
+              NULLIF(c.certifications,''),NULLIF(c.preferences,''),NULLIF(c.portfolio,''))
+            WHERE r.id=LAST_INSERT_ID()
+            """,advance,advance ? input.email : null);
         if (input.revision!=null) {
             require(db.update("""
                 INSERT INTO referral_resume(referral_id,document)
@@ -191,35 +230,45 @@ class Referrals {
     void act(Principal actor,@Valid @RequestBody Action input) {
         String me=actor.getName();
         var rows=db.query("""
-            SELECT id,candidate,referrer,job_id,company_id,stage,recipient,hold_until,deadline FROM referral_case
+            SELECT id,candidate,referrer,job_id,company_id,stage,recipient,hold_until,deadline,
+                   second_referrer,second_shared_at IS NOT NULL,advance_consent,shared_email,title,
+                   career_snapshot IS NOT NULL FROM referral_case
             WHERE id=? AND withdrawn_at IS NULL AND
-              (candidate=? OR referrer=? OR (recipient=? AND delivered_at IS NOT NULL)) FOR UPDATE
+              (candidate=? OR referrer=? OR (second_referrer=? AND second_shared_at IS NOT NULL) OR (recipient=? AND delivered_at IS NOT NULL)) FOR UPDATE
             """,(rs,i) -> new Case(rs.getLong(1),rs.getString(2),rs.getString(3),rs.getObject(4,Long.class),
-            rs.getLong(5),rs.getString(6),rs.getString(7),rs.getObject(8,Long.class),rs.getObject(9,Long.class)),
-            input.id,me,me,me);
+            rs.getLong(5),rs.getString(6),rs.getString(7),rs.getObject(8,Long.class),rs.getObject(9,Long.class),
+            rs.getString(10),rs.getBoolean(11),rs.getBoolean(12),rs.getString(13),rs.getString(14),rs.getBoolean(15)),
+            input.id,me,me,me,me);
         require(rows.size()==1,HttpStatus.FORBIDDEN);
         Case c=rows.getFirst();
         boolean candidate=me.equals(c.candidate);
         boolean referrer=me.equals(c.referrer);
         boolean hr=me.equals(c.recipient);
+        boolean second=me.equals(c.second);
         if (candidate && input.action.equals("withdraw")) {
             require(c.deadline==null || c.deadline>System.currentTimeMillis(),HttpStatus.GONE);
-            if (!List.of("requested","accepted","proposed","delivered","shortlisted").contains(c.stage))
+            if (!List.of("requested","accepted","handoff","invited","routing","proposed","delivered","shortlisted").contains(c.stage))
                 throw new Conflict("inactive");
             db.update("""
                 UPDATE referral_case SET stage='withdrawn',withdrawn_at=?,hold_until=NULL,deadline=NULL,
-                 shared_email=NULL,note='',link='',candidate_name='',vouch=NULL,recipient_name=NULL,recipient_headline=NULL
+                 shared_email=NULL,career_snapshot=NULL,second_name=NULL,second_headline=NULL,note='',link='',candidate_name='',vouch=NULL,recipient_name=NULL,recipient_headline=NULL
                 WHERE id=?
                 """,System.currentTimeMillis(),c.id);
             notices.revoke(c.id);
+            notices.add(c.referrer,Kind.WITHDRAWN,null);
+            if (c.secondVisible) notices.add(c.second,Kind.WITHDRAWN,null);
+            if (List.of("delivered","shortlisted").contains(c.stage))
+                notices.add(c.recipient,Kind.WITHDRAWN,null);
             db.update("DELETE FROM referral_resume WHERE referral_id=?",c.id);
             db.update("DELETE FROM company_reservation WHERE referral_id=?",c.id);
         } else {
-            lockPeople(c.candidate,c.referrer);
-            if (hr) eligible(c.referrer,me,c.company);
+            lockPeople(c.candidate,c.referrer,"delegate".equals(input.action) && referrer && c.stage.equals("accepted")
+                ? input.recipient : c.second);
+            if (hr) eligible(c.last(),me,c.company);
             long now=System.currentTimeMillis();
             require(c.deadline==null || c.deadline>now,HttpStatus.GONE);
             boolean assigned=referrer && List.of("requested","accepted").contains(c.stage)
+                || second && List.of("invited","routing").contains(c.stage)
                 || hr && List.of("delivered","shortlisted").contains(c.stage);
             boolean held=c.holdUntil!=null && c.holdUntil>now;
             require(!held || input.action.equals("resume") || input.action.equals("remind"),HttpStatus.CONFLICT);
@@ -235,41 +284,65 @@ class Referrals {
                             HttpStatus.CONFLICT);
                 }
                 case "accept" -> {
-                    require(referrer && c.stage.equals("requested"),HttpStatus.FORBIDDEN);
-                    transition(c,"accepted",now+Duration.ofDays(10).toMillis());
+                    if (second && c.stage.equals("invited")) {
+                        checkReverse(c.candidate,c.second,now);
+                        slot(c.candidate,c.second,c.company,c.title,now);
+                        db.update("UPDATE referral_case SET second_accepted_at=? WHERE id=?",now,c.id);
+                        transition(c,"routing",now+Duration.ofDays(10).toMillis());
+                    } else {
+                        require(referrer && c.stage.equals("requested"),HttpStatus.FORBIDDEN);
+                        transition(c,"accepted",now+Duration.ofDays(10).toMillis());
+                    }
                 }
                 case "decline" -> {
-                    require((referrer && assigned) || (candidate && c.stage.equals("proposed")),HttpStatus.FORBIDDEN);
+                    require(((referrer || second) && assigned)
+                        || (candidate && List.of("handoff","proposed").contains(c.stage)),HttpStatus.FORBIDDEN);
                     transition(c,"declined",null);
                 }
+                case "delegate" -> {
+                    require(referrer && c.stage.equals("accepted") && c.share && input.recipient!=null,HttpStatus.FORBIDDEN);
+                    require(!text(input.vouch).isBlank(),HttpStatus.BAD_REQUEST);
+                    require(db.queryForList("SELECT 1 FROM demo_hr_membership WHERE username=? FOR SHARE",
+                            input.recipient).isEmpty(),HttpStatus.FORBIDDEN);
+                    checkReverse(c.candidate,input.recipient,now);
+                    db.update("""
+                        UPDATE referral_case r JOIN sample_profile p ON p.username=?
+                        SET r.second_referrer=p.username,r.second_name=p.display_name,
+                            r.second_headline=p.headline,r.vouch=COALESCE(?,r.vouch) WHERE r.id=?
+                        """,input.recipient,text(input.vouch),c.id);
+                    if (c.advance) inviteSecond(c,input.recipient,now);
+                    else {
+                        transition(c,"handoff",now+Duration.ofDays(5).toMillis());
+                        notices.add(c.candidate,Kind.HANDOFF,c.id);
+                    }
+                }
+                case "approveSecond" -> {
+                    require(candidate && c.stage.equals("handoff"),HttpStatus.FORBIDDEN);
+                    inviteSecond(c,c.second,now);
+                }
                 case "propose" -> {
-                    require(referrer && c.stage.equals("accepted"),HttpStatus.FORBIDDEN);
-                    require(!text(input.vouch).isBlank() && !c.candidate.equals(input.recipient),HttpStatus.BAD_REQUEST);
+                    boolean direct=referrer && c.stage.equals("accepted");
+                    require(direct || (second && c.stage.equals("routing")),HttpStatus.FORBIDDEN);
+                    require((!direct || !text(input.vouch).isBlank()) && !c.candidate.equals(input.recipient)
+                        && !c.referrer.equals(input.recipient),HttpStatus.BAD_REQUEST);
                     eligible(me,input.recipient,c.company);
                     db.update("""
                         UPDATE referral_case r JOIN sample_profile p ON p.username=?
                         SET r.recipient=p.username,r.recipient_name=p.display_name,
-                            r.recipient_headline=p.headline,r.vouch=? WHERE r.id=?
-                        """,input.recipient,text(input.vouch),c.id);
-                    transition(c,"proposed",now+Duration.ofDays(5).toMillis());
+                            r.recipient_headline=p.headline,r.vouch=COALESCE(?,r.vouch) WHERE r.id=?
+                        """,input.recipient,direct ? text(input.vouch) : null,c.id);
+                    if (c.advance) {
+                        deliver(c,input.recipient,c.approvedEmail,now);
+                        notices.add(c.candidate,Kind.UPDATE,c.id);
+                    } else {
+                        transition(c,"proposed",now+Duration.ofDays(5).toMillis());
+                        notices.add(c.candidate,Kind.PROPOSAL,c.id);
+                    }
                 }
                 case "approve" -> {
                     require(candidate && c.stage.equals("proposed"),HttpStatus.FORBIDDEN);
-                    eligible(c.referrer,c.recipient,c.company);
-                    if (c.job!=null) listing(c.job,c.company);
-                    available(me,c.company,now);
-                    checkReverse(me,c.referrer,now);
-                    require(input.email!=null && !input.email.isBlank() &&
-                        db.queryForList("SELECT email FROM career_profile WHERE username=? FOR SHARE",
-                            String.class,me).contains(input.email),HttpStatus.PRECONDITION_FAILED);
-                    long expires=sixMonths(now);
-                    db.update("""
-                        INSERT INTO company_reservation(candidate,company_id,referral_id,expires_ms)
-                        VALUES (?,?,?,?) AS incoming ON DUPLICATE KEY UPDATE
-                        referral_id=incoming.referral_id,expires_ms=incoming.expires_ms
-                        """,me,c.company,c.id,expires);
-                    db.update("UPDATE referral_case SET delivered_at=?,shared_email=? WHERE id=?",now,input.email,c.id);
-                    transition(c,"delivered",null);
+                    confirmEmail(me,input.email);
+                    deliver(c,c.recipient,input.email,now);
                 }
                 case "shortlist","close","reject" -> {
                     require(hr && assigned,HttpStatus.FORBIDDEN);
@@ -289,16 +362,37 @@ class Referrals {
                 default -> throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
             }
             switch (input.action) {
-                case "propose" -> notices.add(c.candidate,Kind.PROPOSAL,c.id);
-                case "approve" -> {
-                    notices.add(c.recipient,Kind.DELIVERY,c.id);
-                    notices.add(c.referrer,Kind.UPDATE,c.id);
-                }
+                case "approve","propose","delegate","approveSecond" -> { /* Notified in the transition. */ }
                 case "remind" -> notices.add(c.referrer,Kind.REMINDER,c.id);
                 default -> notices.add(candidate ? c.referrer : c.candidate,Kind.UPDATE,c.id);
             }
         }
         completions.record(actor,Completions.Task.REFERRAL);
+    }
+
+    private void inviteSecond(Case c,String who,long now) {
+        db.update("UPDATE referral_case SET second_shared_at=? WHERE id=?",now,c.id);
+        transition(c,"invited",now+Duration.ofDays(3).toMillis());
+        notices.add(who,Kind.SECOND,c.id);
+        if (c.advance) notices.add(c.candidate,Kind.UPDATE,c.id);
+    }
+
+    private void deliver(Case c,String recipient,String email,long now) {
+        eligible(c.last(),recipient,c.company);
+        if (c.job!=null) listing(c.job,c.company);
+        available(c.candidate,c.company,now);
+        checkReverse(c.candidate,c.referrer,now);
+        if (c.second!=null) checkReverse(c.candidate,c.second,now);
+        db.update("""
+            INSERT INTO company_reservation(candidate,company_id,referral_id,expires_ms)
+            VALUES (?,?,?,?) AS incoming ON DUPLICATE KEY UPDATE
+            referral_id=incoming.referral_id,expires_ms=incoming.expires_ms
+            """,c.candidate,c.company,c.id,sixMonths(now));
+        db.update("UPDATE referral_case SET delivered_at=?,shared_email=? WHERE id=?",now,email,c.id);
+        transition(c,"delivered",null);
+        notices.add(recipient,Kind.DELIVERY,c.id);
+        notices.add(c.referrer,Kind.UPDATE,c.id);
+        if (c.second!=null) notices.add(c.second,Kind.UPDATE,c.id);
     }
 
     private void transition(Case c,String stage,Long deadline) {

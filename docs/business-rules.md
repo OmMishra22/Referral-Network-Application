@@ -70,7 +70,8 @@ Maximum one intermediary.
 
 There must never be a third referrer in the current product scope.
 
-The intermediary receives only a minimal preview until acceptance.
+In the signed-in pilot, Referrer 2 receives nothing until authorized.
+Consent permits review of the application and optional PDF before acceptance.
 
 The exact fields visible to the intermediary after acceptance must
 remain consistent with the candidate's consent.
@@ -79,8 +80,8 @@ remain consistent with the candidate's consent.
 
 The initial referral request goes to the accepted first referrer. Only then
 does that person propose an HR recipient or ask an intermediary for a contact.
-A routing query contains no candidate identity, profile or vouch. The candidate
-approves the specific route before disclosure. Changing it requires new approval.
+D21 requires consent at each new recipient or explicit advance consent for
+the bounded route. Only the first referrer provides the original vouch.
 Participants may invite professionals or HR to join independently of a case.
 An invitation cannot forward a case or grant access to its contents.
 
@@ -160,9 +161,8 @@ This is not a global limit of five candidates for an entire job role.
 
 Maximum five open referral cases per referrer across roles.
 
-The exact counting point, slot recycling rules and whether a second
-referrer consumes the same quota require explicit clarification if
-they materially affect the design.
+Referrer 2 consumes a slot only upon acceptance. Both referrers are
+subject to the six-month reverse rule following HR delivery.
 
 Use transactional enforcement to prevent concurrent over-allocation.
 
@@ -215,7 +215,8 @@ Use server-side access control and separate owner-only projections.
 
 No candidate personal data reaches a company before valid consent.
 
-Before submission the candidate must clearly understand:
+In stepwise mode the candidate reviews the following before each handoff.
+D21 also permits advance consent to a bounded route before names are known.
 
 - Who receives the information.
 - Which company receives the information.

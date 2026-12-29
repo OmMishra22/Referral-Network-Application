@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { FlaskConical, LogOut, Moon, Sun } from 'lucide-react'
-import { logout, session, type Session } from './api'
+import { ApiError, logout, session, type Session } from './api'
 import { NotificationBell } from './NotificationBell'
 import { MemberLogin } from './Members'
 import SignIn from './SignIn'
@@ -36,7 +36,14 @@ function App() {
       setUser(current)
       const path = !current.persona ? '/login' : current.persona === 'hr' ? `/companies/${current.companyId}/roles` : '/'
       history.replaceState(null, '', path + location.hash)
-    }).catch(() => currentScreen && setError('Account services are unavailable. No sign-in details were sent.'))
+    }).catch(e => {
+      if (!currentScreen) return
+      if (location.pathname==='/' && e instanceof ApiError && e.status===503) {
+        location.hash='demo'
+        return
+      }
+      setError('Account services are unavailable. No sign-in details were sent.')
+    })
     return () => { currentScreen = false }
   }, [demo])
 
@@ -70,7 +77,7 @@ function App() {
             setDark(!dark)
             if (!standalone) localStorage.setItem('theme', dark ? 'light' : 'dark')
           }}>{dark ? <Sun size={19}/> : <Moon size={19}/>}</button>
-        {demo && !standalone && <a className="secondary text-sm" href="/">Exit demo</a>}
+        {demo && !standalone && <a className="secondary text-sm" href="/login">Exit demo</a>}
         {!demo && user?.persona && <button className="secondary" disabled={busy} onClick={signOut}>
           <LogOut size={16}/> Sign out
         </button>}

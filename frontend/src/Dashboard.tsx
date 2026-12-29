@@ -7,6 +7,7 @@ import { act, canWithdraw, examples, inbox, labels, received, startRequest, view
 import { Reports, ViewTabs } from './ReportPanel'
 import { completed, sampleActivity, type SampleTask } from './reports'
 
+const perspective=(role:string)=>role==='Referrer'?'Referrer 1':role==='Intermediary'?'Referrer 2':role
 const storageKey = 'walkthrough-v1'
 const date = (t: number) => new Date(t).toLocaleString('en', {
   month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit',
@@ -77,7 +78,7 @@ function Details({ item, viewer, close, run, invite }: {
           return <li key={role}>
             <span className={done ? 'complete' : ''}>{done ? <Check size={16}/> : i + 1}</span>
             <strong>{name}</strong>
-            <small>{role}{role === 'HR' ? (reached ? ' · received' : ' · no access') : ''}</small>
+            <small>{perspective(role)}{role === 'HR' ? (reached ? ' · received' : ' · no access') : ''}</small>
           </li>
         })}
       </ol>
@@ -96,7 +97,7 @@ function Details({ item, viewer, close, run, invite }: {
         <h3>Who can help with this role?</h3>
         <p className="hint">Finish the vouch and propose a route. Both are accepted connections. The candidate decides what to share.</p>
         <button className="secondary" onClick={() => run('Finish sample vouch')}>Direct to {hr} · HR</button>
-        <button className="secondary" onClick={() => run('Ask intermediary')}>Ask Noor Ali · Intermediary</button>
+        <button className="secondary" onClick={() => run('Ask intermediary')}>Ask Noor Ali · Referrer 2</button>
       </div>}
       {item.holdUntil && <p className="case-note">
         {item.held ? 'On hold until ' + date(item.holdUntil) : 'Hold expired. A manual decision is required.'}
@@ -209,7 +210,7 @@ export default function Dashboard() {
           clear()
           setViewer(value as Viewer)
         }}>
-          {Object.keys(viewers).filter(role => role !== 'HR').map(role => <option key={role}>{role}</option>)}
+          {Object.keys(viewers).filter(role => role !== 'HR').map(role => <option key={role} value={role}>{perspective(role)}</option>)}
         </SearchSelect>}
         <button className="secondary" onClick={() => {
           clear()
@@ -247,9 +248,9 @@ export default function Dashboard() {
         clear()
         setViewer(nextViewer)
         setActive(last)
-      }}>Continue as {nextViewer}<ArrowRight size={16}/></button>}
+      }}>Continue as {perspective(nextViewer)}<ArrowRight size={16}/></button>}
     </div>}
-    {reports ? <Reports key={viewer} scope={viewer} matchingCases={filtered} sample={log.filter(task =>
+    {reports ? <Reports key={viewer} scope={perspective(viewer)} matchingCases={filtered} sample={log.filter(task =>
       task.viewer === viewer && (!filtered || results.some(row => row.id === task.caseId)))}/>
       : <InboxBoard rows={rows.map(row => ({ ...row, status:labels[row.stage], attentionAt:row.attentionAt ?? null,
           candidate: viewer === 'Candidate' || row.limited ? '' : row.candidate }))}

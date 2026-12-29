@@ -147,3 +147,21 @@ GET /api/notifications?page=0 returns ten recent member notices and the unread
 total. POST /api/notifications/read takes an id scoped to the current owner.
 In local Mailpit mode /api/me/email returns pending and mailpit flags and
 never discloses the code.
+
+## V12 handoffs
+
+- GET /api/connections accepts lowercase username prefix and exclusive
+  after cursor. Up to 12 unconnected matches return peer and name.
+- POST /api/network adds lane (all, candidate, first or second). Authorization
+  and filters apply before pagination.
+- New clients send share=true to include the application snapshot and
+  selected résumé for authorized professional reviewers. Missing flags
+  preserve legacy scope. Advance=true requires the displayed career email.
+- After accept, Referrer 1 may propose HR directly or delegate with recipient
+  and vouch. Stepwise mode enters handoff until the candidate calls
+  approveSecond. Advance mode goes directly to invited. Referrer 2 may
+  decline or accept to enter routing, then propose a connected HR member.
+  Stepwise delivery requires approve. Advance delivery happens on propose.
+- Withdrawal revokes linked notices, deletes the document copy and sends
+  unlinked notices to prior reviewers only. Bell items include delivery
+  (OFF, PENDING, SKIPPED, FAILED or SENT).

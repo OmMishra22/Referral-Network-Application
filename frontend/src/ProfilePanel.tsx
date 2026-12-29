@@ -43,7 +43,7 @@ function Editor({ initial, csrf, done, close }: {
       <h2 id="edit-title">Edit private profile</h2>
       <button aria-label="Close profile" onClick={close} disabled={busy}><X size={19}/></button>
     </div>
-    <p className="hint my-3">Use fictional details. Connections see your name and headline. Skills and introduction stay private.</p>
+    <p className="hint my-3">Use fictional details. Members can find your name and username. Shared applications include your headline, skills and introduction.</p>
     <form onSubmit={submit}>
       {fields.map(([key, label, max, placeholder]) => {
         const props = { name: key, defaultValue: initial[key], placeholder, maxLength: max, required: key === 'name' }
@@ -79,6 +79,8 @@ export function ProfilePanel({ csrf }: { csrf: string }) {
     </div>
     <h2 className="mt-5">{profile.name}</h2>
     <p className="muted">{profile.headline}</p>
+    {profile.summary && <p className="mt-3 whitespace-pre-wrap">{profile.summary}</p>}
+    {profile.skills && <p className="hint mt-3"><strong>Skills</strong> · {profile.skills}</p>}
     <div className="between mt-5 text-sm"><strong>Profile completion</strong><b>{percent}%</b></div>
     <progress value={percent} max="100" aria-label="Profile completion"/>
     <div className="flex flex-wrap gap-4 text-sm">

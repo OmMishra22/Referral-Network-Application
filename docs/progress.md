@@ -44,3 +44,9 @@ consent scope. [Data and scaling](architecture/storage.md) describes the
 local pilot. Kafka remains a design option. Next implement the intermediary
 handoff. For rollback, stop writes and restore the pre-V11 backup with its
 matching build in isolation. Earlier builds lack the withdrawal fix.
+
+P12 implements D21. Use [the judge guide](judge.md) or [the persistent pilot](member-pilot.md).
+Back up before V12. Earlier builds do not understand new stages, so stop
+writes and restore a matching pre-V12 backup in isolation for rollback.
+The public walkthrough uses simulated transitions. The signed-in flow uses
+Spring and MySQL. Mailpit is a separate local Compose and Spring opt-in.
