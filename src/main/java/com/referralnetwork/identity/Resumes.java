@@ -17,7 +17,8 @@ import org.springframework.web.server.ResponseStatusException;
 class Resumes {
     private final JdbcTemplate db;
 
-    Resumes(JdbcTemplate db) { this.db=db; }
+    private final PdfScanner scanner;
+    Resumes(JdbcTemplate db, PdfScanner scanner) { this.db=db; this.scanner=scanner; }
 
     record Upload(String data) {
         @Override public String toString() { return "[redacted]"; }
@@ -36,6 +37,7 @@ class Resumes {
                 || !new String(pdf,Math.max(0,pdf.length-32),Math.min(32,pdf.length),StandardCharsets.US_ASCII)
                     .stripTrailing().endsWith("%%EOF"))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        scanner.scan(pdf);
         db.update("""
             INSERT INTO member_resume(username,revision,document) VALUES (?,?,?) AS incoming
             ON DUPLICATE KEY UPDATE revision=incoming.revision, document=incoming.document
@@ -56,6 +58,7 @@ class Resumes {
                     (SELECT 1 FROM demo_hr_membership h WHERE h.username=r.recipient AND h.company_id=r.company_id)))
                 """.formatted(Stages.ACTIVE_SQL),byte[].class,referral,me,System.currentTimeMillis(),me,me,me);
         if (rows.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        scanner.scan(rows.getFirst());
         return ResponseEntity.ok().contentType(MediaType.APPLICATION_OCTET_STREAM)
             .cacheControl(CacheControl.noStore()).header("Content-Disposition","attachment; filename=resume.pdf")
             .body(rows.getFirst());

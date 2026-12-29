@@ -6,14 +6,14 @@ different browsers. Incognito windows in the same browser can share cookies.
 ## Update an existing local build
 
 Stop the old app in IntelliJ. Keep your existing MySQL volume and passwords.
-Back up your test database before applying Flyway V6 through V13. From the
+Back up your test database before applying Flyway V6 through V14. From the
 repository root in the IntelliJ PowerShell terminal, with JDK 21 and Node 24,
 use the same environment variables as your previous member build.
 
 ```powershell
 git switch develop
 git pull --ff-only origin develop
-docker compose --profile mailpit up -d --wait db mailpit
+docker compose --profile mailpit up -d --wait db mailpit clamav
 npm --prefix frontend ci
 npm --prefix frontend run build
 $env:SPRING_PROFILES_ACTIVE="members,mailpit"
@@ -127,8 +127,8 @@ matches. Set your name and request HR in Profile if needed.
 
 Vercel builds the UI and proxy. The separate [host checklist](deployment.md)
 covers MySQL and Spring Boot. Keep external access disabled until configured
-and verified. Do not upload real résumés. The pilot checks PDF signatures and
-size only. Malware scanning, delivery email, real HR checks, rate limiting,
+and verified. Do not upload real résumés. The pilot uses local ClamAV for uploads and downloads. Real
+email delivery, employer checks,
 file retention policy and public launch are outstanding.
 
 ## Test the referral safeguards
@@ -188,3 +188,22 @@ The desk tracks appointments and outcomes inside the app. Arrange the
 meeting and send the actual offer separately. Existing cases only have
 history for events recorded since V13. The HR Workspace uses private
 ordering. The general Inbox remains a shared activity view.
+
+## P14 testing
+
+- In Workspace, use **Invite referrer** with a company and role. Copy the
+  single-use link into a second browser profile, register or sign in and
+  request the connection. In the original account, verify the username,
+  accept in Inbox, then use **Workspace → Review and send**. The final
+  action shares the selected snapshot. General signup remains in Connections.
+  Cancelling an invitation leaves any independent connection request in place.
+- As HR, choose priority before accepting a professional. Change it later
+  under **Profile → Connections**. Check the hiring desk for the same value.
+- Schedule or reschedule an interview. The candidate should see **Needs you**
+  and **Upcoming** until the start time. Both referrers get the outcome in
+  the bell after HR decides. The notification omits case and personal details.
+- Start Docker Desktop with enough memory for ClamAV (allow several GB).
+  The scanner listens on loopback port 3310. Use `docker compose logs clamav`
+  to check signature freshness and `docker compose ps` for readiness.
+  An unavailable scanner blocks PDF uploads and downloads. Previous copies
+  are checked at download. A clean scan cannot guarantee a safe PDF.

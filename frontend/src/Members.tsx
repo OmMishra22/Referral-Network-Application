@@ -42,7 +42,7 @@ export function MemberLogin({ csrf, google }: { csrf: string; google: boolean })
       await login(csrf, name, password)
       location.replace('/')
     } catch (error) {
-      setMessage(recover ? 'Check your username, recovery code and new password.'
+      setMessage(error instanceof ApiError && error.status===429 ? 'Too many attempts. Please wait 15 minutes and try again.' : recover ? 'Check your username, recovery code and new password.'
         : error instanceof ApiError && error.status === 409 ? 'Choose another username.'
         : signup ? 'Check your name, email, mobile, username and password. Use 7–20 characters for a mobile number.'
         : 'Unable to sign in. Check your credentials or reload the page.')
@@ -69,6 +69,7 @@ export function MemberLogin({ csrf, google }: { csrf: string; google: boolean })
     </div>
     <section className="form-panel">
       <p className="eyebrow">Referral Network</p>
+      {sessionStorage.getItem('referrerInvite') && <p className="panel-note">Referrer invitation · Create a professional account or sign in to review the invitation.</p>}
       <h1>{recover ? 'Reset password' : signup ? 'Create your account' : 'Welcome back'}</h1>
       <p className="muted mt-2">Test environment · Use fictional details only.</p>
       {!recover && <><div className="provider">

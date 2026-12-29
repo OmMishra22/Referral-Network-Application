@@ -109,3 +109,30 @@ Verification codes are read from the separate test mailbox at dispatch.
 Mailpit is loopback-only. SMTP delivery can repeat after a crash before
 the transaction commits. A real provider needs a verified recipient source,
 rate limits, delivery monitoring, retention policy and TLS configuration.
+
+## Before using real recruitment data in India
+
+Keep the pilot fictional. The application note is the candidate's shared
+message, and the vouch is a shared referral statement. Neither field is
+a place for confidential HR feedback. The current product has no private
+recruiter notes field. Avoid collecting such notes in any shared payload,
+timeline, log, exported report or email.
+
+Before onboarding real people, review the DPDP Act 2023 (especially
+sections 3–8 and 11–13), the final 2025 Rules, their separate commencement
+notifications and subsequent amendments with qualified counsel. Check the
+[Ministry's publications](https://www.meity.gov.in/) and
+[Gazette](https://egazette.gov.in/). These links are starting points.
+Live verification of the texts is still outstanding.
+
+- Document which party determines the purpose for each disclosure. Check
+  lawful basis separately for candidate, platform and employer processing.
+  Avoid assuming an employment exception covers every referral.
+- Confirm applicable notices, consent and withdrawal mechanisms, access,
+  correction, erasure and grievance handling. Review processor contracts,
+  security controls, incident reporting, and any applicable age restrictions.
+- Assign a retention purpose, deletion trigger and accountable owner per
+  data type, including PDF snapshots, invitations, event logs, backups and
+  failed sign-ins. Test deletion and restoration against these rules. Check
+  mandatory preservation periods and legal holds before setting defaults.
+  A phased commencement date by itself sets no retention period for notes.

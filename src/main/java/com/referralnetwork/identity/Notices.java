@@ -28,6 +28,10 @@ public class Notices {
         PROPOSAL("Review a proposed HR recipient","Inbox"),
         REMINDER("A candidate is waiting for your vouch","Inbox"),
         DELIVERY("A referral is ready for HR review","Inbox"),
+        HIRED("A referral resulted in a hire","Inbox"),
+        REJECTED("A referral was rejected","Inbox"),
+        CLOSED("A referral was closed","Inbox"),
+        INTERVIEW("Interview scheduled or updated. Check Upcoming in your inbox.","Inbox"),
         WITHDRAWN("A referral was withdrawn","Inbox"),
         UPDATE("Your referral has an update","Inbox"),
         VERIFY("Your test verification code","Workspace");

@@ -1,3 +1,4 @@
+import {ReferrerInvite,ClaimInvite,type Draft} from './ReferrerInvite'
 import { Recruitment } from './Recruitment'
 import { CaseHistory } from './CaseHistory'
 import { SearchSelect } from './SearchSelect'
@@ -16,14 +17,15 @@ import { Reports } from './ReportPanel'
 import './network.css'
 
 type Contact = {
-  peer: string; name: string; headline: string; company: number | null
+  priority?:number; peer: string; name: string; headline: string; company: number | null
   status: 'accepted' | 'incoming' | 'sent'
 }
 type Network = {
-  username: string; email:string; resume: string; connections: Contact[]; companies: {id: number; name: string}[]
+  invitations:Draft[]; username: string; email:string; resume: string; connections: Contact[]; companies: {id: number; name: string}[]
   roles: {id: number; company: number; title: string}[]; cases: Referral[]
 }
 function conflictMessage(path:string,data:object,code?:string) {
+  if(path==='/invitations')return 'Link unavailable. It may be expired, cancelled or already claimed. Check pending connections.'
   if (path==='/connections') return 'action' in data && data.action==='invite'
     ? 'You already have a connection or pending invite with this member.'
     : 'This connection or invitation has changed. Check your network.'
@@ -38,6 +40,7 @@ function conflictMessage(path:string,data:object,code?:string) {
 
 type Command = (path: string, data: object, success: string) => Promise<boolean>
 function People({ data, command }: {data: Network; command: Command}) {
+  const [ratings,setRatings]=useState<Record<string,number>>({})
   return <article className="card block-panel">
     <div className="between gap-2"><h2>My network</h2><UserRoundPlus className="success"/></div>
     <p className="hint my-3">Your username is <b>@{data.username}</b>. Manage invitations and accepted connections here.</p>
@@ -47,9 +50,17 @@ function People({ data, command }: {data: Network; command: Command}) {
         <div className="hint">{c.headline}</div>
         {c.company && <div className="success text-sm">HR · {data.companies.find(x => x.id === c.company)?.name}</div>}
       </div>
+      {c.priority!=null && c.status!=='sent' && <div className="w-full">
+        <small>Private priority · 5 highest</small>
+        <div className="priority-scale">{[1,2,3,4,5].map(priority=>
+          <button key={priority} aria-label={'Priority '+priority+' for '+c.peer}
+            aria-pressed={(c.status==='incoming' ? ratings[c.peer]??c.priority : c.priority)===priority}
+            onClick={()=>c.status==='incoming'?setRatings({...ratings,[c.peer]:priority}):
+              command('/connections',{peer:c.peer,action:'priority',priority},'Private priority saved.')}>{priority}</button>)}</div>
+      </div>}
       {c.status === 'incoming' ? <div className="flex gap-2">{['accept','decline'].map(action =>
         <button className="secondary capitalize" key={action} onClick={() => command('/connections',
-          {peer:c.peer,action}, action === 'accept' ? 'Connected.' : 'Request declined.')}>{action === 'accept' ? 'Accept' : 'Decline'}</button>)}</div>
+          {peer:c.peer,action,priority:action==='accept'?ratings[c.peer]:undefined}, action === 'accept' ? 'Connected.' : 'Request declined.')}>{action === 'accept' ? 'Accept' : 'Decline'}</button>)}</div>
         : c.status === 'sent' ? <button className="secondary" onClick={() =>
           command('/connections',{peer:c.peer,action:'cancel'},'Invitation cancelled.')}>Cancel invite</button>
         : <button className="secondary danger" onClick={() => {
@@ -60,26 +71,32 @@ function People({ data, command }: {data: Network; command: Command}) {
   </article>
 }
 
-function Ask({data,command}: {data:Network;command:Command}) {
-  const [company,setCompany] = useState(data.companies[0]?.id)
+function Ask({data,command,draft,reset}: {data:Network;command:Command;draft?:Draft;reset:()=>void}) {
+  const [company,setCompany] = useState(draft?.company??data.companies[0]?.id)
   const [job,setJob] = useState('')
   const people = data.connections.filter(c => !c.company && c.status === 'accepted')
   async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = event.currentTarget
     const fields = new FormData(form)
-    if (await command('/referrals', { referrer:fields.get('referrer'),title:fields.get('title'),
+    if (await command('/referrals', { invitation:draft?.id,referrer:draft?.claimant??fields.get('referrer'),title:draft?.title??fields.get('title'),
       link:fields.get('link'),note:fields.get('note'),company, job:job ? Number(job) : null,
       share:true, advance:fields.get('consent')==='advance',email:fields.get('consent')==='advance'?data.email:null,
       revision:fields.has('attached') ? data.resume : null },'Request sent to your referrer.')) {
+      reset()
       form.reset()
       setJob('')
     }
   }
   return <article className="card block-panel">
     <div className="between"><h2>Ask for a referral</h2><Send size={21} className="success"/></div>
-    {!people.length ? <p className="panel-note mt-4">Connect with a professional first. Once they accept, you can ask about any role, even without a posted vacancy.</p> :
+    {!draft && !people.length ? <p className="panel-note mt-4">Connect with a professional first. Once they accept, you can ask about any role, even without a posted vacancy.</p> :
       <form className="grid gap-4 mt-4" onSubmit={submit}>
+        {draft ? <div className="panel-note">
+          <strong>Confirm {draft.name} (@{draft.claimant})</strong>
+          <p>{draft.title} · {data.companies.find(x=>x.id===company)?.name}</p>
+          <button type="button" className="secondary" onClick={reset}>Back to regular request</button>
+        </div> : <>
         <label>Referrer<SearchSelect name="referrer" required defaultValue="">
           <option value="" disabled>Choose a connection</option>
           {people.map(c => <option key={c.peer} value={c.peer}>{c.name} (@{c.peer})</option>)}</SearchSelect></label>
@@ -93,7 +110,8 @@ function Ask({data,command}: {data:Network;command:Command}) {
           <label>Target role<input name="title" required maxLength={100} placeholder="e.g. Backend engineer"/></label>
           <label>External job link (optional)<input name="link" type="url" pattern="https://.+" placeholder="https://" maxLength={500}/></label>
         </>}
-        <label>Application note<textarea name="note" maxLength={600} rows={3} placeholder="Why this role? Include relevant skills and experience."/></label>
+        </>}
+        <label>Application note · shared with reviewers<textarea name="note" maxLength={600} rows={3} placeholder="Why this role? Include relevant skills and experience."/></label>
         {data.resume && <label><span className="flex items-center gap-2">
           <input type="checkbox" name="attached" value={data.resume} key={data.resume}/>Attach my current résumé
         </span><span className="hint">Everyone authorized on this application can download the attached PDF. Later uploads won’t change this copy.</span></label>}
@@ -290,6 +308,7 @@ function LiveInbox({data,command,refresh,error,message,clearNotice}:{
 }
 
 export default function MemberTabs({scope,csrf,children}:{scope:string;csrf:string;children:ReactNode}) {
+  const [reviewId,review]=useState<number>()
   const [tab,setTab] = useState('Workspace')
   const [data,setData] = useState<Network>()
   const [lane,setLane] = useState('all')
@@ -368,6 +387,7 @@ export default function MemberTabs({scope,csrf,children}:{scope:string;csrf:stri
       <button className="secondary" disabled={count<50} onClick={() => setPages({...pages,[key]:page+1})}>Next</button>
     </div>
   }
+  const draft=data?.invitations.find(i=>i.id===reviewId && i.connected)
   const showInbox = pages.page>0 || pages.people>0 || tab === 'Inbox' || !!data?.cases.length || !!data?.connections.length
   return <>
     <div className="report-nav member-nav">
@@ -399,13 +419,17 @@ export default function MemberTabs({scope,csrf,children}:{scope:string;csrf:stri
         <Recruitment csrf={csrf} refresh={refresh} save={command} clear={()=>{setMessage('');setError('')}}
           details={(item,close,tools)=><CaseCard key={item.id} item={item} data={data} command={command}
             close={close} tools={tools} error={error} message={message}/>}/>}
+      {data && scope!=='HR' && <ClaimInvite claim={token=>command('/invitations',{action:'claim',token},'Invitation claimed. Watch Inbox for the referral.')}/>}
       {data && tab==='Workspace' && scope!=='HR' && <div className="grid md:grid-cols-2 items-start gap-5">
-        <Ask data={data} command={command}/>
+        <Ask key={draft?.id??0} data={data} command={command} draft={draft} reset={()=>review(undefined)}/>
         <article className="card block-panel">
           <p className="eyebrow">Your network</p>
           <h2 className="mt-3">Find a referrer</h2>
           <p className="hint my-3">Connect with someone who knows your work. After they accept, choose them in your request.</p>
           <button className="secondary" onClick={()=>setTab('Connections')}><UserRoundPlus size={17}/>Find connections</button>
+          <ReferrerInvite csrf={csrf} companies={data.companies} drafts={data.invitations}
+            refresh={()=>setRefresh(x=>x+1)} connections={()=>setTab('Connections')}
+            review={d=>{review(d.id);window.scrollTo(0,0)}}/>
         </article>
       </div>}
       {data && tab==='Profile' && <div className="grid md:grid-cols-2 items-start gap-5">

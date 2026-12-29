@@ -55,3 +55,11 @@ P13 adds the [HR hiring desk](member-pilot.md#try-the-hiring-desk) and timeline.
 Back up before V13. For rollback stop writes and restore a matching pre-V13
 backup in isolation. Earlier builds retain the referrer access defect.
 Next test deadline enforcement under concurrent decisions and plan reminders.
+
+P14 covers confirmed referrer links, HR connection priority, candidate
+interview tasks, outcome-only notices, authentication limits and ClamAV.
+See [the local checklist](member-pilot.md#p14-testing). Back up MySQL before
+V14. For rollback, stop writes and restore a matching backup in isolation.
+Earlier builds lack these protections. Prioritize trusted referral handoffs,
+expiry and reminder delivery. Before real data, complete the legal review,
+verify scanner updates, and validate limits through a trusted hosted gateway.

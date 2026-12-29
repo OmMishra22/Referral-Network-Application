@@ -149,3 +149,11 @@ and requested a download regression test. They approved default priority 3,
 newest delivery on ties, participant history retained by the withdrawing
 candidate, and screening through hire with interview times and daily tasks.
 They confirmed Mailpit delivery locally and reported the Vercel fallback.
+
+## P14 · Trust and data minimization
+
+The owner prioritized trusted referrals over general hiring software.
+They chose a seven-day link and candidate confirmation, result-only notices,
+owner-private ranking in connections, no recruiter notes, five failures in
+15 minutes with a temporary lock and separate source cap, and fail-closed
+local ClamAV. The owner flagged India's phased DPDP implementation for review.

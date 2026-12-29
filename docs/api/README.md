@@ -182,3 +182,16 @@ never discloses the code.
   determines the final referrer and owner. POST /api/hr/follow-up takes id
   and at in epoch milliseconds. Use null to mark complete. Both require
   current HR membership at the company and ownership of the delivered case.
+
+## Referral trust (V14)
+
+- POST /api/invitations requires a professional session and CSRF. Create
+  with action=create, company and title. The response is the one-time token
+  in plain text. Claim with action=claim and token. Cancel with action=cancel
+  and id as owner. The network response contains only the caller's drafts.
+  Pass invitation with a matching connected referrer, title, company and
+  share=true to POST /api/referrals. A failure rolls back draft consumption.
+- POST /api/connections supports priority (1–5) on accept or action=priority
+  for the HR owner's accepted professional contact. Other contacts see no score.
+- Attempt limits return 429. The résumé endpoint requires a clean local scan
+  on POST and GET. A detection returns 422 and scanner errors return 503.
