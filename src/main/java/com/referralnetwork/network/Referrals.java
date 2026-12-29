@@ -6,6 +6,8 @@ import java.time.*;
 import java.util.List;
 import java.util.Map;
 import com.referralnetwork.activity.Completions;
+import com.referralnetwork.identity.Notices;
+import com.referralnetwork.identity.Notices.Kind;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import org.springframework.context.annotation.Profile;
@@ -22,8 +24,10 @@ class Referrals {
     private final JdbcTemplate db;
     private final Connections edges;
     private final Completions completions;
+    private final Notices notices;
 
-    Referrals(JdbcTemplate db, Connections edges, Completions completions) {
+    Referrals(JdbcTemplate db, Connections edges, Completions completions, Notices notices) {
+        this.notices=notices;
         this.db=db;
         this.edges=edges;
         this.completions=completions;
@@ -152,6 +156,7 @@ class Referrals {
                 SELECT LAST_INSERT_ID(),document FROM member_resume WHERE username=? AND revision=?
                 """,me,input.revision)==1,HttpStatus.PRECONDITION_FAILED);
         }
+        notices.add(input.referrer,Kind.REQUEST,db.queryForObject("SELECT LAST_INSERT_ID()",Long.class));
         completions.record(actor,Completions.Task.REFERRAL);
     }
 
@@ -177,6 +182,7 @@ class Referrals {
                  note='',link='',candidate_name='',vouch=NULL,recipient_name=NULL,recipient_headline=NULL
                 WHERE id=?
                 """,System.currentTimeMillis(),c.id);
+            notices.revoke(c.id);
             db.update("DELETE FROM referral_resume WHERE referral_id=?",c.id);
             db.update("DELETE FROM company_reservation WHERE referral_id=?",c.id);
         } else {
@@ -249,6 +255,15 @@ class Referrals {
                     transition(c,stage,null);
                 }
                 default -> throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+            }
+            switch (input.action) {
+                case "propose" -> notices.add(c.candidate,Kind.PROPOSAL,c.id);
+                case "approve" -> {
+                    notices.add(c.recipient,Kind.DELIVERY,c.id);
+                    notices.add(c.referrer,Kind.UPDATE,c.id);
+                }
+                case "remind" -> notices.add(c.referrer,Kind.REMINDER,c.id);
+                default -> notices.add(candidate ? c.referrer : c.candidate,Kind.UPDATE,c.id);
             }
         }
         completions.record(actor,Completions.Task.REFERRAL);

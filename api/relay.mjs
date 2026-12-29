@@ -4,6 +4,8 @@ const routes = new Map([
   ['session', ['GET']], ['login', ['POST']], ['register', ['POST']], ['logout', ['POST']],
   ['me/profile', ['GET', 'PUT']], ['me/completions', ['GET']], ['companies/1/roles', ['GET','POST']],
   ['me/email', ['GET','POST']], ['me/email/confirm', ['POST']],
+  ['admin/overview',['GET']], ['admin/request',['POST']], ['admin/account',['POST']], ['admin/password',['POST']],
+  ['notifications',['GET']], ['notifications/read',['POST']],
   ['recover',['POST']], ['me/recovery',['POST']], ['me/resume',['GET','POST']],
   ['me/career',['GET','POST']],
   ['companies/2/roles', ['GET','POST']], ['connections',['POST']], ['network',['GET']],
@@ -23,7 +25,7 @@ export async function proxy(req, env, send = fetch) {
   const path = req.query.endpoint
   if (!routes.get(path)?.includes(req.method)) return new Response(null, {status:404})
   const url = new URL('/api/' + path, origin)
-  const params = path === 'me/resume' ? ['referral'] : path === 'network' ? ['people','page','jobs'] : path === 'me/completions' ? ['from','until'] :
+  const params = ['admin/overview','notifications'].includes(path) ? ['page'] : path === 'me/resume' ? ['referral'] : path === 'network' ? ['people','page','jobs'] : path === 'me/completions' ? ['from','until'] :
     path === 'google/callback' ? ['code','state','error','iss','scope'] : []
   for (const name of params) {
     if (typeof req.query[name] === 'string') url.searchParams.set(name, req.query[name])

@@ -90,3 +90,18 @@ was reported by GitHub for the walkthrough only.
   recovery, a synthetic PDF, operator approval SQL, connection acceptance,
   a tracked role, a named proposal, consent, PDF download, shortlist and
   withdrawal. Native Windows and external OAuth were not exercised.
+
+## P10 · Delegated HR review and test notifications
+
+- [Admin integration checks](../../src/test/java/com/referralnetwork/identity/AdminIT.java)
+  exercise temporary login, request versions, independent grants, session
+  invalidation, audit and member isolation. [Network tests](../../src/test/java/com/referralnetwork/identity/NetworkIT.java)
+  check disclosure and notice withdrawal.
+- [Member Inbox checks](../../frontend/tests/memberInbox.test.mjs) cover
+  perspectives, holds, sorting and search. Browser checks exercised the
+  login, shared board, action modal and a 360 px member view.
+- Follow [local setup](../member-pilot.md). On a fresh database the owner
+  delegated review, the reviewer replaced a temporary password and approved a
+  request, and the member received a notice and signed in as HR. Mailpit
+  captured welcome, test verification and approval email. No external
+  provider received mail. The owner signed in again without the seed variable.

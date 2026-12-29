@@ -1,5 +1,5 @@
 export type Persona = 'hr' | 'professional'
-export type Session = { companyId: number; google: boolean; members: boolean; persona: Persona | null; csrf: string }
+export type Session = { companyId: number; google: boolean; members: boolean; persona: Persona | 'admin' | null; csrf: string }
 export type Listing = { company: string; titles: string[] }
 
 export class ApiError extends Error {
@@ -46,7 +46,7 @@ export async function completions(from: number, until: number): Promise<import('
   return (await request(`/me/completions?from=${from}&until=${until}`)).json()
 }
 
-export type Mailbox = { address: string | null; testCode: string | null; verified: boolean }
+export type Mailbox = { mailpit:boolean; pending:boolean; address: string | null; testCode: string | null; verified: boolean }
 export async function mailbox(csrf: string, payload?: { address: string } | { code: string }): Promise<Mailbox> {
   const path = '/me/email'
   return (await (payload

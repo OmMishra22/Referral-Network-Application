@@ -47,3 +47,13 @@ test('member commands only allow the required methods and limit large bodies to 
     assert.equal((await proxy(req,config,ok)).status,endpoint === 'me/resume' ? 204 : 400)
   }
 })
+
+test('pilot exposes only the specified administrative and notification commands', async () => {
+  const ok = async () => new Response(null,{status:204})
+  for (const path of ['admin/request','admin/account','admin/password','notifications/read']) {
+    assert.equal((await proxy(request(path),config,ok)).status,404)
+    assert.equal((await proxy({...request(path),method:'POST',body:{}},config,ok)).status,204)
+  }
+  for (const path of ['admin/overview','notifications'])
+    assert.equal((await proxy(request(path),config,ok)).status,204)
+})

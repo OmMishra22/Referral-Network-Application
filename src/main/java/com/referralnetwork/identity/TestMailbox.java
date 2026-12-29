@@ -21,9 +21,10 @@ class TestMailbox {
     private final SecureRandom random = new SecureRandom();
     private static final Pattern ADDRESS = Pattern.compile("[a-zA-Z0-9._+-]{1,64}@example[.]test");
 
-    TestMailbox(JdbcClient db) { this.db = db; }
+    private final Notices notices;
+    TestMailbox(JdbcClient db,Notices notices) { this.db=db; this.notices=notices; }
 
-    record Message(String address, String testCode, boolean verified) {}
+    record Message(String address, String testCode, boolean verified,boolean mailpit,boolean pending) {}
     record Request(String address, String code) {}
 
     @GetMapping
@@ -32,8 +33,8 @@ class TestMailbox {
             SELECT address, IF(expires_ms > ? AND attempts < 5, sample_code, NULL), verified
             FROM test_mailbox WHERE username = ?
             """).params(System.currentTimeMillis(), owner.getName())
-            .query((rs, i) -> new Message(rs.getString(1), rs.getString(2), rs.getBoolean(3)))
-            .optional().orElse(new Message(null, null, false));
+            .query((rs, i) -> new Message(rs.getString(1), notices.enabled() ? null : rs.getString(2), rs.getBoolean(3),notices.enabled(),rs.getString(2)!=null))
+            .optional().orElse(new Message(null,null,false,notices.enabled(),false));
     }
 
     @PostMapping
@@ -47,6 +48,10 @@ class TestMailbox {
             ON DUPLICATE KEY UPDATE address=incoming.address, sample_code=incoming.sample_code,
               expires_ms=incoming.expires_ms, attempts=0, verified=false
             """).params(owner.getName(), request.address(), code, System.currentTimeMillis() + 600000).update();
+        if (notices.enabled()) {
+            db.sql("DELETE FROM member_notice WHERE username=? AND kind='VERIFY'").param(owner.getName()).update();
+            notices.add(owner.getName(),Notices.Kind.VERIFY,null);
+        }
         return read(owner);
     }
 

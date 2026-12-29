@@ -118,3 +118,11 @@ The owner tested on Windows and asked for an Inbox after activity, two account
 types, easier onboarding and named consent after the referrer proposes HR.
 They confirmed D18, private contact fields, PDF snapshots, recovery codes and
 that only Vercel is connected. They will pull develop for local feedback.
+
+## P10 · HR access and notifications
+
+The owner found the SQL approval gap while testing two local accounts.
+They chose a dedicated admin, additional admins with selected permissions,
+last-admin protection and a private bell with local Mailpit delivery. They
+requested the demo Inbox layout for real cases and suggested SecurePay Core
+as a reference for sign-in, permission checks and notification delivery.

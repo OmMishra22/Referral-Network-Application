@@ -22,25 +22,25 @@ class EmailIT {
 
     @Test void mailboxIsPrivateAndCodeIsSingleUse() throws Exception {
         mvc.perform(get("/api/me/email")).andExpect(status().isUnauthorized());
-        mvc.perform(post("/api/me/email").with(user("tester")).with(csrf()).contentType("application/json")
+        mvc.perform(post("/api/me/email").with(user("tester").roles("PROFESSIONAL")).with(csrf()).contentType("application/json")
                 .content("{\"address\":\"trial@example.test\"}")).andExpect(status().isOk());
-        mvc.perform(get("/api/me/email").with(user("other"))).andExpect(jsonPath("$.testCode").doesNotExist());
-        String code = mvc.perform(get("/api/me/email").with(user("tester")))
+        mvc.perform(get("/api/me/email").with(user("other").roles("PROFESSIONAL"))).andExpect(jsonPath("$.testCode").doesNotExist());
+        String code = mvc.perform(get("/api/me/email").with(user("tester").roles("PROFESSIONAL")))
                 .andExpect(jsonPath("$.testCode").isString()).andReturn().getResponse().getContentAsString()
                 .replaceAll(".*\"testCode\":\"([0-9]+)\".*", "$1");
         String body = "{\"code\":\"" + code + "\"}";
-        mvc.perform(post("/api/me/email/confirm").with(user("tester")).with(csrf())
+        mvc.perform(post("/api/me/email/confirm").with(user("tester").roles("PROFESSIONAL")).with(csrf())
                 .contentType("application/json").content(body)).andExpect(jsonPath("$.verified").value(true));
-        mvc.perform(post("/api/me/email/confirm").with(user("tester")).with(csrf())
+        mvc.perform(post("/api/me/email/confirm").with(user("tester").roles("PROFESSIONAL")).with(csrf())
                 .contentType("application/json").content(body)).andExpect(status().isBadRequest());
     }
 
     @Test void expiredCodeCannotVerify() throws Exception {
-        mvc.perform(post("/api/me/email").with(user("expired")).with(csrf()).contentType("application/json")
+        mvc.perform(post("/api/me/email").with(user("expired").roles("PROFESSIONAL")).with(csrf()).contentType("application/json")
                 .content("{\"address\":\"expired@example.test\"}")).andExpect(status().isOk());
         db.update("UPDATE test_mailbox SET expires_ms=0 WHERE username='expired'");
-        mvc.perform(get("/api/me/email").with(user("expired"))).andExpect(jsonPath("$.testCode").doesNotExist());
-        mvc.perform(post("/api/me/email/confirm").with(user("expired")).with(csrf())
+        mvc.perform(get("/api/me/email").with(user("expired").roles("PROFESSIONAL"))).andExpect(jsonPath("$.testCode").doesNotExist());
+        mvc.perform(post("/api/me/email/confirm").with(user("expired").roles("PROFESSIONAL")).with(csrf())
                 .contentType("application/json").content("{\"code\":\"00000000\"}")).andExpect(status().isBadRequest());
     }
 }

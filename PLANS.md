@@ -25,7 +25,9 @@ GitHub Actions now checks the packaged build. The owner-only preview serves the
 development UI while the session is running. Keep account testing owner-only. Verify Vercel, the Java host and MySQL together before launch.
 Milestone 2 now has a local direct flow, manual holds and named consent.
 Next verify external services before public onboarding. Milestone 3 includes
-the intermediary path, private HR ordering and notifications.
+the intermediary path and private HR ordering. P10 covers admin grants, HR
+approval, shared Inbox components, private notices and a local SMTP outbox.
+External mail, hosted acceptance and production hardening remain open.
 
 ## Target architecture
 

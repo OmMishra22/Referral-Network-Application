@@ -110,7 +110,7 @@ export function Hiring({ csrf, members, company }: { csrf: string; members: bool
               </li>)}</ol>}
         </div>
         <ProfilePanel csrf={csrf}/>
-        {members ? <InviteCard/> : <TourCard/>}
+        {members ? <div className="grid gap-5"><TestEmail csrf={csrf}/><InviteCard/></div> : <TourCard/>}
       </div>
     </WorkspaceTabs>
   </section>

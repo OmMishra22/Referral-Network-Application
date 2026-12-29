@@ -4,6 +4,8 @@ import java.security.Principal;
 import java.time.Duration;
 import java.util.List;
 import com.referralnetwork.activity.Completions;
+import com.referralnetwork.identity.Notices;
+import com.referralnetwork.identity.Notices.Kind;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -16,8 +18,10 @@ import org.springframework.web.server.ResponseStatusException;
 class Connections {
     private final JdbcTemplate db;
     private final Completions completions;
+    private final Notices notices;
 
-    Connections(JdbcTemplate db, Completions completions) {
+    Connections(JdbcTemplate db, Completions completions, Notices notices) {
+        this.notices=notices;
         this.db = db;
         this.completions = completions;
     }
@@ -62,6 +66,11 @@ class Connections {
                     pair.a,pair.b,me,now) != 1)
                 throw new ResponseStatusException(HttpStatus.CONFLICT);
         }
+        notices.add(input.peer,switch(input.action) {
+            case "invite" -> Kind.CONNECTION;
+            case "accept" -> Kind.CONNECTED;
+            default -> Kind.DECLINED;
+        },null);
         completions.record(actor, Completions.Task.CONNECTION);
     }
 

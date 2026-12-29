@@ -1,10 +1,11 @@
 # Referral Network
 
-**Local member pilot · Direct referrals now work across signed-in accounts**
+**Local member pilot · HR approvals, referral Inbox and Mailpit**
 
 [Run the Windows / IntelliJ test with three accounts](docs/member-pilot.md).
-Use the `members` profile for signup, recovery, private résumés, approved HR
-access and referrals. Use fictional details only. A live backend, hosted MySQL
+For the first admin, follow the [one-time setup](docs/member-pilot.md#update-an-existing-local-build).
+Sign in as `admin.owner` to review HR requests and delegate admin grants.
+Use `members,mailpit` for local test email, member notifications and referrals. Use fictional details only. A live backend, hosted MySQL
 and Google credentials are still needed for the private cloud pilot.
 
 | What you can try | Where the data goes |

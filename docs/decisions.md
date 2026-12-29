@@ -179,3 +179,16 @@ slots until closed or expired. The reverse pair is blocked for six calendar
 months from HR delivery. The proposal fixes the HR contact and vouch.
 Only the named HR recipient may receive the frozen application and selected
 PDF upon approval. Vercel is the only connected hosting service reported.
+
+## D19 · Administration and test delivery · 2026-12-28
+
+The owner approved a dedicated administrator bootstrapped from a private
+environment password, additional administrators with specific grants,
+protection of the last administrator, and an audit trail. Keep Professional
+and HR as the only signup options. Use separate grants for HR decisions,
+administrator management and audit reading. Disable accounts reversibly.
+Preserve at least one active manager with a permanent password.
+
+The owner approved private notifications and a MySQL outbox with Spring Mail
+and local Mailpit. No delivery to external providers. Keep application content,
+contacts, credentials and PDFs out of notification messages.

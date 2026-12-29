@@ -93,6 +93,6 @@ class PostingIT {
         mvc.perform(post("/api/login")).andExpect(status().isForbidden());
         mvc.perform(post("/api/login").with(csrf()).param("username", "unknown"))
             .andExpect(status().isUnauthorized());
-        mvc.perform(post("/api/logout").with(user("hr"))).andExpect(status().isForbidden());
+        mvc.perform(post("/api/logout").with(user("hr").roles("HR"))).andExpect(status().isForbidden());
     }
 }

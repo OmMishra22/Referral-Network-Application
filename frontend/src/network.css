@@ -20,3 +20,13 @@
 .steps span {font-size:12px;font-weight:600;color:var(--sub);border-top:4px solid var(--stroke);padding-top:6px;}
 .steps span[data-complete=true] {border-color:var(--accent);color:var(--accent);}
 .steps span[aria-current] {font-weight:800;}
+.workspace:has(.dashboard) { max-width:1160px; }
+.member-tools .find { display:flex; }
+.member-tools .find input { margin-top:0; }
+.member-tools .dashboard .identity { min-width:0; }
+.member-tools .dashboard .pill { max-width:100%; }
+.member-case h3 { margin-top:2px; }
+.member-case .path span { flex-shrink:0; }
+.member-case .path small { flex-shrink:0; }
+.member-case .steps span { font-size:11px; }
+.member-case .primary { height:auto; min-height:48px; }

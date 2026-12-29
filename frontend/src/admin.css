@@ -1,0 +1,14 @@
+.admin { overflow-wrap:anywhere; }
+.admin .report-nav {flex-wrap:wrap;gap:6px 22px;}
+.admin .approve,.admin .approve:hover {background:#08765b;color:white;}
+.admin summary {color:var(--accent);cursor:pointer;font-weight:600;margin-bottom:10px;}
+.admin-prefix {display:flex;align-items:center;gap:5px;}
+.admin-prefix b {color:var(--sub);}
+.admin-grants {display:grid;gap:10px;}
+.admin-grants legend {margin-bottom:10px;}
+.admin-grants label {display:flex;align-items:center;gap:10px;font-weight:400;}
+.admin-grants input[type=checkbox] {height:18px;width:18px;accent-color:var(--accent);}
+.admin-empty {padding:48px 0 12px;display:flex;gap:10px;color:var(--accent);justify-content:center;}
+.admin form input {margin-top:4px;}
+.admin-prefix b { flex-shrink:0; white-space:nowrap; }
+.admin-prefix input { min-width:0; }

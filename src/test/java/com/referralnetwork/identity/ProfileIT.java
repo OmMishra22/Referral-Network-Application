@@ -31,15 +31,15 @@ class ProfileIT {
     void ownerComesFromSessionEvenWhenClientSuppliesADifferentOwner() throws Exception {
         mvc.perform(save("Sample HR").with(user("hr").roles("HR")).with(csrf()))
             .andExpect(status().isOk());
-        mvc.perform(save("  Sample Pro  ").with(user("professional")).with(csrf().asHeader()))
+        mvc.perform(save("  Sample Pro  ").with(user("professional").roles("PROFESSIONAL")).with(csrf().asHeader()))
             .andExpect(status().isOk()).andExpect(jsonPath("$.name").value("Sample Pro"));
-        mvc.perform(get("/api/me/profile?username=hr").with(user("professional")))
+        mvc.perform(get("/api/me/profile?username=hr").with(user("professional").roles("PROFESSIONAL")))
             .andExpect(jsonPath("$.name").value("Sample Pro"))
             .andExpect(jsonPath("$.skills").value("Java, React"))
             .andExpect(jsonPath("$.username").doesNotExist());
         mvc.perform(get("/api/me/profile").with(user("hr").roles("HR")))
             .andExpect(jsonPath("$.name").value("Sample HR"));
-        mvc.perform(get("/api/me/profile/hr").with(user("professional")))
+        mvc.perform(get("/api/me/profile/hr").with(user("professional").roles("PROFESSIONAL")))
             .andExpect(status().isForbidden());
     }
 
@@ -47,9 +47,9 @@ class ProfileIT {
     void requireLoginCsrfAndValidFields() throws Exception {
         mvc.perform(get("/api/me/profile")).andExpect(status().isUnauthorized());
         mvc.perform(save("Demo").with(csrf())).andExpect(status().isUnauthorized());
-        mvc.perform(save("Demo").with(user("hr"))).andExpect(status().isForbidden());
+        mvc.perform(save("Demo").with(user("hr").roles("HR"))).andExpect(status().isForbidden());
         for (String invalid : new String[]{"  ", "x".repeat(61)}) {
-            mvc.perform(save(invalid).with(user("hr")).with(csrf())).andExpect(status().isBadRequest())
+            mvc.perform(save(invalid).with(user("hr").roles("HR")).with(csrf())).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error").value("Invalid input"));
         }
     }

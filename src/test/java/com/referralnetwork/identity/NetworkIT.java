@@ -22,7 +22,7 @@ class NetworkIT {
     @Autowired JdbcTemplate db;
 
     ResultActions send(String who, String path, String payload) throws Exception {
-        return mvc.perform(post("/api/" + path).with(user(who)).with(csrf())
+        return mvc.perform(post("/api/" + path).with(user(who).roles("PROFESSIONAL")).with(csrf())
             .contentType("application/json").content(payload));
     }
 
@@ -37,7 +37,7 @@ class NetworkIT {
             db.update("INSERT INTO sample_profile(username,display_name) VALUES (?,?)",key,key);
         send("alice_test","connections","{\"peer\":\"alice_test\",\"action\":\"invite\"}").andExpect(status().isBadRequest());
         connect("alice_test","ben_test");
-        mvc.perform(get("/api/network").with(user("alice_test")))
+        mvc.perform(get("/api/network").with(user("alice_test").roles("PROFESSIONAL")))
             .andExpect(jsonPath("$.connections[0].status").value("accepted"))
             .andExpect(jsonPath("$.connections[0].peer").value("ben_test"))
             .andExpect(jsonPath("$.connections[0].email").doesNotExist());
@@ -70,27 +70,34 @@ class NetworkIT {
         action("ben_test",id,"propose").andExpect(status().isForbidden());
         connect("ben_test","cam_test");
         action("ben_test",id,"propose").andExpect(status().isOk());
-        mvc.perform(get("/api/network").with(user("cam_test"))).andExpect(jsonPath("$.cases").isEmpty());
-        mvc.perform(get("/api/network").with(user("alice_test")))
+        mvc.perform(get("/api/network").with(user("cam_test").roles("HR"))).andExpect(jsonPath("$.cases").isEmpty());
+        mvc.perform(get("/api/network").with(user("alice_test").roles("PROFESSIONAL")))
             .andExpect(jsonPath("$.cases[0].recipient").value("cam_test"))
             .andExpect(jsonPath("$.cases[0].vouch").value("We delivered a Java project together."));
+        mvc.perform(get("/api/notifications").with(user("cam_test").roles("HR")))
+            .andExpect(jsonPath("$.items[?(@.title == 'A referral is ready for HR review')]").isEmpty());
         String document="/api/me/resume?referral="+id;
-        mvc.perform(get(document).with(user("cam_test"))).andExpect(status().isNotFound());
-        mvc.perform(get(document).with(user("ben_test"))).andExpect(status().isNotFound());
+        mvc.perform(get(document).with(user("cam_test").roles("HR"))).andExpect(status().isNotFound());
+        mvc.perform(get(document).with(user("ben_test").roles("PROFESSIONAL"))).andExpect(status().isNotFound());
         db.update("UPDATE member_resume SET document='replaced' WHERE username='alice_test'");
         action("ben_test",id,"approve").andExpect(status().isForbidden());
         action("alice_test",id,"approve").andExpect(status().isOk());
-        mvc.perform(get(document).with(user("cam_test"))).andExpect(content().bytes(pdf));
-        mvc.perform(get(document).with(user("eve_test"))).andExpect(status().isNotFound());
+        mvc.perform(get(document).with(user("cam_test").roles("HR"))).andExpect(content().bytes(pdf));
+        mvc.perform(get("/api/notifications").with(user("cam_test").roles("HR")))
+            .andExpect(jsonPath("$.items[0].title").value("A referral is ready for HR review"))
+            .andExpect(jsonPath("$.items[0].note").doesNotExist());
+        mvc.perform(get(document).with(user("eve_test").roles("PROFESSIONAL"))).andExpect(status().isNotFound());
         send("ben_test","referrals","{\"referrer\":\"alice_test\",\"company\":2,\"title\":\"QA\"}")
             .andExpect(status().isConflict());
-        mvc.perform(get("/api/network").with(user("cam_test")))
+        mvc.perform(get("/api/network").with(user("cam_test").roles("HR")))
             .andExpect(jsonPath("$.cases[0].note").value("Available in July"));
         send("alice_test","referrals",request).andExpect(status().isConflict());
         action("alice_test",id,"withdraw").andExpect(status().isOk());
-        mvc.perform(get(document).with(user("cam_test"))).andExpect(status().isNotFound());
-        mvc.perform(get("/api/network").with(user("cam_test"))).andExpect(jsonPath("$.cases").isEmpty());
-        mvc.perform(get("/api/network").with(user("ben_test"))).andExpect(jsonPath("$.cases").isEmpty());
+        org.junit.jupiter.api.Assertions.assertEquals(0,db.queryForObject(
+            "SELECT COUNT(*) FROM member_notice WHERE case_id=?",Integer.class,id));
+        mvc.perform(get(document).with(user("cam_test").roles("HR"))).andExpect(status().isNotFound());
+        mvc.perform(get("/api/network").with(user("cam_test").roles("HR"))).andExpect(jsonPath("$.cases").isEmpty());
+        mvc.perform(get("/api/network").with(user("ben_test").roles("PROFESSIONAL"))).andExpect(jsonPath("$.cases").isEmpty());
         send("alice_test","referrals",request).andExpect(status().isOk());
     }
 
@@ -113,7 +120,7 @@ class NetworkIT {
         action("alice_test",id,"remind").andExpect(status().isConflict());
         db.update("UPDATE referral_case SET deadline=1 WHERE id=?",id);
         action("ben_test",id,"propose").andExpect(status().isGone());
-        mvc.perform(get("/api/network").with(user("ben_test"))).andExpect(jsonPath("$.cases").isEmpty());
+        mvc.perform(get("/api/network").with(user("ben_test").roles("PROFESSIONAL"))).andExpect(jsonPath("$.cases").isEmpty());
     }
 
     @Test void postedJobMustBeOpenAndAtRightCompany() throws Exception {
@@ -127,7 +134,7 @@ class NetworkIT {
             """.formatted(job);
         send("alice_test","referrals",request.replace("company\":1","company\":2")).andExpect(status().isBadRequest());
         send("alice_test","referrals",request).andExpect(status().isOk());
-        mvc.perform(get("/api/network").with(user("ben_test")))
+        mvc.perform(get("/api/network").with(user("ben_test").roles("PROFESSIONAL")))
             .andExpect(jsonPath("$.cases[0].title").value("Test Developer"));
         db.update("UPDATE job_role SET is_open=false WHERE id=?",job);
         send("alice_test","referrals",request).andExpect(status().isBadRequest());
