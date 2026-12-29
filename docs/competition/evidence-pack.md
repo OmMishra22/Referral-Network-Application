@@ -105,3 +105,24 @@ was reported by GitHub for the walkthrough only.
   request, and the member received a notice and signed in as HR. Mailpit
   captured welcome, test verification and approval email. No external
   provider received mail. The owner signed in again without the seed variable.
+
+## P11 · Active cases, approved contact and search
+
+- [D20](../decisions.md) and [Windows steps](../member-pilot.md) cover the
+  decisions and reproduction. [NetworkIT](../../src/test/java/com/referralnetwork/identity/NetworkIT.java)
+  first reported six failures in eight tests against the previous behavior.
+  The final suite covers stale consent, later edits, sender-only cancellation,
+  guarded disconnection, rejection, closure, expiry and cross-page search.
+- Local MySQL with V11, Maven `-Dtest='*Test,*IT' clean verify` passed 28
+  tests. `npm --prefix frontend test` passed 22. The production build with
+  TypeScript, offline walkthrough and local hosted-profile proxy checks passed.
+- Concurrent HTTP experiment with synthetic accounts and one referrer.
+  Eight equivalent titles produced one success and seven conflicts. After
+  withdrawal, eight distinct titles produced five successes and three quota
+  responses. Five concurrent approvals produced one delivery. Withdrawing
+  a losing case preserved the winner.
+- Chromium verified the packaged member Inbox at 360 px, name filtering,
+  selection by keyboard and mouse, distinct conflict messages, the exact
+  address before approval, recipient-only contact and no withdrawal after
+  rejection. These were local checks. Production traffic, Windows and live
+  external delivery were outside this run.

@@ -8,7 +8,7 @@ const routes = new Map([
   ['notifications',['GET']], ['notifications/read',['POST']],
   ['recover',['POST']], ['me/recovery',['POST']], ['me/resume',['GET','POST']],
   ['me/career',['GET','POST']],
-  ['companies/2/roles', ['GET','POST']], ['connections',['POST']], ['network',['GET']],
+  ['companies/2/roles', ['GET','POST']], ['connections',['POST']], ['network',['GET','POST']],
   ['referrals',['POST']], ['referrals/act',['POST']],
   ['authorize/google', ['GET']], ['google/callback', ['GET']],
 ])

@@ -4,15 +4,20 @@ export type Listing = { company: string; titles: string[] }
 
 export class ApiError extends Error {
   readonly status: number
-  constructor(status: number) {
+  readonly code?: string
+  constructor(status: number, code?:string) {
     super('Request failed')
     this.status = status
+    this.code = code
   }
 }
 
 export async function request(path: string, options?: RequestInit) {
   const response = await fetch('/api' + path, { cache: 'no-store', ...options })
-  if (!response.ok) throw new ApiError(response.status)
+  if (!response.ok) {
+    const details = response.status===409 ? await response.json().catch(() => null) : null
+    throw new ApiError(response.status,details?.code)
+  }
   return response
 }
 

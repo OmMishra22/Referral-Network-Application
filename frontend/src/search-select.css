@@ -1,0 +1,14 @@
+.search-select { display:block; position:relative; min-width:0; max-width:100%; color:var(--ink); font-weight:400; }
+.search-select input[role=combobox]:not([type=radio]) { padding-right:34px; background:var(--paper); text-overflow:ellipsis; }
+.search-select > svg { position:absolute; right:12px; top:50%; transform:translateY(-50%); pointer-events:none; }
+.search-select [role=listbox] {
+  position:absolute; top:calc(100% + 5px); left:0; width:100%; z-index:20;
+  border:1px solid var(--stroke); background:var(--paper); padding:5px; border-radius:12px;
+  box-shadow:0 12px 26px #102d2526; max-height:13rem; overflow:auto; overscroll-behavior:contain;
+}
+.search-select [role=listbox] > span { display:block; cursor:pointer; padding:10px; border-radius:8px; overflow-wrap:anywhere; }
+.search-select :is([data-active=true],[role=option]:hover) { background:var(--tint); color:var(--accent); }
+.search-select [aria-selected=true] { font-weight:700; }
+.dashboard .search-select, .report-tools .search-select { width:13rem; font-size:14px; }
+.dashboard .search-select input[role=combobox] { height:42px; }
+@media(max-width:540px) { .report-tools .search-select { width:100%; } }

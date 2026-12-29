@@ -39,7 +39,7 @@ export function InboxBoard({rows,now,query,setQuery,filter,setFilter,clear,setAc
           <p className="flex items-center gap-2"><Sparkles size={16}/>Up next
             {first?.attentionAt && <span>{deadline(first.attentionAt, now)}</span>}</p>
           <h2>{first?.detail ?? 'You’re all caught up'}</h2>
-          <div>{first ? first.role + ' · ' + first.company : 'No pending decisions in this view.'}</div>
+          <div>{first ? [first.candidate,first.role,first.company].filter(Boolean).join(' · ') : 'No pending decisions in this view.'}</div>
           {first && <button onClick={() => setActive(first.id)}>Open request <ArrowRight size={17}/></button>}
         </div>
       </article>
@@ -71,8 +71,8 @@ export function InboxBoard({rows,now,query,setQuery,filter,setFilter,clear,setAc
         </div>
         {results.map(row => <button className="case-row" key={row.id} onClick={() => setActive(row.id)}>
           <Logo item={row}/>
-          <span className="identity"><strong>{row.role}</strong><small>{row.company}
-            {row.candidate && ' · ' + row.candidate}</small></span>
+          <span className="identity"><strong>{row.candidate || row.role}</strong>
+            <small>{row.candidate && row.role + ' · '}{row.company}</small></span>
           <span className={'pill ' + row.group}>{row.detail}</span>
           <ChevronRight size={16}/>
         </button>)}

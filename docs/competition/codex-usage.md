@@ -216,3 +216,16 @@ Inbox filter test caught missing owner names. The final build passed all
 Used local MySQL, Chromium with isolated sessions and a loopback Mailpit
 container. A second launch omitted the bootstrap password. Native Windows
 execution and external delivery remain untested.
+
+## P11 · Referral integrity and candidate discovery
+
+The owner identified a withdrawal bypass and the repeated-request quota
+fixture. Codex reproduced six failures in NetworkIT before changing the API.
+Changes cover guarded state transitions, normalized duplicate detection,
+consent-bound contact sharing, reversible connections and searchable controls.
+D20 records the owner's choices. Retained MySQL transactions and documented
+Kafka as a future option. No infrastructure or dependency change.
+
+Used Java 21, MySQL 8.4, Node 24 and Chromium. The first browser assertion for
+email matched both the invitation link and HR link. Scoping it to the case
+dialog verified the intended disclosure. See the evidence pack for results.

@@ -1,3 +1,4 @@
+import { SearchSelect } from './SearchSelect'
 import { useEffect, useState } from 'react'
 import { ArrowDownToLine, CalendarDays, ChartNoAxesColumn, ChevronLeft, ChevronRight,
   CircleCheck, History, LayoutGrid, Printer, RotateCcw } from 'lucide-react'
@@ -114,10 +115,10 @@ export function Reports({ sample, scope, matchingCases }: {
         <span><CalendarDays size={16}/>{title(mode, start, end)}</span>
         <button aria-label="Next period" disabled={current} onClick={() => navigate(end)}><ChevronRight size={17}/></button>
       </div>
-      <select aria-label="Filter by task" value={type} onChange={e => choose(e.target.value)}>
+      <SearchSelect aria-label="Filter by task" value={type} onPick={value => choose(value)}>
         <option value="">All task types</option>
         {options.map(name => <option key={name}>{name}</option>)}
-      </select>
+      </SearchSelect>
       <button className="secondary" disabled={!data} onClick={() => window.print()}>
         <Printer size={16}/>Print / PDF
       </button>

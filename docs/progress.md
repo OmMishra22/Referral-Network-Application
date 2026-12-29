@@ -36,3 +36,11 @@ P10 adds separate administration, gated HR review and grants, a private bell,
 local Mailpit delivery and the shared demo/member Inbox. See the
 [Windows pilot setup](member-pilot.md). Next implement the intermediary
 handoff and private HR ordering. Configure external infrastructure separately.
+
+P11 resolves active-only withdrawal, duplicate requests, approved email,
+connection cancellation and removal, searchable dropdowns and candidate
+discovery. Back up before V11. Existing deliveries retain their original
+consent scope. [Data and scaling](architecture/storage.md) describes the
+local pilot. Kafka remains a design option. Next implement the intermediary
+handoff. For rollback, stop writes and restore the pre-V11 backup with its
+matching build in isolation. Earlier builds lack the withdrawal fix.

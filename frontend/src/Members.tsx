@@ -1,3 +1,4 @@
+import { SearchSelect } from './SearchSelect'
 import { useEffect, useState, type SubmitEvent } from 'react'
 import { ArrowRight, Mail, ShieldCheck, Eye, EyeOff, UserRound, LockKeyhole, CircleCheck } from 'lucide-react'
 import { ApiError, post, login, register, mailbox, type Mailbox } from './api'
@@ -86,12 +87,12 @@ export function MemberLogin({ csrf, google }: { csrf: string; google: boolean })
           <label>Full name<input name="name" autoComplete="name" maxLength={60} required/></label>
           <label>Email address<input name="email" autoComplete="email" type="email" maxLength={254} required/></label>
           <label>Mobile (optional)<input name="mobile" type="tel" autoComplete="tel" minLength={7} maxLength={20} placeholder="+91 0000000000"/></label>
-          <label>Account type<select name="role" value={hr ? 'HR' : 'Professional'} onChange={e => setHr(e.target.value==='HR')}>
-            <option>Professional</option><option value="HR">HR · request access</option></select></label>
-          {hr && <label>Company<select name="company"><option value="1">Maple Studio</option><option value="2">Cedar Works</option></select></label>}
+          <label>Account type<SearchSelect name="role" value={hr ? 'HR' : 'Professional'} onPick={value => setHr(value==='HR')}>
+            <option>Professional</option><option value="HR">HR · request access</option></SearchSelect></label>
+          {hr && <label>Company<SearchSelect name="company"><option value="1">Maple Studio</option><option value="2">Cedar Works</option></SearchSelect></label>}
           <p className="hint">Use an @example.test email for local Mailpit delivery.</p>
           <p className="hint">{hr ? 'You start as a professional until the owner approves your company membership.' :
-            'Professionals can request referrals and refer others.'} Your email and mobile stay private.</p>
+            'Professionals can request referrals and refer others.'} Mobile stays private. Sharing your email with a named HR recipient requires your approval.</p>
         </div>}
         <label className="block mt-4" htmlFor="member-name">Username</label>
         <div className="password relative mt-2">

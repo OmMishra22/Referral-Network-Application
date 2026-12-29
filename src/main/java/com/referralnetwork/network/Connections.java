@@ -9,6 +9,7 @@ import com.referralnetwork.identity.Notices.Kind;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
@@ -39,7 +40,7 @@ class Connections {
 
     // A canonical key prevents two simultaneous invites from implying acceptance.
     @PostMapping("/api/connections")
-    @Transactional
+    @Transactional(isolation=Isolation.READ_COMMITTED)
     void change(Principal actor, @RequestBody Change input) {
         String me = actor.getName();
         Pair pair = Pair.of(me,input.peer);
@@ -56,6 +57,29 @@ class Connections {
             } catch (org.springframework.dao.DuplicateKeyException duplicate) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT);
             }
+        } else if ("remove".equals(input.action)) {
+            // Requests and proposals take a shared lock on this edge before using it.
+            if (db.queryForList("""
+                    SELECT member_a FROM member_connection WHERE member_a=? AND member_b=? AND accepted FOR UPDATE
+                    """,pair.a,pair.b).isEmpty())
+                throw new ResponseStatusException(HttpStatus.CONFLICT);
+            if (!db.queryForList("""
+                    SELECT 1 FROM referral_case
+                    WHERE ((referrer=? AND (candidate=? OR recipient=?))
+                        OR (referrer=? AND (candidate=? OR recipient=?)))
+                    AND stage IN ('requested','accepted','proposed','delivered','shortlisted')
+                    AND (deadline IS NULL OR deadline>?) LIMIT 1
+                    """,me,input.peer,input.peer,input.peer,me,me,System.currentTimeMillis()).isEmpty())
+                throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT);
+            db.update("DELETE FROM member_connection WHERE member_a=? AND member_b=?",pair.a,pair.b);
+            return;
+        } else if ("cancel".equals(input.action)) {
+            if (db.update("""
+                    DELETE FROM member_connection WHERE member_a=? AND member_b=? AND sender=?
+                    AND NOT accepted AND expires_ms>?
+                    """,pair.a,pair.b,me,now)!=1)
+                throw new ResponseStatusException(HttpStatus.CONFLICT);
+            return;
         } else {
             String sql = switch (String.valueOf(input.action)) {
                 case "accept" -> "UPDATE member_connection SET accepted=true";

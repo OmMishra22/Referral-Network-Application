@@ -45,7 +45,7 @@ class NetworkIT {
 
     ResultActions action(String who, long id, String action) throws Exception {
         return send(who,"referrals/act","""
-            {"id":%d,"action":"%s","recipient":"cam_test","vouch":"We delivered a Java project together."}
+            {"id":%d,"action":"%s","recipient":"cam_test","email":"alice@example.test","vouch":"We delivered a Java project together."}
             """.formatted(id,action));
     }
 
@@ -53,6 +53,7 @@ class NetworkIT {
         for (String key : new String[]{"alice_test","ben_test","cam_test","eve_test"})
             db.update("INSERT INTO sample_profile(username,display_name) VALUES (?,?)",key,key);
         db.update("INSERT INTO demo_hr_membership VALUES ('cam_test',1)");
+        db.update("INSERT INTO career_profile(username,email,mobile) VALUES ('alice_test','old@example.test','5551234567')");
         byte[] pdf="%PDF-1.7\nTest\n%%EOF".getBytes();
         send("alice_test","me/resume","{\"data\":\"bm90cGRm\"}").andExpect(status().isBadRequest());
         send("alice_test","me/resume","{\"data\":\""+java.util.Base64.getEncoder().encodeToString(pdf)+"\"}")
@@ -81,7 +82,17 @@ class NetworkIT {
         mvc.perform(get(document).with(user("ben_test").roles("PROFESSIONAL"))).andExpect(status().isNotFound());
         db.update("UPDATE member_resume SET document='replaced' WHERE username='alice_test'");
         action("ben_test",id,"approve").andExpect(status().isForbidden());
+        action("alice_test",id,"approve").andExpect(status().isPreconditionFailed());
+        db.update("UPDATE career_profile SET email='alice@example.test' WHERE username='alice_test'");
+        connection("ben_test","cam_test","remove").andExpect(status().is(422));
+        connection("alice_test","ben_test","remove").andExpect(status().is(422));
         action("alice_test",id,"approve").andExpect(status().isOk());
+        db.update("UPDATE career_profile SET email='later@example.test' WHERE username='alice_test'");
+        mvc.perform(get("/api/network").with(user("ben_test").roles("PROFESSIONAL")))
+            .andExpect(jsonPath("$.cases[0].contactEmail").doesNotExist());
+        mvc.perform(get("/api/network").with(user("cam_test").roles("HR")))
+            .andExpect(jsonPath("$.cases[0].contactEmail").value("alice@example.test"))
+            .andExpect(jsonPath("$.cases[0].mobile").doesNotExist());
         mvc.perform(get(document).with(user("cam_test").roles("HR"))).andExpect(content().bytes(pdf));
         mvc.perform(get("/api/notifications").with(user("cam_test").roles("HR")))
             .andExpect(jsonPath("$.items[0].title").value("A referral is ready for HR review"))
@@ -120,6 +131,7 @@ class NetworkIT {
         action("alice_test",id,"remind").andExpect(status().isConflict());
         db.update("UPDATE referral_case SET deadline=1 WHERE id=?",id);
         action("ben_test",id,"propose").andExpect(status().isGone());
+        action("alice_test",id,"withdraw").andExpect(status().isGone());
         mvc.perform(get("/api/network").with(user("ben_test").roles("PROFESSIONAL"))).andExpect(jsonPath("$.cases").isEmpty());
     }
 
@@ -136,8 +148,28 @@ class NetworkIT {
         send("alice_test","referrals",request).andExpect(status().isOk());
         mvc.perform(get("/api/network").with(user("ben_test").roles("PROFESSIONAL")))
             .andExpect(jsonPath("$.cases[0].title").value("Test Developer"));
+        send("alice_test","referrals","""
+            {"referrer":"ben_test","company":1,"title":"  TEST   developer "}
+            """).andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("duplicate_request"));
+        send("ben_test","network","{\"candidate\":\"TEST DEVELOPER\"}").andExpect(jsonPath("$.cases").isEmpty());
+        send("ben_test","network","{\"candidate\":\"ALICE\"}").andExpect(jsonPath("$.cases[0].candidateName").value("alice_test"));
         db.update("UPDATE job_role SET is_open=false WHERE id=?",job);
         send("alice_test","referrals",request).andExpect(status().isBadRequest());
+    }
+
+    @Test void nameFilterPrecedesPaginationAndPreservesAccess() throws Exception {
+        for (String key : new String[]{"alice_test","ben_test","eve_test"})
+            db.update("INSERT INTO sample_profile(username,display_name) VALUES (?,?)",key,key);
+        for (int i=0;i<51;i++) {
+            db.update("""
+                INSERT INTO referral_case(candidate,candidate_name,referrer,company_id,title,stage)
+                VALUES ('alice_test',?,'ben_test',1,'Engineer','declined')
+                """,i==0 ? "Earlier Name" : "New Name");
+        }
+        String filter="{\"candidate\":\"earlier\"}";
+        send("ben_test","network",filter).andExpect(jsonPath("$.cases.length()").value(1))
+            .andExpect(jsonPath("$.cases[0].candidateName").value("Earlier Name"));
+        send("eve_test","network",filter).andExpect(jsonPath("$.cases").isEmpty());
     }
 
     @Test void requestsUseSlotsAndDeclineReleasesOne() throws Exception {
@@ -147,10 +179,59 @@ class NetworkIT {
         String request = """
             {"referrer":"ben_test","company":1,"title":"Developer"}
             """;
-        for (int i=0;i<5;i++) send("alice_test","referrals",request).andExpect(status().isOk());
+        for (int i=0;i<5;i++) send("alice_test","referrals",request.replace("Developer","Developer "+i)).andExpect(status().isOk());
         send("alice_test","referrals",request).andExpect(status().isTooManyRequests());
         long id=db.queryForObject("SELECT MAX(id) FROM referral_case WHERE candidate='alice_test'",Long.class);
         action("ben_test",id,"decline").andExpect(status().isOk());
+        action("alice_test",id,"withdraw").andExpect(status().isConflict());
         send("alice_test","referrals",request).andExpect(status().isOk());
+    }
+
+    ResultActions connection(String who,String peer,String action) throws Exception {
+        return send(who,"connections","""
+            {"peer":"%s","action":"%s"}
+            """.formatted(peer,action));
+    }
+
+    @Test void onlySenderCancelsAndEitherSideCanDisconnect() throws Exception {
+        for (String key : new String[]{"alice_test","ben_test"})
+            db.update("INSERT INTO sample_profile(username,display_name) VALUES (?,?)",key,key);
+        connection("alice_test","ben_test","invite").andExpect(status().isOk());
+        connection("alice_test","ben_test","invite").andExpect(status().isConflict());
+        connection("ben_test","alice_test","cancel").andExpect(status().isConflict());
+        connection("alice_test","ben_test","cancel").andExpect(status().isOk());
+        connection("ben_test","alice_test","accept").andExpect(status().isConflict());
+        connect("alice_test","ben_test");
+        connection("alice_test","ben_test","cancel").andExpect(status().isConflict());
+        connection("ben_test","alice_test","remove").andExpect(status().isOk());
+        connect("alice_test","ben_test");
+        connection("alice_test","ben_test","remove").andExpect(status().isOk());
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings={"reject","close"})
+    void finalDecisionPreservesReservationAndHistory(String decision) throws Exception {
+        for (String key : new String[]{"alice_test","ben_test","cam_test"})
+            db.update("INSERT INTO sample_profile(username,display_name) VALUES (?,?)",key,key);
+        db.update("INSERT INTO demo_hr_membership VALUES ('cam_test',1)");
+        db.update("INSERT INTO career_profile(username,email) VALUES ('alice_test','alice@example.test')");
+        connect("alice_test","ben_test");
+        connect("ben_test","cam_test");
+        String request = """
+            {"referrer":"ben_test","company":1,"title":"Developer"}
+            """;
+        send("alice_test","referrals",request).andExpect(status().isOk());
+        long id=db.queryForObject("SELECT MAX(id) FROM referral_case WHERE candidate='alice_test'",Long.class);
+        action("ben_test",id,"accept").andExpect(status().isOk());
+        action("ben_test",id,"propose").andExpect(status().isOk());
+        action("alice_test",id,"approve").andExpect(status().isOk());
+        if (decision.equals("close")) action("cam_test",id,"shortlist").andExpect(status().isOk());
+        connection("cam_test","ben_test","remove").andExpect(status().is(422));
+        action("cam_test",id,decision).andExpect(status().isOk());
+        connection("cam_test","ben_test","remove").andExpect(status().isOk());
+        action("alice_test",id,"withdraw").andExpect(status().isConflict());
+        send("alice_test","referrals",request).andExpect(status().isConflict());
+        mvc.perform(get("/api/network").with(user("cam_test").roles("HR")))
+            .andExpect(jsonPath("$.cases[0].stage").value(decision.equals("close")?"closed":"rejected"));
     }
 }
