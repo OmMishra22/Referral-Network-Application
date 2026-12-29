@@ -40,7 +40,7 @@ export default function Career({csrf,hr}:{csrf:string;hr:boolean}) {
   }
   return <article className="card block-panel member-tools">
     <div className="between"><h2>Career profile</h2><GraduationCap className="success"/></div>
-    <p className="hint mt-2">Only the named HR recipient receives your email when you approve a referral. Other career fields stay private.</p>
+    <p className="hint mt-2">Only the named HR recipient receives your email when you approve a referral. New referral requests include a copy of your professional details. Mobile stays private.</p>
     {!hr && data?.company && <p className="panel-note mt-3">HR access requested · {data.company === 1 ? 'Maple Studio' : 'Cedar Works'}. Sign in again after approval.</p>}
     {data && <details className="mt-4">
       <summary className="cursor-pointer success font-semibold">Contact, experience &amp; preferences</summary>

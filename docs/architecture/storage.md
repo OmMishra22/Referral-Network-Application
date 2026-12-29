@@ -32,11 +32,12 @@ bytes are readable by database operators. Restrict database and backup access.
    A later replacement leaves the selected copy intact.
 3. The owner can download the original through GET /api/me/resume. For a
    case, the browser adds ?referral=ID. Every retrieval checks the session
-   and case. The candidate or the named HR recipient after delivery with
-   matching company membership can download. Referrers cannot. No public
+   and case. The owner, the named HR recipient after delivery with matching company
+   membership, and authorized referrers on V12 shared requests can download.
+   Referrer 2 requires a recorded handoff. Older requests keep HR-only sharing. No public
    file URL or email attachment is created. The browser revokes its temporary
    download URL. A local download remains on the recipient's device.
-4. Active withdrawal clears the approved email and removes the case PDF.
+4. Active withdrawal clears the career snapshot and approved email and removes the case PDF.
    Other terminal cases retain stored copies. Agree retention and erasure
    periods before accepting real documents. Existing deliveries have no
    approved email unless captured under V11.

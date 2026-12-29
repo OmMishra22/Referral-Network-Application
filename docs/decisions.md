@@ -209,3 +209,25 @@ The owner chose a snapshot of the displayed career email at approval. Only
 the selected HR member at the relevant company can read the copy. Later
 profile changes and existing deliveries are deliberately isolated. No mobile
 field is shared. The copy adds retention obligations before public launch.
+
+## D21 · Professional participation, discovery and consent
+
+The owner chose optional advance consent per application or approval at
+each handoff (default). Limit advance consent to one optional connected
+second referrer and one authorized HR member at the target company. The
+owner requested application details and the selected résumé for everyone
+reviewing the case. Share a snapshot of professional fields, the note and
+optional PDF with Referrer 1 on submission and Referrer 2 on authorization.
+Keep the D20 contact boundary. HR gets the approved address and mobile is
+excluded. Free text and PDFs may themselves contain contact information.
+Existing requests retain their original scope.
+
+Referrer 2 consumes a slot on acceptance. Both referrers have the six-month
+reverse restriction from delivery. Use the existing three-day invitation,
+five-day approval and ten-day pending work windows. Preserve Referrer 1's
+vouch. Only participants who received a case get a generic withdrawal
+notice with no case ID. Remove the shared snapshot on withdrawal.
+
+The owner approved signed-in suggestions with name and username, a dedicated
+fictional judge database, a temporary private Cloud test installation and
+checked integration into main. Keep Vercel account calls gated. No paid host.

@@ -229,3 +229,15 @@ Kafka as a future option. No infrastructure or dependency change.
 Used Java 21, MySQL 8.4, Node 24 and Chromium. The first browser assertion for
 email matched both the invitation link and HR link. Scoping it to the case
 dialog verified the intended disclosure. See the evidence pack for results.
+
+## P12 · Routing and release
+
+Codex reproduced missing withdrawal notifications and missing reviewer
+access, implemented bounded two-hop consent, and added directory pagination,
+a dedicated Profile and Inbox filters. Legacy requests initially returned
+400 because new primitive flags were absent. Nullable flags now opt in only
+on explicit true. Validated role access with MySQL and separate Chromium
+sessions. Mailpit captured generic withdrawal messages. A Compose project
+name inherited from local tooling collided with the judge port during setup.
+Using an explicit judge project isolated the service. No live credentials
+or personal preview URL are committed.

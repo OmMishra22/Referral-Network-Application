@@ -1,6 +1,8 @@
 # Referral Network
 
-**Local member pilot · HR approvals, referral Inbox and Mailpit**
+**Member pilot · direct and two-hop referrals, per-application consent and Mailpit**
+
+[Start an isolated judge demo with four connected accounts](docs/judge.md)
 
 [Run the Windows / IntelliJ test with three accounts](docs/member-pilot.md).
 For the first admin, follow the [one-time setup](docs/member-pilot.md#update-an-existing-local-build).
@@ -10,11 +12,11 @@ and Google credentials are still needed for the private cloud pilot.
 
 | What you can try | Where the data goes |
 |---|---|
-| Sign in as Professional or HR, edit a profile, post a role as HR, review completed tasks | Spring Boot and MySQL store synthetic account activity. |
+| Sign in as Professional or HR, edit a profile, connect, route real pilot requests, post roles and review tasks | Spring Boot and MySQL store synthetic account activity. |
 | Explore referral decisions, consent, handoffs, withdrawal and reporting | The walkthrough runs in one browser tab with fictional examples. It sends no real applications or invitations. |
 
 There are two account types. A professional can apply for one job, vouch for
-someone else or help connect them with HR. Intermediary routing is still a walkthrough. Use fictional data only.
+someone else or help connect them with HR. Referrer 1 and Referrer 2 are positions within a case. Use fictional data only.
 
 ## Try the dashboard
 

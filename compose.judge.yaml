@@ -1,0 +1,18 @@
+name: referral-judge
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: referral_judge
+      MYSQL_USER: referral
+      MYSQL_PASSWORD: ${SPRING_DATASOURCE_PASSWORD:?Set the judge database password}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set the judge MySQL root password}
+    ports:
+      - "127.0.0.1:3315:3306"
+    tmpfs:
+      - /var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -h127.0.0.1 -u$$MYSQL_USER $$MYSQL_DATABASE -e 'SELECT 1'"]
+      interval: 3s
+      timeout: 5s
+      retries: 30

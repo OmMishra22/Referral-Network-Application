@@ -126,3 +126,19 @@ was reported by GitHub for the walkthrough only.
   address before approval, recipient-only contact and no withdrawal after
   rejection. These were local checks. Production traffic, Windows and live
   external delivery were outside this run.
+
+## P12 · Isolated judge flow and multi-party authorization
+
+- [NetworkIT](../../src/test/java/com/referralnetwork/identity/NetworkIT.java)
+  initially found an old connection notice in place of a withdrawal. Additional
+  tests reproduced missing discovery and professional PDF access. Final tests
+  cover both consent modes, no premature access, slot timing, blocked reverse
+  requests, restricted email, immutable snapshots and revocation.
+- MySQL 8.4 and Java 21, Maven clean verify with *Test and *IT passed 32 tests.
+  Node 24 frontend tests passed 23. Production TypeScript and Vite build passed.
+- Four separate 360 px Chromium sessions completed stepwise and advance
+  two-hop delivery followed by withdrawal. Profile edits, navigation and
+  prefix suggestions were exercised. A direct withdrawal produced two
+  generic Mailpit messages. An ineligible domain was skipped.
+- [Reproduce with the isolated judge setup](../judge.md). No public backend
+  deployment, production load test or native Windows run is claimed.

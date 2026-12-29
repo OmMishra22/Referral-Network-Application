@@ -61,7 +61,7 @@ class LocalMail {
         message.setFrom("referrals@example.test");
         message.setTo(address);
         message.setSubject("Referral Network · "+n.kind.title);
-        message.setText(verify ? "Your test code is "+details.getFirst().get("code")+". It expires in 10 minutes."
+        message.setText(n.kind==Notices.Kind.WITHDRAWN ? n.kind.title : verify ? "Your test code is "+details.getFirst().get("code")+". It expires in 10 minutes."
             : n.kind.title+"\n\nSign in and open "+n.kind.destination+" for details.\nLocal test message.");
         try {
             smtp.send(message);
