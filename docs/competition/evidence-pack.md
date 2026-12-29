@@ -142,3 +142,18 @@ was reported by GitHub for the walkthrough only.
   generic Mailpit messages. An ineligible domain was skipped.
 - [Reproduce with the isolated judge setup](../judge.md). No public backend
   deployment, production load test or native Windows run is claimed.
+
+## P13 · Recruitment desk and access regression
+
+- Java 21, MySQL 8.4, Maven `-Dtest=*Test,*IT clean verify` passed 38 tests.
+  NetworkIT checks first and second decline, HR rejection and close,
+  denial of previously available PDF downloads, timeline permissions,
+  owner-specific ordering, ties and recruitment transitions.
+- Node 24, `npm --prefix frontend test` passed 25 tests. The frontend
+  build (including TypeScript) and offline walkthrough build succeeded.
+- Local hosted proxy smoke passed signup, login, profile, HR denial and
+  logout. Chromium at 360 px with reduced motion exercised a synthetic
+  delivery, priority 5, overdue filter, screening, interview, offer, hire,
+  candidate history and removal from the referrer's list.
+- [Reproduce locally](../member-pilot.md#try-the-hiring-desk). No historical
+  backfill, calendar integration or live external API verification claimed.

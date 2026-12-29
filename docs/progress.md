@@ -34,15 +34,15 @@ Only Vercel is connected. Verify an approved zero-cost host, persistent MySQL,
 Google OAuth credentials and private proxy access before real onboarding.
 P10 adds separate administration, gated HR review and grants, a private bell,
 local Mailpit delivery and the shared demo/member Inbox. See the
-[Windows pilot setup](member-pilot.md). Next implement the intermediary
-handoff and private HR ordering. Configure external infrastructure separately.
+[Windows pilot setup](member-pilot.md).
+Configure external infrastructure separately.
 
 P11 resolves active-only withdrawal, duplicate requests, approved email,
 connection cancellation and removal, searchable dropdowns and candidate
 discovery. Back up before V11. Existing deliveries retain their original
 consent scope. [Data and scaling](architecture/storage.md) describes the
-local pilot. Kafka remains a design option. Next implement the intermediary
-handoff. For rollback, stop writes and restore the pre-V11 backup with its
+local pilot. Kafka remains a design option.
+For rollback, stop writes and restore the pre-V11 backup with its
 matching build in isolation. Earlier builds lack the withdrawal fix.
 
 P12 implements D21. Use [the judge guide](judge.md) or [the persistent pilot](member-pilot.md).
@@ -50,3 +50,8 @@ Back up before V12. Earlier builds do not understand new stages, so stop
 writes and restore a matching pre-V12 backup in isolation for rollback.
 The public walkthrough uses simulated transitions. The signed-in flow uses
 Spring and MySQL. Mailpit is a separate local Compose and Spring opt-in.
+
+P13 adds the [HR hiring desk](member-pilot.md#try-the-hiring-desk) and timeline.
+Back up before V13. For rollback stop writes and restore a matching pre-V13
+backup in isolation. Earlier builds retain the referrer access defect.
+Next test deadline enforcement under concurrent decisions and plan reminders.

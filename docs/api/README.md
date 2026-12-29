@@ -165,3 +165,20 @@ never discloses the code.
 - Withdrawal revokes linked notices, deletes the document copy and sends
   unlinked notices to prior reviewers only. Bell items include delivery
   (OFF, PENDING, SKIPPED, FAILED or SENT).
+
+## Hiring desk (V13)
+
+- GET /api/referrals/history accepts referral and an optional exclusive
+  before event ID. The newest 20 actions appear first. A case outside the
+  caller's authorization returns 404. Earlier cases may have an empty list.
+- POST /api/referrals/act supports screen, interview (future epoch milliseconds
+  in at), offer and hire alongside the original commands. Repeating interview
+  reschedules it. Invalid transitions and failed commands create no history.
+- Only HR can POST to /api/hr/queue with search, filter, zero-based page and
+  local day start and end in epoch milliseconds. Returns up to 50 active
+  delivered applications, more and counts across the search. Filters include
+  all, due, today, held and active review stages.
+- POST /api/hr/priority takes an active case id and priority 1–5. The server
+  determines the final referrer and owner. POST /api/hr/follow-up takes id
+  and at in epoch milliseconds. Use null to mark complete. Both require
+  current HR membership at the company and ownership of the delivered case.

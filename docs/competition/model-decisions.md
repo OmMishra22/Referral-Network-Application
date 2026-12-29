@@ -15,6 +15,7 @@
 | P10 · HR approvals and Inbox | GPT-6 (Codex) | Medium | Source — last owner-confirmed setting in this session. Role isolation and event delivery need negative access tests and browser checks. Validation — 24 Java and 22 frontend tests, packaged Chromium flows, private proxy and Mailpit checks. |
 | P11 · Referral integrity | GPT-6 (Codex) | Medium | Source — owner-confirmed UI selection in this session. Consent and concurrent writes need focused database and UI checks. Validation — 28 Java and 22 frontend tests, concurrent submissions and mobile browser checks. |
 | P12 · Routing and release | GPT-6 (Codex) | Medium | Source — last owner-confirmed UI setting in this session. Multi-party consent and release scope require negative tests and isolated browser checks. Validation — 32 Java and 23 frontend tests, four-session browser exercise and local Mailpit capture. |
+| P13 · Recruitment desk | GPT-6 (Codex) | Medium | Source — latest owner-confirmed UI selection. Access revocation and private ordering require cross-account regression tests. Validation — 38 Java and 25 frontend tests passed, plus local proxy and 360 px hiring checks. |
 
 For later entries record the visible model and effort, task risk, alternatives, why the
 selection fit, any switch and its observed impact. Use the [activity log](codex-usage.md)
