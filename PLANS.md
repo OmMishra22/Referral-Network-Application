@@ -75,3 +75,10 @@ Use the [hiring desk](docs/member-pilot.md#try-the-hiring-desk) for daily work.
 Verify terminal denial through both case reads and previously issued PDF URLs.
 Next cover deadline processing, reminder delivery and concurrent expiry versus
 action. Keep private hosting gated on a persistent API and database.
+
+## P14 · Trusted referrals
+
+Prioritize the handoff from someone the candidate knows, consent at each
+disclosure, timely candidate tasks and privacy after a decision. Keep broad
+recruitment software features behind this work. Review access abuse, PDF
+safety and [real-data readiness](docs/security.md) before inviting real users.

@@ -1,6 +1,7 @@
 import { timingSafeEqual } from 'node:crypto'
 
 const routes = new Map([
+  ['invitations',['POST']],
   ['session', ['GET']], ['login', ['POST']], ['register', ['POST']], ['logout', ['POST']],
   ['me/profile', ['GET', 'PUT']], ['me/completions', ['GET']], ['companies/1/roles', ['GET','POST']],
   ['me/email', ['GET','POST']], ['me/email/confirm', ['POST']],

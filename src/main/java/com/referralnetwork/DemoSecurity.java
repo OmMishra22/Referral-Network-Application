@@ -63,8 +63,9 @@ class DemoSecurity {
     }
 
     @Bean
-    SecurityFilterChain demo(HttpSecurity http, JdbcClient db, ObjectProvider<GoogleAccounts> identities,
+    SecurityFilterChain demo(HttpSecurity http, JdbcClient db, ObjectProvider<GoogleAccounts> identities, ObjectProvider<com.referralnetwork.identity.Attempts> attempts,
                              @Value("${PILOT_PUBLIC_ORIGIN:}") String origin) throws Exception {
+        attempts.ifAvailable(a->http.addFilterBefore(a.filter(),org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter.class));
         GoogleAccounts google = identities.getIfAvailable();
         if (google != null) {
             http.oauth2Login(oauth -> oauth.loginPage("/login")
@@ -101,6 +102,7 @@ class DemoSecurity {
                         .requestMatchers(HttpMethod.GET, "/", "/login", "/index.html", "/assets/**",
                                 "/health", "/api/session").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/register", "/api/recover").permitAll()
+                        .requestMatchers("/api/invitations").hasRole("PROFESSIONAL")
                         .requestMatchers("/api/hr/queue","/api/hr/priority","/api/hr/follow-up").hasRole("HR")
                         .requestMatchers("/api/admin/request").hasAuthority("REVIEW_HR")
                         .requestMatchers("/api/admin/account").hasAuthority("MANAGE_ADMINS")

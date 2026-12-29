@@ -27,8 +27,8 @@ class Connections {
         this.completions = completions;
     }
 
-    record Contact(String peer, String name, String headline, Long company, String status) {}
-    record Change(String peer, String action) {}
+    record Contact(String peer, String name, String headline, Long company, String status, Integer priority) {}
+    record Change(String peer, String action, Integer priority) {}
     record Pair(String a, String b) {
         static Pair of(String user, String peer) {
             if (peer == null || !peer.matches("[a-z][a-z0-9_-]{2,49}") || user.equals(peer)
@@ -64,6 +64,21 @@ class Connections {
         String me = actor.getName();
         Pair pair = Pair.of(me,input.peer);
         long now = System.currentTimeMillis();
+        boolean editing="priority".equals(input.action);
+        if (editing || input.priority!=null) {
+            Referrals.require(editing || "accept".equals(input.action),HttpStatus.BAD_REQUEST);
+            Referrals.require(input.priority!=null && input.priority>=1 && input.priority<=5,HttpStatus.BAD_REQUEST);
+            Referrals.require(!db.queryForList("""
+                SELECT username FROM demo_hr_membership WHERE username=?
+                  AND NOT EXISTS(SELECT 1 FROM demo_hr_membership WHERE username=?) FOR SHARE
+                """,me,input.peer).isEmpty(),HttpStatus.FORBIDDEN);
+            if (editing) requireAccepted(me,input.peer);
+            db.update("""
+                INSERT INTO hr_referrer_priority(owner_name,source_username,priority)
+                VALUES (?,?,?) AS incoming ON DUPLICATE KEY UPDATE priority=incoming.priority
+                """,me,input.peer,input.priority);
+            if (editing) return;
+        }
         if ("invite".equals(input.action)) {
             if (db.queryForList("SELECT username FROM sample_profile WHERE username=? FOR UPDATE",
                     String.class,input.peer).stream().noneMatch(input.peer::equals))
@@ -130,13 +145,16 @@ class Connections {
     List<Contact> contacts(String me, int offset) {
         return db.query("""
             SELECT p.username,p.display_name,p.headline,h.company_id,
-              IF(c.accepted,'accepted',IF(c.sender=?,'sent','incoming')) AS state
+              IF(c.accepted,'accepted',IF(c.sender=?,'sent','incoming')) AS state,
+              IF(h.username IS NULL AND EXISTS(SELECT 1 FROM demo_hr_membership WHERE username=?),
+                COALESCE(pr.priority,3),NULL)
             FROM member_connection c
             JOIN sample_profile p ON p.username=IF(c.member_a=?,c.member_b,c.member_a)
             LEFT JOIN demo_hr_membership h ON h.username=p.username
+            LEFT JOIN hr_referrer_priority pr ON pr.owner_name=? AND pr.source_username=p.username
             WHERE (c.member_a=? OR c.member_b=?) AND (c.accepted OR c.expires_ms>?)
             ORDER BY c.accepted, c.expires_ms DESC,p.username LIMIT 50 OFFSET ?
             """,(rs,i) -> new Contact(rs.getString(1),rs.getString(2),rs.getString(3),
-                rs.getObject(4,Long.class),rs.getString(5)),me,me,me,me,System.currentTimeMillis(),offset);
+                rs.getObject(4,Long.class),rs.getString(5),rs.getObject(6,Integer.class)),me,me,me,me,me,me,System.currentTimeMillis(),offset);
     }
 }

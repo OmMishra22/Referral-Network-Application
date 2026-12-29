@@ -9,6 +9,11 @@ import { Hiring, Professional } from './Workspace'
 import './styles.css'
 
 const standalone = import.meta.env.MODE === 'walkthrough'
+const invite=location.hash.match(/^#referrer=([a-f0-9-]{36})$/)
+if(!standalone && invite){
+  sessionStorage.setItem('referrerInvite',invite[1])
+  history.replaceState(null,'','/login#signup')
+}
 const Admin = lazy(()=>import('./Admin'))
 const Dashboard = lazy(() => import('./Dashboard'))
 
@@ -54,6 +59,7 @@ function App() {
     setBusy(true)
     try {
       await logout(user.csrf)
+      sessionStorage.removeItem('referrerInvite')
       location.replace('/login')
     } catch {
       setError('Sign-out could not be confirmed. Reload to check your session.')

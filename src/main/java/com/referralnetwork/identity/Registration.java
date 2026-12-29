@@ -1,6 +1,6 @@
 package com.referralnetwork.identity;
 
-import jakarta.validation.Valid;
+import jakarta.validation.Validator;
 import jakarta.validation.constraints.*;
 import java.nio.charset.StandardCharsets;
 import org.springframework.context.annotation.Profile;
@@ -26,8 +26,12 @@ class Registration {
     private final PasswordEncoder encoder;
 
     private final Notices notices;
+    private final Attempts attempts;
+    private final Validator validator;
 
-    Registration(JdbcClient db, PasswordEncoder encoder, Notices notices) {
+    Registration(JdbcClient db, PasswordEncoder encoder, Notices notices,Attempts attempts,Validator validator) {
+        this.validator=validator;
+        this.attempts=attempts;
         this.notices=notices;
         this.db = db;
         this.encoder = encoder;
@@ -36,7 +40,9 @@ class Registration {
     @PostMapping("/api/register")
     @ResponseStatus(HttpStatus.CREATED)
     @Transactional
-    Recovery register(@Valid @RequestBody Credentials input) {
+    Recovery register(@RequestBody Credentials input,jakarta.servlet.http.HttpServletRequest request) {
+        if(!attempts.account(request,input.username())) throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS);
+        if(!validator.validate(input).isEmpty()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         String name = input.username();
         String password = input.password();
         if (("HR".equals(input.role()) && (input.company()==null || input.company()<1 || input.company()>2))
@@ -74,7 +80,8 @@ class Registration {
 
     @PostMapping("/api/recover")
     @Transactional
-    Recovery recover(@RequestBody Reset input) {
+    Recovery recover(@RequestBody Reset input,jakarta.servlet.http.HttpServletRequest request) {
+        if(!attempts.account(request,input.username())) throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS);
         if (invalid(input.password) || input.username==null || !input.username.matches("[a-z][a-z0-9_]{2,31}")
                 || input.code==null || !input.code.matches("[a-f0-9-]{36}"))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
@@ -91,7 +98,8 @@ class Registration {
 
     @PostMapping("/api/me/recovery")
     @Transactional
-    Recovery replace(java.security.Principal actor,@RequestBody Reset input) {
+    Recovery replace(java.security.Principal actor,@RequestBody Reset input,jakarta.servlet.http.HttpServletRequest request) {
+        if(!attempts.account(request,actor.getName())) throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS);
         String hash=db.sql("SELECT password_hash FROM member_account WHERE username=? FOR UPDATE")
             .param(actor.getName()).query(String.class).optional().orElse(null);
         if (hash==null || invalid(input.password) || !encoder.matches(input.password,hash))

@@ -9,6 +9,7 @@ the data. Removing the volume destroys it. Use fictional data only.
 | Data | MySQL tables |
 |---|---|
 | Usernames, salted password and recovery hashes | member_account |
+| Attempt windows and referrer invitations | auth_window, referrer_invite |
 | Google identity mapping | google_identity |
 | Admin credentials, grants and actions | pilot_admin, admin_audit |
 | Profile, contact details, HR requests and approvals | sample_profile, career_profile, demo_hr_membership |
@@ -25,14 +26,14 @@ bytes are readable by database operators. Restrict database and backup access.
 
 1. The [browser](../../frontend/src/Documents.tsx) sends a base64 upload.
    [Spring](../../src/main/java/com/referralnetwork/identity/Resumes.java)
-   checks size (2 MiB), header and trailer. MySQL stores decoded bytes as a
+   checks size (2 MiB), header and trailer, then requires a clean local ClamAV response. MySQL stores decoded bytes as a
    MEDIUMBLOB in member_resume with an owner and revision.
 2. Selecting that résumé copies the revision into referral_resume when the
    case is requested. An upload change before submission fails the request.
    A later replacement leaves the selected copy intact.
 3. The owner can download the original through GET /api/me/resume. For a
    case, the browser adds ?referral=ID. Every retrieval checks the session
-   and case. The owner, the named HR recipient after delivery with matching company
+   and case before scanning the bytes again. The owner, the named HR recipient after delivery with matching company
    membership, and authorized referrers on active V12 shared requests can download.
    Referrer 2 requires a recorded handoff. Older requests keep HR-only sharing. No public
    file URL or email attachment is created. The browser revokes its temporary
@@ -44,8 +45,8 @@ bytes are readable by database operators. Restrict database and backup access.
 
 ## Product launch path
 
-- Before real onboarding, verify employers and email ownership, add rate limits,
-  malware quarantine and scanning, TLS, encryption at rest, access auditing,
+- Before real onboarding, verify employers and email ownership, validate proxy limits,
+  scanner freshness, quarantine policy, TLS, encryption at rest, access auditing,
   retention rules, restore drills and monitored backups. Isolate test services.
 - Keep transactional decisions in MySQL. Use managed MySQL with point-in-time
   recovery. Move PDFs to private, versioned object storage with immutable

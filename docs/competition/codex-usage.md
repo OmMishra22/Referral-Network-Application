@@ -250,3 +250,13 @@ stage list to reviewer reads, files, history and open-case accounting.
 Added a separate authenticated HR queue and private tools, then tested the
 candidate view after hiring. See D22–D23 for the owner decisions and
 [the evidence](evidence-pack.md) for verification and limitations.
+
+## P14 · Referral trust
+
+The first candidate test reproduced Waiting instead of Needs you. Changed
+ordering before pagination and added a scheduled interview task. Exercised
+the invitation across two browser sessions and HR settings at acceptance
+and after connection. Verified the single-use link cannot substitute for
+candidate approval. Added persisted abuse controls, local PDF scanning and
+role-specific tests. The cloud scanner ran with bundled definitions after
+update failures. Official legal sources were unreachable from this network.

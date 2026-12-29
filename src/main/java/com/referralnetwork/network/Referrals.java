@@ -35,7 +35,7 @@ class Referrals {
 
     record Request(@NotBlank @Size(max=50) String referrer, long company, Long job,
                    @Size(max=100) String title, @Size(max=500) String link, @Size(max=600) String note,
-                   @Pattern(regexp="[0-9a-f-]{36}") String revision, Boolean share, Boolean advance,
+                   @Pattern(regexp="[0-9a-f-]{36}") String revision, Boolean share, Boolean advance, Long invitation,
                    @Size(max=254) String email) {}
     record Action(long id, @NotBlank String action, @Size(max=50) String recipient, @Size(max=600) String vouch,
                   @Size(max=254) String email, Long at) {}
@@ -95,9 +95,17 @@ class Referrals {
               ((stage IN %s AND (referrer=? OR (second_referrer=? AND second_shared_at IS NOT NULL)))
                OR (recipient=? AND delivered_at IS NOT NULL AND EXISTS
                (SELECT 1 FROM demo_hr_membership h WHERE h.username=r.recipient AND h.company_id=r.company_id)))))
-            ORDER BY id DESC LIMIT 50 OFFSET ?
-            """.formatted(CASE_FIELDS,Stages.ACTIVE_SQL),me,me,me,me,now,lane,lane,me,lane,me,lane,me,name,me,now,me,me,me,offset(page));
-        return Map.of("email",db.queryForList("SELECT email FROM career_profile WHERE username=?",String.class,me)
+            ORDER BY CASE WHEN candidate=? AND stage='interview' AND interview_ms>?
+              THEN interview_ms ELSE 9223372036854775807 END, id DESC LIMIT 50 OFFSET ?
+            """.formatted(CASE_FIELDS,Stages.ACTIVE_SQL),me,me,me,me,now,lane,lane,me,lane,me,lane,me,name,me,now,me,me,me,me,now,offset(page));
+        return Map.of("invitations",db.queryForList("""
+            SELECT i.id,i.title,i.company_id AS company,i.claimant,i.expires_ms AS expires,
+              p.display_name AS name,COALESCE(c.accepted,0) AS connected
+            FROM referrer_invite i LEFT JOIN sample_profile p ON p.username=i.claimant
+            LEFT JOIN member_connection c ON c.member_a=LEAST(i.owner_name,i.claimant)
+              AND c.member_b=GREATEST(i.owner_name,i.claimant)
+            WHERE i.owner_name=? AND i.expires_ms>? ORDER BY i.id DESC LIMIT 50
+            """,me,now),"email",db.queryForList("SELECT email FROM career_profile WHERE username=?",String.class,me)
                 .stream().findFirst().orElse(""),"resume",db.queryForList("SELECT revision FROM member_resume WHERE username=?",String.class,me)
                 .stream().findFirst().orElse(""),"username",me,"connections",edges.contacts(me,offset(people)),"cases",cases,
             "companies",db.queryForList("SELECT id,name FROM company ORDER BY id LIMIT 50"),
@@ -193,6 +201,12 @@ class Referrals {
         String title=input.job==null ? text(input.title) : listing(input.job,input.company);
         String link=text(input.link);
         require(!title.isBlank(),HttpStatus.BAD_REQUEST);
+        if (input.invitation!=null) {
+            require(Boolean.TRUE.equals(input.share) && db.update("""
+                DELETE FROM referrer_invite WHERE id=? AND owner_name=? AND claimant=?
+                  AND company_id=? AND title=? AND expires_ms>?
+                """,input.invitation,me,input.referrer,input.company,title,now)==1,HttpStatus.CONFLICT);
+        }
         slot(me,input.referrer,input.company,title,now);
         boolean advance=Boolean.TRUE.equals(input.advance);
         boolean share=Boolean.TRUE.equals(input.share);
@@ -368,13 +382,22 @@ class Referrals {
                         default -> "rejected";
                     };
                     transition(c,stage,null);
-                    if (!Stages.ACTIVE.contains(stage))
+                    if (!Stages.ACTIVE.contains(stage)) {
                         db.update("UPDATE referral_case SET follow_up_ms=NULL WHERE id=?",c.id);
+                        Kind result=switch(stage) {
+                            case "hired" -> Kind.HIRED;
+                            case "rejected" -> Kind.REJECTED;
+                            default -> Kind.CLOSED;
+                        };
+                        notices.add(c.referrer,result,null);
+                        if (c.secondVisible) notices.add(c.second,result,null);
+                    }
                 }
                 default -> throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
             }
             switch (input.action) {
                 case "approve","propose","delegate","approveSecond" -> { /* Notified in the transition. */ }
+                case "interview" -> notices.add(c.candidate,Kind.INTERVIEW,c.id);
                 case "remind" -> notices.add(c.referrer,Kind.REMINDER,c.id);
                 default -> notices.add(candidate ? c.referrer : c.candidate,Kind.UPDATE,c.id);
             }

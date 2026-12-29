@@ -81,7 +81,7 @@ export function InboxBoard({rows,now,query,setQuery,filter,setFilter,clear,setAc
       </article>
       <aside>
         <article className="dash-card dates">
-          <h2><CalendarDays size={19}/>Deadlines</h2>
+          <h2><CalendarDays size={19}/>Upcoming</h2>
           {upcoming.map(row => <button key={row.id} onClick={() => setActive(row.id)}>
             <span className="day">{new Date(row.attentionAt!).toLocaleString('en', {month:'short'})}
               <b>{new Date(row.attentionAt!).getDate()}</b></span>
@@ -89,7 +89,7 @@ export function InboxBoard({rows,now,query,setQuery,filter,setFilter,clear,setAc
               <small>{row.held ? 'Hold ends' : row.status} · {new Date(row.attentionAt!).toLocaleTimeString('en',{hour:'numeric',minute:'2-digit'})}</small></span>
             <ArrowUpRight size={16}/>
           </button>)}
-          {!upcoming.length && <p className="muted"><Clock3 size={18}/> No upcoming deadlines</p>}
+          {!upcoming.length && <p className="muted"><Clock3 size={18}/> No upcoming dates</p>}
         </article>
         {invite}
         <div className="privacy"><ShieldCheck size={22}/><p>{privacy}</p></div>

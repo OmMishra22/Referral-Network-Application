@@ -39,3 +39,11 @@ test('hiring steps send HR to the next action and close for everyone at hire',()
   assert.equal(view('maya',{stage:'hired'}).group,'Closed')
   assert.equal(view('alex',{stage:'hired'}).group,'Closed')
 })
+test('candidate sees the next scheduled interview under Needs you until it starts',()=>{
+  const meeting={stage:'interview',interviewAt:now+60000,deadline:null}
+  assert.equal(view('alex',meeting).group,'Action')
+  assert.equal(view('alex',meeting).attentionAt,meeting.interviewAt)
+  assert.equal(view('ben',meeting).group,'Waiting')
+  assert.equal(view('alex',{...meeting,interviewAt:now-1}).group,'Waiting')
+  assert.equal(view('alex',{...meeting,stage:'hired'}).group,'Closed')
+})

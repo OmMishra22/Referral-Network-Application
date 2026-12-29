@@ -16,6 +16,7 @@ $env:MYSQL_ROOT_PASSWORD = [guid]::NewGuid().ToString('N')
 $demo = Read-Host 'Choose a temporary demo password (15 to 72 ASCII characters)' -AsSecureString
 $env:JUDGE_PASSWORD = [System.Net.NetworkCredential]::new('', $demo).Password
 $env:SPRING_PROFILES_ACTIVE = "members,judge"
+docker compose up -d --wait clamav
 docker compose -p referral-judge -f compose.judge.yaml up -d --wait
 npm --prefix frontend ci
 npm --prefix frontend run build

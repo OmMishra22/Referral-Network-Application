@@ -39,7 +39,7 @@ test('OAuth callback keeps state and code on the private route and drops unrelat
 
 test('member commands only allow the required methods and limit large bodies to uploads', async () => {
   const ok = async () => new Response(null, {status:204})
-  for (const endpoint of ['connections','referrals','referrals/act','recover','me/career','me/resume']) {
+  for (const endpoint of ['connections','invitations','referrals','referrals/act','recover','me/career','me/resume']) {
     const req = { ...request(endpoint), method:'POST', body:{} }
     assert.equal((await proxy(req,config,ok)).status,204)
     assert.equal((await proxy({...req,method:'DELETE'},config,ok)).status,404)

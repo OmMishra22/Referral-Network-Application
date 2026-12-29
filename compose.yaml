@@ -16,6 +16,19 @@ services:
       timeout: 5s
       retries: 30
 
+  clamav:
+    image: clamav/clamav:stable
+    ports:
+      - "127.0.0.1:3310:3310"
+    volumes:
+      - definitions:/var/lib/clamav
+    healthcheck:
+      test: ["CMD", "clamdcheck.sh"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 90s
+
   mailpit:
     image: axllent/mailpit:v1.21.8
     profiles: ["mailpit"]
@@ -32,3 +45,4 @@ services:
 
 volumes:
   demo-db:
+  definitions:

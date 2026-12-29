@@ -38,20 +38,21 @@ export function memberRows(items:Referral[],companies:{id:number;name:string}[],
     const owner = c.candidate === me
     const hr = c.recipient === me
     const closed = ['declined','rejected','expired','withdrawn','closed','hired'].includes(c.stage)
-    const held = !closed && !!c.holdUntil && c.holdUntil > now
+    const meeting = owner && c.stage==='interview' && c.interviewAt && c.interviewAt>now ? c.interviewAt : null
+    const held = !meeting && !closed && !!c.holdUntil && c.holdUntil > now
     const commands: Record<string,string|false> = {
       handoff: owner && 'Approve Referrer 2', invited: c.second===me && 'Review request',
       routing: c.second===me && 'Choose HR',
       requested: reviewer && 'Review request', accepted: reviewer && 'Write a vouch',
       proposed: owner && 'Review consent', delivered: hr && 'Review application',
-      screening: hr && 'Screen candidate', interview: hr && 'Review interview', offer: hr && 'Review offer',
+      screening: hr && 'Screen candidate', interview: meeting ? 'Attend interview' : hr && 'Review interview', offer: hr && 'Review offer',
       shortlisted: hr && 'Review shortlist',
     }
     const action = commands[c.stage]
     const status = stageLabels[c.stage]
-    const detail = held ? 'On hold' : action && c.holdUntil ? 'Hold expired · decide now'
+    const detail = meeting ? 'Attend interview' : held ? 'On hold' : action && c.holdUntil ? 'Hold expired · decide now'
       : action || (c.stage === 'accepted' ? 'Waiting for vouch' : c.stage === 'proposed' ? 'Waiting for consent' : status)
-    const attentionAt = closed ? null : held ? Math.min(c.holdUntil!,c.deadline ?? Infinity) : c.deadline
+    const attentionAt = meeting ?? (closed ? null : held ? Math.min(c.holdUntil!,c.deadline ?? Infinity) : c.deadline)
     return {id:c.id,role:c.title,company:companies.find(x=>x.id===c.company)?.name ?? '',
       candidate:owner ? (c.candidateName || 'My application') : c.candidateName,group:closed ? 'Closed' : action && !held ? 'Action' : 'Waiting',
       detail,attentionAt,held:held && attentionAt===c.holdUntil,status}

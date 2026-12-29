@@ -9,6 +9,7 @@
 [Run the Windows / IntelliJ test with three accounts](docs/member-pilot.md).
 For the first admin, follow the [one-time setup](docs/member-pilot.md#update-an-existing-local-build).
 Sign in as `admin.owner` to review HR requests and delegate admin grants.
+Start ClamAV for PDF uploads and downloads with `docker compose up -d --wait clamav`. Back up MySQL before V14.
 Use `members,mailpit` for local test email, member notifications and referrals. Use fictional details only. A live backend, hosted MySQL
 and Google credentials are still needed for the private cloud pilot.
 
