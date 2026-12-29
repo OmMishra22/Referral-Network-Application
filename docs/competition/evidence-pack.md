@@ -157,3 +157,20 @@ was reported by GitHub for the walkthrough only.
   candidate history and removal from the referrer's list.
 - [Reproduce locally](../member-pilot.md#try-the-hiring-desk). No historical
   backfill, calendar integration or live external API verification claimed.
+
+## P14 · Trusted referral handoff
+
+- [Reproduce with separate browser profiles](../member-pilot.md#p14-testing).
+  At 360 px, Chromium exercised link creation, registration, sign-in,
+  claiming, connection review, final consent and receipt of the request.
+  Also verified private priority at acceptance and later editing, and
+  candidate interview visibility after rescheduling.
+- Real local ClamAV accepted a fictional PDF through the app on upload and
+  download. A separate INSTREAM probe detected the harmless EICAR signature.
+  NetworkIT simulates 422 and 503 scan results and verifies the previous
+  PDF revision remains intact. The network blocked signature refresh.
+  No claim of current definitions or legal clearance.
+- Final Java 21 and MySQL 8.4 run of Maven `-Dtest=*Test,*IT clean verify`
+  passed 44 tests. The hosted proxy smoke test passed locally.
+  `npm --prefix frontend test` passed 26 tests. TypeScript, production
+  and standalone walkthrough builds passed.

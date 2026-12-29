@@ -1,6 +1,6 @@
 import { useState, type SubmitEvent } from 'react'
 import { FileText } from 'lucide-react'
-import { post, request } from './api'
+import { ApiError, post, request } from './api'
 
 export async function download(id?:number) {
   try {
@@ -11,7 +11,7 @@ export async function download(id?:number) {
     link.download = 'resume.pdf'
     link.click()
     setTimeout(() => URL.revokeObjectURL(url),10000)
-  } catch { alert('This file is no longer available. Refresh to check access.') }
+  } catch (e) { alert(e instanceof ApiError && e.status===503 ? 'Scanner unavailable. Start ClamAV to download.' : e instanceof ApiError && e.status===422 ? 'ClamAV rejected this file.' : 'This file is no longer available. Refresh to check access.') }
 }
 
 export function Documents({csrf,data,refresh}:{csrf:string;data:{resume:string;username:string};refresh:()=>void}) {
@@ -39,7 +39,8 @@ export function Documents({csrf,data,refresh}:{csrf:string;data:{resume:string;u
       form.reset()
       refresh()
       setMessage('Private résumé saved.')
-    } catch { setError('Upload failed. Check the file and try again.') }
+    } catch (e) { setError(e instanceof ApiError && e.status===503 ? 'Scanner unavailable. Start ClamAV and retry. Your file was not saved.'
+      : e instanceof ApiError && e.status===422 ? 'ClamAV rejected this document.' : 'Upload failed. Check the file and try again.') }
     finally {setBusy(false)}
   }
   async function replace(e: SubmitEvent<HTMLFormElement>) {
@@ -51,12 +52,12 @@ export function Documents({csrf,data,refresh}:{csrf:string;data:{resume:string;u
       const response=await post('/me/recovery',csrf,JSON.stringify(Object.fromEntries(new FormData(form))))
       setCode((await response.json()).code)
       form.reset()
-    } catch {setError('Check your current password.')}
+    } catch (e) {setError(e instanceof ApiError && e.status===429 ? 'Too many attempts. Try again in 15 minutes.' : 'Check your current password.')}
     finally {setBusy(false)}
   }
   return <article className="card block-panel">
     <div className="between"><h2>Private résumé</h2><FileText className="success"/></div>
-    <p className="hint my-3">Test PDF only · 2 MiB maximum. Files aren’t scanned. Only attach a file you trust.</p>
+    <p className="hint my-3">Test PDF only · 2 MiB maximum. ClamAV scans uploads and downloads. Only attach a file you trust.</p>
     {data.resume && <button className="success mb-4" onClick={() => download()}>Download current résumé</button>}
     <form onSubmit={upload}>
       <input type="file" aria-label="Résumé PDF" name="resume" accept="application/pdf,.pdf" required/>

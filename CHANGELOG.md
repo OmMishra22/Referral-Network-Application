@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added confirmed referrer invitations, priority controls in HR connections, upcoming interview tasks, result-only notices, MySQL attempt limits and ClamAV checks.
+
 - Added an HR hiring desk with private priorities and follow-ups, interview scheduling, offers, hiring and a participant timeline. Referrers now lose case and PDF access at terminal decisions.
 - Added two-hop routing, scoped consent, shared application snapshots,
   generic withdrawal notices, delivery status, searchable member suggestions,

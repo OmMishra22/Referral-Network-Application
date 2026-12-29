@@ -369,3 +369,13 @@ Referrers see the case and the selected PDF only while the case stage is
 active, their original disclosure authorizes it and no deadline has passed.
 This applies to both referrers regardless of which participant ends the case.
 A null deadline alone grants no access.
+
+## Confirmed invitations and outcomes (D24)
+
+An invitation alone confers no access. The invited professional claims once
+in seven days. The owner verifies the accepted connection and submits the
+referral under existing capacity, disclosure and consent checks. The candidate
+sees future interviews in Needs you. Referrers receive a result-only notice
+on hire, rejection or closure. No case access is restored. HR priority can
+be set at acceptance and changed under Connections. No private recruiting
+notes are collected.

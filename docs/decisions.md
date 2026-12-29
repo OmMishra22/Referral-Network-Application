@@ -264,3 +264,28 @@ Record offers after interview and hiring after offer. These are in-app status
 changes. No external invitations, offers or calendar appointments are sent.
 Each open case has one private next follow-up. Today uses the browser's local
 calendar day and includes overdue follow-ups. Holds still require a decision.
+
+## D24 · Confirmed introductions and outcome privacy
+
+The owner selected a seven-day, single-use invitation. An authenticated
+professional claims it. The candidate checks the connection and explicitly
+sends the application. A pending invitation holds only the target company,
+role and identities. Keep general signup separate. Limit active drafts to 50
+per candidate. The owner approved priorities at HR acceptance and on existing
+connections using D23. Both participating referrers get a result-only notice
+on hire, rejection or closure. D22 still denies their case reads. Collect no
+private recruiter notes. The shared application message remains distinct.
+
+## D25 · Attempt limits and local scanning
+
+The owner approved MySQL windows for login (including staff), registration
+and recovery. Five failures per username and operation in a 15-minute window
+trigger a 15-minute lock from the fifth attempt. A separate source ceiling
+of 60 requests per 15 minutes bounds attempts across names. Use the server's
+observed peer address. An upstream proxy can share this allowance across
+users. Validate trusted client addressing before a multi-user deployment.
+
+The owner approved local ClamAV and blocking uploads on scanner failure.
+Also scan on authorized download for earlier files. Never send documents to
+an external scanner. Keep fictional-only testing pending signature freshness
+and compliance review.

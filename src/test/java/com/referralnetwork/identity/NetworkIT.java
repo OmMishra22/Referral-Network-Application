@@ -18,6 +18,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 @Transactional
 class NetworkIT {
+    @org.springframework.test.context.bean.override.mockito.MockitoBean PdfScanner scanner;
     @Autowired MockMvc mvc;
     @Autowired JdbcTemplate db;
 
@@ -174,6 +175,9 @@ class NetworkIT {
                 VALUES ('alice_test',?,'ben_test',1,'Engineer','delivered')
                 """,i==0 ? "Earlier Name" : "New Name");
         }
+        db.update("UPDATE referral_case SET stage='interview',interview_ms=? WHERE candidate_name='Earlier Name' AND candidate='alice_test'",
+            System.currentTimeMillis()+3600000);
+        send("alice_test","network","{}").andExpect(jsonPath("$.cases[0].stage").value("interview"));
         String filter="{\"candidate\":\"earlier\"}";
         send("ben_test","network",filter).andExpect(jsonPath("$.cases.length()").value(1))
             .andExpect(jsonPath("$.cases[0].candidateName").value("Earlier Name"));
@@ -365,6 +369,10 @@ class NetworkIT {
             }
         }
         for (String key : new String[]{"ben_test","dan_test"}) {
+            if ("reject".equals(outcome)||"close".equals(outcome))
+                mvc.perform(get("/api/notifications").with(user(key).roles("PROFESSIONAL")))
+                    .andExpect(jsonPath("$.items[0].title").value("reject".equals(outcome)?"A referral was rejected":"A referral was closed"))
+                    .andExpect(jsonPath("$.items[0].caseId").doesNotExist());
             mvc.perform(get(file).with(user(key).roles("PROFESSIONAL"))).andExpect(status().isNotFound());
             mvc.perform(get("/api/network").with(user(key).roles("PROFESSIONAL")))
                 .andExpect(jsonPath("$.cases").isEmpty());
@@ -411,6 +419,11 @@ class NetworkIT {
             .andExpect(jsonPath("$.items[1].priority").value(3));
         send("alice_test","network","{}").andExpect(jsonPath("$.cases[*].priority").isEmpty())
             .andExpect(jsonPath("$.cases[*].followUp").isEmpty());
+        for (String user : new String[]{"alice_test","first_test","ben_test"}) {
+            send(user,"network","{}").andExpect(jsonPath("$.cases[*].privateNotes").isEmpty())
+                .andExpect(jsonPath("$.cases[*].followUp").isEmpty())
+                .andExpect(jsonPath("$.cases[*].priority").isEmpty());
+        }
         history("alice_test",id).andExpect(jsonPath("$").isEmpty());
     }
 
@@ -438,10 +451,69 @@ class NetworkIT {
         action("cam_test",id,"offer").andExpect(status().isOk());
         action("cam_test",id,"hire").andExpect(status().isOk());
         history("ben_test",id).andExpect(status().isNotFound());
+        mvc.perform(get("/api/notifications").with(user("ben_test").roles("PROFESSIONAL")))
+            .andExpect(jsonPath("$.items[0].title").value("A referral resulted in a hire"));
         history("alice_test",id).andExpect(jsonPath("$[0].stage").value("hired"))
             .andExpect(jsonPath("$[0].actor").value("cam_test")).andExpect(jsonPath("$[0].at").isNumber())
             .andExpect(jsonPath("$[6].action").value("request"));
         action("alice_test",id,"withdraw").andExpect(status().isConflict());
         hiring("cam_test","queue","{}").andExpect(jsonPath("$.items").isEmpty());
+    }
+    @Test void unavailableOrFlaggedScanNeverReplacesResume() throws Exception {
+        db.update("INSERT INTO sample_profile(username,display_name) VALUES ('alice_test','Alice')");
+        db.update("INSERT INTO member_resume VALUES ('alice_test',?, 'old')","a".repeat(36));
+        String body="{\"data\":\""+java.util.Base64.getEncoder().encodeToString("%PDF-1.7\nTest\n%%EOF".getBytes())+"\"}";
+        for(int statusCode : new int[]{503,422}) {
+            org.mockito.Mockito.doThrow(new org.springframework.web.server.ResponseStatusException(
+                org.springframework.http.HttpStatus.valueOf(statusCode))).when(scanner).scan(org.mockito.Mockito.any());
+            send("alice_test","me/resume",body).andExpect(status().is(statusCode));
+            Assertions.assertEquals("a".repeat(36),db.queryForObject("SELECT revision FROM member_resume WHERE username='alice_test'",String.class));
+        }
+    }
+
+    @Test void priorityDuringAcceptanceAndAfterwards() throws Exception {
+        for(String key:new String[]{"cam_test","ben_test"})
+            db.update("INSERT INTO sample_profile(username,display_name) VALUES (?,?)",key,key);
+        db.update("INSERT INTO demo_hr_membership VALUES ('cam_test',1)");
+        send("ben_test","connections","{\"peer\":\"cam_test\",\"action\":\"invite\"}").andExpect(status().isOk());
+        String accept="{\"peer\":\"ben_test\",\"action\":\"accept\",\"priority\":5}";
+        send("cam_test","connections",accept).andExpect(status().isOk());
+        send("cam_test","network","{}").andExpect(jsonPath("$.connections[0].priority").value(5));
+        send("ben_test","network","{}").andExpect(jsonPath("$.connections[0].priority").doesNotExist());
+        send("ben_test","connections",accept.replace("ben_test","cam_test").replace("accept","priority")).andExpect(status().isForbidden());
+        send("cam_test","connections",accept.replace("accept","priority").replace("5","2")).andExpect(status().isOk());
+        send("cam_test","network","{}").andExpect(jsonPath("$.connections[0].priority").value(2));
+    }
+
+    @Test void expiredOrRevokedInvitationCannotConnect() throws Exception {
+        for(String key:new String[]{"alice_test","ben_test"})
+            db.update("INSERT INTO sample_profile(username,display_name) VALUES (?,?)",key,key);
+        for(boolean expire:new boolean[]{true,false}) {
+            String token=send("alice_test","invitations","{\"action\":\"create\",\"company\":1,\"title\":\"QA\"}")
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+            long id=db.queryForObject("SELECT MAX(id) FROM referrer_invite WHERE owner_name='alice_test'",Long.class);
+            if(expire) db.update("UPDATE referrer_invite SET expires_ms=0 WHERE id=?",id);
+            else send("alice_test","invitations","{\"action\":\"cancel\",\"id\":"+id+"}").andExpect(status().isOk());
+            send("ben_test","invitations","{\"action\":\"claim\",\"token\":\""+token+"\"}").andExpect(status().isConflict());
+            send("ben_test","network","{}").andExpect(jsonPath("$.connections").isEmpty());
+        }
+    }
+
+    @Test void singleUseInviteNeedsConfirmation() throws Exception {
+        for(String key:new String[]{"alice_test","ben_test","eve_test"})
+            db.update("INSERT INTO sample_profile(username,display_name) VALUES (?,?)",key,key);
+        String token=send("alice_test","invitations","{\"action\":\"create\",\"company\":1,\"title\":\"QA\"}")
+            .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        String claim="{\"action\":\"claim\",\"token\":\""+token+"\"}";
+        send("ben_test","invitations",claim).andExpect(status().isOk());
+        send("eve_test","invitations",claim).andExpect(status().isConflict());
+        send("ben_test","network","{}").andExpect(jsonPath("$.cases").isEmpty()).andExpect(jsonPath("$.invitations").isEmpty());
+        long id=db.queryForObject("SELECT MAX(id) FROM referrer_invite WHERE owner_name='alice_test'",Long.class);
+        String payload="{\"invitation\":"+id+",\"referrer\":\"ben_test\",\"company\":1,\"title\":\"QA\",\"share\":true}";
+        send("alice_test","referrals",payload).andExpect(status().isForbidden());
+        send("alice_test","connections","{\"peer\":\"ben_test\",\"action\":\"accept\"}").andExpect(status().isOk());
+        send("alice_test","referrals",payload).andExpect(status().isOk());
+        send("ben_test","network","{}").andExpect(jsonPath("$.cases[0].title").value("QA"));
+        send("alice_test","network","{}").andExpect(jsonPath("$.invitations").isEmpty());
     }
 }
