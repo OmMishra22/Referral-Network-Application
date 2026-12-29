@@ -42,7 +42,9 @@ function App() {
         location.hash='demo'
         return
       }
-      setError('Account services are unavailable. No sign-in details were sent.')
+      setError(e instanceof ApiError && e.status===503
+        ? 'This deployment can show sample cases. The account server is unavailable, so sign-in and saved referrals require the running Java and MySQL app.'
+        : 'Account services are unavailable. No sign-in details were sent.')
     })
     return () => { currentScreen = false }
   }, [demo])
@@ -70,7 +72,7 @@ function App() {
         Referral Network
       </div>
       <div className="flex items-center gap-3">
-        <span className="badge"><FlaskConical size={15}/>{user?.members && !demo ? 'Private pilot' : 'Sample data'}</span>
+        <span className="badge"><FlaskConical size={15}/>{user?.members && !demo ? 'Test environment' : 'Sample data'}</span>
         {!demo && user?.members && user.persona && user.persona!=='admin' && <NotificationBell csrf={user.csrf}/>}
         <button type="button" className="theme" aria-label={dark ? 'Use light theme' : 'Use dark theme'}
           onClick={() => {
@@ -84,10 +86,10 @@ function App() {
       </div>
     </header>
     {error && <div role="alert" className="card mx-auto max-w-lg mt-12 p-8">
-      <h1>{user ? 'Session issue' : 'Unable to connect'}</h1>
+      <h1>{user ? 'Session issue' : 'Sign-in unavailable'}</h1>
       <p className="muted mt-3">{error}</p>
       <div className="flex flex-wrap gap-4 mt-5">
-        <a className="secondary" href="/">Try again</a>
+        <a className="secondary" href="/login">Retry sign-in</a>
         {!user && <a className="success self-center" href="#demo">Explore fictional cases →</a>}
       </div>
     </div>}

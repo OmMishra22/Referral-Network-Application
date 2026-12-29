@@ -101,10 +101,11 @@ class DemoSecurity {
                         .requestMatchers(HttpMethod.GET, "/", "/login", "/index.html", "/assets/**",
                                 "/health", "/api/session").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/register", "/api/recover").permitAll()
+                        .requestMatchers("/api/hr/queue","/api/hr/priority","/api/hr/follow-up").hasRole("HR")
                         .requestMatchers("/api/admin/request").hasAuthority("REVIEW_HR")
                         .requestMatchers("/api/admin/account").hasAuthority("MANAGE_ADMINS")
                         .requestMatchers("/api/admin/overview","/api/admin/password").hasRole("ADMIN")
-                        .requestMatchers("/api/notifications","/api/notifications/read","/api/me/recovery", "/api/me/resume", "/api/me/career", "/api/connections", "/api/network", "/api/referrals", "/api/referrals/act").hasAnyRole("PROFESSIONAL","HR")
+                        .requestMatchers("/api/notifications","/api/notifications/read","/api/me/recovery", "/api/me/resume", "/api/me/career", "/api/connections", "/api/network", "/api/referrals", "/api/referrals/act","/api/referrals/history").hasAnyRole("PROFESSIONAL","HR")
                         .requestMatchers("/error").permitAll()
                         .requestMatchers("/api/me/profile", "/api/me/completions", "/api/me/email", "/api/me/email/confirm").hasAnyRole("PROFESSIONAL","HR")
                         .requestMatchers("/companies/*/roles", "/api/companies/*/roles").hasRole("HR")

@@ -181,14 +181,13 @@ HR receives referral cases only through accepted connections.
 The HR queue is ordered according to the applicable private referrer
 priority.
 
-Recommended interpretation awaiting confirmation where necessary:
+Confirmed in D23 (private HR ordering):
 
 - Direct referral uses the first referrer's priority.
 - Two-hop referral uses the final referrer's priority because this
   person is connected to HR.
 - Higher priority appears first.
-- Default priority and tie-breaking rules should be explicitly
-  documented before implementation.
+- Default to 3. For ties use newest delivery first, then highest case ID.
 
 Priority must never be available to other users.
 
@@ -363,3 +362,10 @@ Consent includes the exact career email for the named HR recipient.
 An address change before submission requires a new review. A later edit
 does not update HR's copy. Withdrawal revokes future access and clears the
 copy. This does not recall downloaded files or messages sent outside the app.
+
+## Reviewer access (D22)
+
+Referrers see the case and the selected PDF only while the case stage is
+active, their original disclosure authorizes it and no deadline has passed.
+This applies to both referrers regardless of which participant ends the case.
+A null deadline alone grants no access.

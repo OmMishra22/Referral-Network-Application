@@ -33,7 +33,7 @@ bytes are readable by database operators. Restrict database and backup access.
 3. The owner can download the original through GET /api/me/resume. For a
    case, the browser adds ?referral=ID. Every retrieval checks the session
    and case. The owner, the named HR recipient after delivery with matching company
-   membership, and authorized referrers on V12 shared requests can download.
+   membership, and authorized referrers on active V12 shared requests can download.
    Referrer 2 requires a recorded handoff. Older requests keep HR-only sharing. No public
    file URL or email attachment is created. The browser revokes its temporary
    download URL. A local download remains on the recipient's device.

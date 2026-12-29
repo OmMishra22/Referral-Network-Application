@@ -87,9 +87,9 @@ class Connections {
                     WHERE ((referrer=? AND (candidate=? OR COALESCE(second_referrer,recipient)=?))
                         OR (referrer=? AND (candidate=? OR COALESCE(second_referrer,recipient)=?))
                         OR (second_referrer=? AND recipient=?) OR (second_referrer=? AND recipient=?))
-                    AND stage IN ('requested','accepted','handoff','invited','routing','proposed','delivered','shortlisted')
+                    AND stage IN %s
                     AND (deadline IS NULL OR deadline>?) LIMIT 1
-                    """,me,input.peer,input.peer,input.peer,me,me,me,input.peer,input.peer,me,System.currentTimeMillis()).isEmpty())
+                    """.formatted(Stages.ACTIVE_SQL),me,input.peer,input.peer,input.peer,me,me,me,input.peer,input.peer,me,System.currentTimeMillis()).isEmpty())
                 throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT);
             db.update("DELETE FROM member_connection WHERE member_a=? AND member_b=?",pair.a,pair.b);
             return;

@@ -1,3 +1,5 @@
+import { Recruitment } from './Recruitment'
+import { CaseHistory } from './CaseHistory'
 import { SearchSelect } from './SearchSelect'
 import { Documents, download } from './Documents'
 import { InboxBoard } from './InboxBoard'
@@ -109,8 +111,8 @@ function Ask({data,command}: {data:Network;command:Command}) {
   </article>
 }
 
-function CaseCard({item:c, data,command,close,error,message}: {
-  item:Referral;data:Network;command:Command;close:()=>void;error:string;message:string
+function CaseCard({item:c, data,command,close,error,message,tools}: {
+  item:Referral;tools?:ReactNode;data:Network;command:Command;close:()=>void;error:string;message:string
 }) {
   const dialog=useRef<HTMLDialogElement>(null)
   useEffect(() => {
@@ -122,7 +124,7 @@ function CaseCard({item:c, data,command,close,error,message}: {
   const referrer = c.referrer === data.username
   const second = c.second === data.username
   const [via,setVia]=useState(false)
-  const reviewing = c.stage === 'delivered' || c.stage === 'shortlisted'
+  const reviewing = ['delivered','screening','shortlisted','interview','offer'].includes(c.stage)
   const active = ['requested','accepted','handoff','invited','routing','proposed'].includes(c.stage) || reviewing
   const assigned = (referrer && ['requested','accepted'].includes(c.stage)) ||
     (second && ['invited','routing'].includes(c.stage)) || (c.recipient === data.username && reviewing)
@@ -143,7 +145,7 @@ function CaseCard({item:c, data,command,close,error,message}: {
     [c.candidateName || '@'+c.candidate,'Candidate'],
     ['@'+c.referrer,'Referrer 1'],
     ...(c.second ? [[c.secondName || '@'+c.second,'Referrer 2']] : []),
-    ...(c.recipient ? [[c.recipientName || '@'+c.recipient, reviewing || ['rejected','closed'].includes(c.stage) ? 'HR · received' : 'HR · no access']] : [])
+    ...(c.recipient ? [[c.recipientName || '@'+c.recipient, reviewing || ['rejected','closed','hired'].includes(c.stage) ? 'HR · received' : 'HR · no access']] : [])
   ]
   return <dialog className="case-dialog member-case" ref={dialog} aria-labelledby="case-heading" onCancel={close}>
     <div className="grid gap-4">
@@ -201,6 +203,9 @@ function CaseCard({item:c, data,command,close,error,message}: {
           Your profile mobile stays private. Review the note and PDF for contact details before sharing.</> :
         'Add an email to your career details in Profile before approving.'}</p>}
     </div>}
+    {c.stage==='interview' && c.interviewAt && <p className="panel-note">
+      Interview · {new Date(c.interviewAt).toLocaleString()} ({Intl.DateTimeFormat().resolvedOptions().timeZone})
+    </p>}
     {active && c.deadline && <p className="hint">Due {new Date(c.deadline).toLocaleString()}</p>}
     {active && c.holdUntil && <p>{held ? 'On hold until ' + new Date(c.holdUntil).toLocaleString() : 'Hold expired · manual decision required'}</p>}
     {c.reminded && c.stage === 'accepted' && <span className="success">Reminder sent</span>}
@@ -218,6 +223,17 @@ function CaseCard({item:c, data,command,close,error,message}: {
         <button className="primary">{c.advance ? (delegating?'Send to Referrer 2':'Send to HR') : 'Ask candidate for approval'}</button>
       </form> : <p className="panel-note">No matching connection on this page. Open Profile → Connections to connect with {delegating?'a professional':'an approved HR member at this company'}.</p>}
     </>}
+    {assigned && !held && reviewing && ['screening','shortlisted','interview'].includes(c.stage) &&
+      <form className="grid gap-2" onSubmit={e=>{
+        e.preventDefault()
+        const at=new Date(String(new FormData(e.currentTarget).get('at'))).getTime()
+        act('interview',{at})
+      }}>
+        <label>Interview time · {Intl.DateTimeFormat().resolvedOptions().timeZone}
+          <input type="datetime-local" name="at" required/></label>
+        <p className="hint">Visible to the candidate and current participants. No calendar invitation is sent.</p>
+        <button className="secondary">{c.stage==='interview'?'Reschedule interview':'Schedule interview'}</button>
+      </form>}
     {candidate && c.stage==='handoff' && <div className="flex gap-2 flex-wrap">
       {button('approveSecond','Approve Referrer 2')}{button('decline','Decline sharing',true)}
     </div>}
@@ -227,8 +243,13 @@ function CaseCard({item:c, data,command,close,error,message}: {
         onClick={() => act('approve',{email:data.email})}>Approve and send to HR</button>{button('decline','Decline sharing',true)}</>}
       {assigned && (held ? button('resume','Resume') : <>
         {['requested','invited'].includes(c.stage) && button('accept','Accept referral')}
-        {c.stage === 'delivered' && button('shortlist','Shortlist')}
-        {c.stage === 'shortlisted' && button('close','Close case')}
+        {c.stage==='delivered' && button('screen','Start screening')}
+        {['delivered','screening'].includes(c.stage) && button('shortlist','Shortlist')}
+        {c.stage==='interview' && button('offer','Record offer')}
+        {c.stage==='offer' && <button className="primary" onClick={()=>{
+          if(confirm('Confirm hire and finish this case?'))act('hire')
+        }}>Mark hired</button>}
+        {['shortlisted','interview','offer'].includes(c.stage) && button('close','Close case')}
         {button('hold','Hold for 24 hours')}
         {reviewing ? button('reject','Reject',true) : button('decline','Decline',true)}
       </>)}
@@ -236,6 +257,8 @@ function CaseCard({item:c, data,command,close,error,message}: {
         if (confirm('Revoke future access and release this reservation? Files already downloaded cannot be recalled.')) act('withdraw')
       }}>Withdraw</button>}
     </div>
+    {tools}
+    <CaseHistory key={[c.id,c.stage,c.holdUntil,c.interviewAt,c.reminded].join('-')} id={c.id}/>
     </div>
   </dialog>
 }
@@ -323,6 +346,8 @@ export default function MemberTabs({scope,csrf,children}:{scope:string;csrf:stri
       setError(e instanceof ApiError && e.status === 412 ? (path === '/referrals'
           ? 'Your email or résumé changed. Review your selections and try again.'
           : 'Review your current career email before approving again.')
+        : e instanceof ApiError && e.status === 400 && 'action' in data && data.action==='interview'
+          ? 'Choose an interview time in the future.'
         : e instanceof ApiError && e.status === 422 ? 'Finish or withdraw active referrals before removing this connection.'
         : e instanceof ApiError && e.status === 410 ? 'This request has expired.'
         : e instanceof ApiError && e.status === 409 ? conflictMessage(path,data,e.code)
@@ -370,6 +395,10 @@ export default function MemberTabs({scope,csrf,children}:{scope:string;csrf:stri
       </label>}
       {data && tab === 'Inbox' && pager('page','Referrals',data.cases.length)}
       {data && tab === 'Workspace' && scope !== 'HR' && pager('jobs','Vacancies',data.roles.length)}
+      {data && tab==='Workspace' && scope==='HR' &&
+        <Recruitment csrf={csrf} refresh={refresh} save={command} clear={()=>{setMessage('');setError('')}}
+          details={(item,close,tools)=><CaseCard key={item.id} item={item} data={data} command={command}
+            close={close} tools={tools} error={error} message={message}/>}/>}
       {data && tab==='Workspace' && scope!=='HR' && <div className="grid md:grid-cols-2 items-start gap-5">
         <Ask data={data} command={command}/>
         <article className="card block-panel">
@@ -406,6 +435,9 @@ export default function MemberTabs({scope,csrf,children}:{scope:string;csrf:stri
         <LiveInbox key={lane} data={data} command={command} refresh={() => setRefresh(x=>x+1)}
           error={error} message={message} clearNotice={() => {setError('');setMessage('')}}/>}
     </fieldset>}
-    <div hidden={tab !== 'Workspace'}>{children}</div>
+    {scope==='HR' && <details hidden={tab!=='Workspace'}>
+      <summary className="cursor-pointer font-semibold mb-4">Post a job and manage openings</summary>
+      {children}
+    </details>}
   </>
 }

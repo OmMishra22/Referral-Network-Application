@@ -2,6 +2,8 @@
 
 **Member pilot · direct and two-hop referrals, per-application consent and Mailpit**
 
+[Try the HR hiring desk and case timeline](docs/member-pilot.md#try-the-hiring-desk)
+
 [Start an isolated judge demo with four connected accounts](docs/judge.md)
 
 [Run the Windows / IntelliJ test with three accounts](docs/member-pilot.md).
