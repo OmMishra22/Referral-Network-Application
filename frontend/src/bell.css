@@ -1,0 +1,17 @@
+.notification-bell {position:relative;}
+.notification-bell b {position:absolute;top:-1px;right:-2px;background:#08765b;color:white;min-width:18px;padding:1px 4px;border-radius:20px;font-size:11px;}
+.notices {position:absolute;right:0;top:calc(100% + 10px);z-index:10;box-shadow:0 15px 38px #09291f33;
+  width:min(365px,94vw);padding:18px;max-height:70dvh;overflow:auto;}
+.notices h2 {font-size:19px;}
+.notices .between {margin-bottom:10px;}
+.notices .notice {width:100%;display:grid;grid-template-columns:10px 1fr 16px;text-align:left;padding:14px 3px;
+  border-radius:0;border-top:1px solid var(--stroke);}
+.notices .notice:hover {background:var(--tint);}
+.notices small {display:block;color:var(--sub);font-weight:400;margin-top:4px;}
+.notices .unread {width:8px;height:8px;background:var(--accent);border-radius:50%;}
+@media(max-width:700px) {
+  .notification-bell .notices {position:fixed;top:112px;right:3vw;}
+  header:has(.notification-bell) .badge {padding-inline:7px;}
+  header:has(.notification-bell) .theme {margin-left:0;width:34px;}
+  header:has(.notification-bell) .secondary {padding-inline:8px;}
+}

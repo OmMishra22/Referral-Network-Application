@@ -339,3 +339,9 @@ calendar months from successful HR submission.
 
 Confirm edge cases involving intermediary participation before
 implementing them.
+
+## Administration
+
+D19 adds a separate operator identity. Admin is never a signup option or
+referral participant. Approval grants HR for the reviewed company only.
+Professional and HR remain the two member account types.

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added administrator bootstrap, scoped grants, HR approvals, audit history,
+  notifications and opt-in Mailpit delivery. Signed-in referrals share the demo
+  Inbox design. Updated the member login and password controls.
+
 - Added a member Inbox, named consent, PDF snapshots, connection acceptance, direct HR delivery, role requests, career sections and recovery codes.
 
 - Added a Vercel API gateway, private pilot host configuration, optional Google sign-in and a simulated test mailbox.

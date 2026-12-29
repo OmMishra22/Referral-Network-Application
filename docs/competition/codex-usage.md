@@ -200,3 +200,19 @@ consent gate, deadlines, withdrawal, profile access, recovery and quota.
 Chromium ran three separate mobile sessions against the packaged app. The
 local relay test ran against the hosted Spring profile on loopback. Live
 OAuth and external hosting remain unverified.
+
+## P10 · HR administration, shared Inbox and test mail
+
+Reviewed the SecurePay Core login, member and staff bells, permission
+authorities, outbox publisher, SMTP dispatcher and Compose configuration at
+revision 473b073526f670635f9f33c0150535037c05b8a6. Adapted the patterns to
+the existing session-based application. The same InboxBoard renders sample
+and authorized data, with distinct commands and data sources.
+
+The initial admin test found a missing pilot_admin table. The proxy route
+test returned 404 until the specific methods were listed. The first live
+Inbox filter test caught missing owner names. The final build passed all
+24 Java and 22 frontend tests, including the authorization and Inbox checks.
+Used local MySQL, Chromium with isolated sessions and a loopback Mailpit
+container. A second launch omitted the bootstrap password. Native Windows
+execution and external delivery remain untested.

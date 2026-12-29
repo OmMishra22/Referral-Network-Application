@@ -32,4 +32,7 @@ codes and private PDF copies are stored separately from test mail.
 
 Only Vercel is connected. Verify an approved zero-cost host, persistent MySQL,
 Google OAuth credentials and private proxy access before real onboarding.
-Next implement the intermediary handoff, private HR ordering and outbox.
+P10 adds separate administration, gated HR review and grants, a private bell,
+local Mailpit delivery and the shared demo/member Inbox. See the
+[Windows pilot setup](member-pilot.md). Next implement the intermediary
+handoff and private HR ordering. Configure external infrastructure separately.

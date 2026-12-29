@@ -1,32 +1,15 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { ArrowRight, ArrowUpRight, CalendarDays, Check, ChevronRight, Clock3, Filter,
-  Layers, Leaf, Orbit, RadioTower, RotateCcw, Search, ShieldCheck, Sparkles, Triangle, Waves, X } from 'lucide-react'
+import { ArrowRight, Check, RotateCcw, X } from 'lucide-react'
+import { InboxBoard } from './InboxBoard'
+import { matches } from './memberInbox'
 import { act, canWithdraw, examples, inbox, labels, received, startRequest, viewers, type Case, type Entry, type Group, type Viewer } from './inbox'
 import { Reports, ViewTabs } from './ReportPanel'
 import { completed, sampleActivity, type SampleTask } from './reports'
-import art from './network.svg'
-import './dashboard.css'
 
 const storageKey = 'walkthrough-v1'
-const groups = ['Action', 'Waiting', 'Closed'] as const
-const groupLabel = { Action: 'Needs you', Waiting: 'Waiting', Closed: 'Closed' }
-const logos = [Leaf, Orbit, Triangle, Layers, Waves, RadioTower]
 const date = (t: number) => new Date(t).toLocaleString('en', {
   month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit',
 })
-
-function deadline(t: number, now: number) {
-  const minutes = Math.ceil((t - now) / 60000)
-  if (minutes < 60) return minutes + 'm left'
-  if (minutes <= 1440) return Math.ceil(minutes / 60) + 'h left'
-  return Math.floor(minutes / 1440) + 'd ' + Math.floor(minutes % 1440 / 60) + 'h left'
-}
-
-function Logo({ item }: { item: Entry }) {
-  const index = item.company === 'Maple Studio' ? 0 : item.id - 1
-  const Icon = logos[index]
-  return <span className={'company-logo logo-' + index}><Icon size={21}/></span>
-}
 
 type Invitations = Partial<Record<Viewer, string[]>>
 
@@ -185,13 +168,8 @@ export default function Dashboard() {
   const nextViewer = recent?.owner
   const canContinue = nextViewer && inbox(items, nextViewer, now).some(row => row.id === last)
   const started = items.some(row => row.id === 10)
-  const counts = groups.map(group => rows.filter(row => row.group === group).length)
-  const first = rows.find(row => row.command)
-  const upcoming = rows.filter(row => row.attentionAt).sort((a,b) => a.attentionAt! - b.attentionAt!)
   const selected = rows.find(row => row.id === active)
-  const results = rows.filter(row => (filter === 'All' || row.group === filter) &&
-    [row.role, row.company, row.detail, row.candidate]
-      .join(' ').toLowerCase().includes(query.trim().toLowerCase()))
+  const results = matches(rows,filter,query)
   const filtered = filter !== 'All' || !!query.trim()
   function clear() {
     setLast(undefined)
@@ -272,69 +250,12 @@ export default function Dashboard() {
     </div>}
     {reports ? <Reports key={viewer} scope={viewer} matchingCases={filtered} sample={log.filter(task =>
       task.viewer === viewer && (!filtered || results.some(row => row.id === task.caseId)))}/>
-      : <div className="dash-grid">
-      <article className="focus-panel">
-        <img src={art} alt=""/>
-        <div className="relative">
-          <p className="flex items-center gap-2"><Sparkles size={16}/>Up next
-            {first?.due && <span>{deadline(first.due, now)}</span>}</p>
-          <h2>{first?.detail ?? 'You’re all caught up'}</h2>
-          <div>{first ? first.role + ' · ' + first.company : 'No pending decisions in this view.'}</div>
-          {first && <button onClick={() => setActive(first.id)}>Open request <ArrowRight size={17}/></button>}
-        </div>
-      </article>
-      <article className="dash-card overview">
-        <h2>Referral overview</h2>
-        <div className="between">
-          <button className="ring-chart" aria-label="Show all referrals" onClick={clear}
-            style={{background: rows.length ? 'conic-gradient(#108465 ' + counts[0]/rows.length*360 +
-              'deg, #ecb253 0 ' + (counts[0]+counts[1])/rows.length*360 + 'deg, #bdc8c5 0)' : 'var(--stroke)'}}>
-            <span><b>{rows.length}</b>Total</span>
-          </button>
-          <div className="grow">
-            {groups.map((group, i) => <button key={group} aria-pressed={filter === group}
-              onClick={() => { setQuery(''); setFilter(group) }}>
-              <i/>{groupLabel[group]}<strong>{counts[i]}</strong>
-            </button>)}
-          </div>
-        </div>
-      </article>
-      <article className="dash-card inbox">
-        <div className="between">
-          <h2>Referral inbox</h2>
-          <label className="find"><Search size={16}/><input type="search" placeholder="Search cases"
-            aria-label="Search cases" value={query} onChange={e => setQuery(e.target.value)}/></label>
-        </div>
-        <div className="tabs">
-          {(['All', ...groups] as const).map(group => <button key={group} aria-pressed={filter === group}
-            onClick={() => setFilter(group)}>{group === 'All' ? 'All' : groupLabel[group]}</button>)}
-        </div>
-        {results.map(row => <button className="case-row" key={row.id} onClick={() => setActive(row.id)}>
-          <Logo item={row}/>
-          <span className="identity"><strong>{row.role}</strong><small>{row.company}
-            {viewer !== 'Candidate' && !row.limited && ' · ' + row.candidate}</small></span>
-          <span className={'pill ' + row.group}>{row.detail}</span>
-          <ChevronRight size={16}/>
-        </button>)}
-        {!results.length && <div className="empty"><Filter/>{rows.length ? 'No matching cases.' : 'No requests here. Switch views or reset the sample.'}
-          {rows.length > 0 && <button onClick={clear}>Clear filters</button>}</div>}
-      </article>
-      <aside>
-        <article className="dash-card dates">
-          <h2><CalendarDays size={19}/>Deadlines</h2>
-          {upcoming.map(row => <button key={row.id} onClick={() => setActive(row.id)}>
-            <span className="day">{new Date(row.attentionAt!).toLocaleString('en', {month:'short'})}
-              <b>{new Date(row.attentionAt!).getDate()}</b></span>
-            <span className="identity"><strong>{row.company}</strong>
-              <small>{row.held ? 'Hold ends' : labels[row.stage]} · {new Date(row.attentionAt!).toLocaleTimeString('en',{hour:'numeric',minute:'2-digit'})}</small></span>
-            <ArrowUpRight size={16}/>
-          </button>)}
-          {!upcoming.length && <p className="muted"><Clock3 size={18}/> No upcoming deadlines</p>}
-        </article>
-        {invite}
-        <div className="privacy"><ShieldCheck size={22}/><p>Only synthetic data. Try a decision, switch views and see who can act next.</p></div>
-      </aside>
-    </div>}
+      : <InboxBoard rows={rows.map(row => ({ ...row, status:labels[row.stage], attentionAt:row.attentionAt ?? null,
+          candidate: viewer === 'Candidate' || row.limited ? '' : row.candidate }))}
+          now={now} filter={filter} setFilter={setFilter} query={query} setQuery={setQuery}
+          clear={clear} setActive={setActive} invite={invite}
+          empty="No requests here. Switch views or reset the sample."
+          privacy="Only synthetic data. Try a decision, switch views and see who can act next."/>}
     {selected && <Details key={selected.stage} item={selected} viewer={viewer} invite={invite} close={() => setActive(undefined)} run={run}/>}
   </section>
 }

@@ -130,3 +130,17 @@ Google OIDC and /api/google/callback handles the response.
   takes id and action. Propose also needs recipient and vouch. Approve uses
   the stored case alone. GET /api/me/resume?referral=ID checks the session,
   case, recipient company, delivery and withdrawal on every request.
+
+## Administration and alerts
+
+GET /api/admin/overview?page=0 projects only granted sections, 25 rows per
+page. POST /api/admin/request requires REVIEW_HR and a matching username,
+company and request version. POST /api/admin/account requires MANAGE_ADMINS
+and supports create, edit, disable and enable. POST /api/admin/password
+requires the current and replacement passwords. Temporary logins have
+password change access only. Audit rows require VIEW_AUDIT.
+
+GET /api/notifications?page=0 returns ten recent member notices and the unread
+total. POST /api/notifications/read takes an id scoped to the current owner.
+In local Mailpit mode /api/me/email returns pending and mailpit flags and
+never discloses the code.

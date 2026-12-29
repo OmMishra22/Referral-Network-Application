@@ -1,7 +1,10 @@
 import { Documents, download } from './Documents'
+import { InboxBoard } from './InboxBoard'
+import type { Group } from './inbox'
+import { memberRows, stageLabels, type Referral } from './memberInbox'
 import Career from './Career'
-import { useEffect, useState, type ReactNode, type SubmitEvent } from 'react'
-import { Inbox, LayoutGrid, ChartNoAxesColumn, UserRoundPlus, Send, RefreshCw } from 'lucide-react'
+import { useRef, useEffect, useState, type ReactNode, type SubmitEvent } from 'react'
+import { Inbox, LayoutGrid, ChartNoAxesColumn, UserRoundPlus, Send, RefreshCw, X, Check } from 'lucide-react'
 import { ApiError, request, post } from './api'
 import { Reports } from './ReportPanel'
 import './network.css'
@@ -15,14 +18,6 @@ type Network = {
   roles: {id: number; company: number; title: string}[]; cases: Referral[]
 }
 type Command = (path: string, data: object, success: string) => Promise<boolean>
-type Referral = {
-  id: number; company: number; title: string; note: string; link: string; job: number | null
-  candidate: string; referrer: string; recipient: string | null
-  candidateName: string; recipientName: string; recipientHeadline: string
-  vouch: string; stage: string; deadline: number | null; reminded: boolean
-  holdUntil: number | null; attached: boolean
-}
-
 function People({ data, command }: {data: Network; command: Command}) {
   function invite(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -92,13 +87,15 @@ function Ask({data,command}: {data:Network;command:Command}) {
   </article>
 }
 
-const stageLabels: Record<string,string> = {
-  requested:'Awaiting referrer', accepted:'Vouch needed', proposed:'Approval needed',
-  delivered:'In HR review', shortlisted:'Shortlisted', declined:'Declined', rejected:'Rejected',
-  expired:'Expired', withdrawn:'Withdrawn', closed:'Closed'
-}
-
-function CaseCard({item:c, data,command}: {item: Referral;data:Network;command:Command}) {
+function CaseCard({item:c, data,command,close,error,message}: {
+  item:Referral;data:Network;command:Command;close:()=>void;error:string;message:string
+}) {
+  const dialog=useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    const el=dialog.current!
+    el.showModal()
+    return () => el.close()
+  },[])
   const candidate = c.candidate === data.username
   const referrer = c.referrer === data.username
   const reviewing = c.stage === 'delivered' || c.stage === 'shortlisted'
@@ -116,9 +113,20 @@ function CaseCard({item:c, data,command}: {item: Referral;data:Network;command:C
     act('propose',Object.fromEntries(new FormData(event.currentTarget)))
   }
   const held = c.holdUntil && c.holdUntil > Date.now()
-  return <article className="card block-panel grid gap-4">
+  const path = [
+    [c.candidateName || '@'+c.candidate,'Candidate'],
+    ['@'+c.referrer,'Referrer'],
+    ...(c.recipient ? [[c.recipientName || '@'+c.recipient, reviewing || ['rejected','closed'].includes(c.stage) ? 'HR · received' : 'HR · no access']] : [])
+  ]
+  return <dialog className="case-dialog member-case" ref={dialog} aria-labelledby="case-heading" onCancel={close}>
+    <div className="grid gap-4">
     <div className="between flex-wrap gap-2">
       <p className="eyebrow">#{c.id} · {candidate ? 'My application' : referrer ? 'Referring' : 'Hiring'}</p>
+      <button aria-label="Close case" onClick={close}><X size={20}/></button>
+    </div>
+    <h2 id="case-heading">{c.title}</h2>
+    <div className="between">
+      <span>{data.companies.find(x => x.id === c.company)?.name}</span>
       <span className="badge">{stageLabels[c.stage]}</span>
     </div>
     {active && <div className="steps" aria-label="Application progress">
@@ -127,7 +135,16 @@ function CaseCard({item:c, data,command}: {item: Referral;data:Network;command:C
         return <span key={label} data-complete={step >= index} aria-current={step===index ? 'step' : undefined}>{label}</span>
       })}
     </div>}
-    <h2>{c.title} · {data.companies.find(x => x.id === c.company)?.name}</h2>
+    {error && <p role="alert">{error}</p>}
+    {message && <p role="status" className="success">{message}</p>}
+    <div>
+      <h3>Referral path</h3>
+      <ol className="path">{path.map(([name,role],index) => {
+        const done = index===0 || (index===1 && !!c.vouch) || role==='HR · received'
+        return <li key={role}><span className={done ? 'complete' : ''}>{done ? <Check size={16}/> : index+1}</span>
+          <strong>{name}</strong><small>{role}</small></li>
+      })}</ol>
+    </div>
     <div>
       <b>{c.candidateName} (@{c.candidate})</b> via @{c.referrer}
       {c.job && <span> · Vacancy RN-{c.job}</span>}
@@ -167,7 +184,34 @@ function CaseCard({item:c, data,command}: {item: Referral;data:Network;command:C
         if (confirm('Revoke future access and release this reservation? Files already downloaded cannot be recalled.')) act('withdraw')
       }}>Withdraw</button>}
     </div>
-  </article>
+    </div>
+  </dialog>
+}
+
+function LiveInbox({data,command,refresh,error,message,clearNotice}:{
+  data:Network; command:Command; refresh:()=>void; error:string; message:string; clearNotice:()=>void
+}) {
+  const [active,setActive] = useState<number>()
+  const [query,setQuery] = useState('')
+  const [filter,setFilter] = useState<Group|'All'>('All')
+  const now=Date.now()
+  const rows=memberRows(data.cases,data.companies,data.username,now)
+  const selected=data.cases.find(c => c.id===active)
+  const pending=data.connections.filter(c => c.status!=='accepted')
+  return <div className="dashboard">
+    {pending.length>0 && <details className="new-case" open={pending.some(c=>c.status==='incoming')}>
+      <summary className="cursor-pointer font-semibold">Connection requests · {pending.length}</summary>
+      <People data={{...data,connections:pending}} command={command}/>
+    </details>}
+    <InboxBoard rows={rows} now={now} query={query} setQuery={setQuery} filter={filter}
+      setFilter={setFilter} clear={() => {setQuery('');setFilter('All')}}
+      setActive={id => {clearNotice();setActive(id)}}
+      empty="No referrals on this page. Start a request in Workspace."
+      privacy="Only the selected HR recipient gets access after the candidate approves sharing."
+      invite={<button className="secondary mt-4" onClick={refresh}><RefreshCw size={15}/>Refresh inbox</button>}/>
+    {selected && <CaseCard item={selected} data={data} close={() => setActive(undefined)}
+      command={command} error={error} message={message}/>}
+  </div>
 }
 
 export default function MemberTabs({scope,csrf,children}:{scope:string;csrf:string;children:ReactNode}) {
@@ -191,6 +235,19 @@ export default function MemberTabs({scope,csrf,children}:{scope:string;csrf:stri
     return () => {current=false;clearTimeout(timer);window.removeEventListener('focus',poll)}
   },[refresh,pages])
 
+  useEffect(()=>{
+    function navigate(event:Event) {
+      const destination=(event as CustomEvent).detail
+      if(destination!=='Inbox' && destination!=='Workspace')return
+      setTab(destination)
+      setPages({page:0,people:0,jobs:0})
+      setMessage('')
+      setError('')
+      setRefresh(x=>x+1)
+    }
+    window.addEventListener('member-view',navigate)
+    return ()=>window.removeEventListener('member-view',navigate)
+  },[])
   const command: Command = async (path,data,success) => {
     if (busy) return false
     setBusy(true)
@@ -244,13 +301,8 @@ export default function MemberTabs({scope,csrf,children}:{scope:string;csrf:stri
           <Career csrf={csrf} hr={scope === "HR"}/>
           <Documents csrf={csrf} data={data} refresh={() => setRefresh(x => x+1)}/>
         </div> :
-        <div className="grid gap-4">
-          <div className="between"><h2>Referrals · {data.cases.length}</h2>
-            <button className="secondary" onClick={() => setRefresh(x => x+1)}><RefreshCw size={16}/>Refresh</button></div>
-          {!!data.connections.some(c => c.status !== 'accepted') && <People data={data} command={command}/>}
-          {!data.cases.length && <p className="muted">No referrals on this page. Manage your connections in Workspace.</p>}
-          {data.cases.map(item => <CaseCard key={item.id} item={item} data={data} command={command}/>)}
-        </div>)}
+        <LiveInbox data={data} command={command} refresh={() => setRefresh(x=>x+1)}
+          error={error} message={message} clearNotice={() => {setError('');setMessage('')}}/>)}
     </fieldset>}
     <div hidden={tab !== 'Workspace'}>{children}</div>
   </>

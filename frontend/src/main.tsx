@@ -2,12 +2,14 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { FlaskConical, LogOut, Moon, Sun } from 'lucide-react'
 import { logout, session, type Session } from './api'
+import { NotificationBell } from './NotificationBell'
 import { MemberLogin } from './Members'
 import SignIn from './SignIn'
 import { Hiring, Professional } from './Workspace'
 import './styles.css'
 
 const standalone = import.meta.env.MODE === 'walkthrough'
+const Admin = lazy(()=>import('./Admin'))
 const Dashboard = lazy(() => import('./Dashboard'))
 
 function App() {
@@ -62,6 +64,7 @@ function App() {
       </div>
       <div className="flex items-center gap-3">
         <span className="badge"><FlaskConical size={15}/>{user?.members && !demo ? 'Private pilot' : 'Sample data'}</span>
+        {!demo && user?.members && user.persona && user.persona!=='admin' && <NotificationBell csrf={user.csrf}/>}
         <button type="button" className="theme" aria-label={dark ? 'Use light theme' : 'Use dark theme'}
           onClick={() => {
             setDark(!dark)
@@ -84,6 +87,7 @@ function App() {
     <main className="flex flex-1 items-center justify-center">
       {demo ? <Suspense fallback={<p>Loading sample cases…</p>}><Dashboard/></Suspense>
         : !user ? !error && <p role="status">Connecting…</p>
+        : user.persona === 'admin' ? <Suspense fallback={<p>Loading administration…</p>}><Admin csrf={user.csrf}/></Suspense>
         : user.persona === 'hr' ? <Hiring csrf={user.csrf} members={user.members} company={user.companyId}/>
         : user.persona === 'professional' ? <Professional csrf={user.csrf} members={user.members}/>
         : user.members ? <MemberLogin google={user.google} csrf={user.csrf}/>

@@ -6,22 +6,31 @@ different browsers. Incognito windows in the same browser can share cookies.
 ## Update an existing local build
 
 Stop the old app in IntelliJ. Keep your existing MySQL volume and passwords.
-Back up your test database before applying Flyway V6 through V9. From the
+Back up your test database before applying Flyway V6 through V10. From the
 repository root in the IntelliJ PowerShell terminal, with JDK 21 and Node 24,
 use the same environment variables as your previous member build.
 
 ```powershell
 git switch develop
 git pull --ff-only origin develop
-docker compose up -d --wait db
+docker compose --profile mailpit up -d --wait db mailpit
 npm --prefix frontend ci
 npm --prefix frontend run build
-$env:SPRING_PROFILES_ACTIVE="members"
-.\mvnw.cmd spring-boot:run
+$env:SPRING_PROFILES_ACTIVE="members,mailpit"
+$secret = Read-Host 'Choose the first admin password' -AsSecureString
+$env:PILOT_ADMIN_PASSWORD = [System.Net.NetworkCredential]::new('', $secret).Password
+try { .\mvnw.cmd spring-boot:run } finally { Remove-Item Env:PILOT_ADMIN_PASSWORD }
 ```
 
+Choose a unique password of at least 15 characters and at most 72 UTF-8
+bytes. The first run creates **admin.owner** only when there are no admins.
+After that, omit the prompt and password lines and just run
+`.\mvnw.cmd spring-boot:run` with the profiles above. Changing the environment
+variable later cannot reset an account. Existing member accounts and pending
+HR applications carry over. Keep the same Compose project and database.
+
 Open [the local member app](http://localhost:3000/login). If you use the
-IntelliJ Run button instead, put the profile and datasource password in that
+IntelliJ Run button instead, put the profiles, first-run admin password and datasource password in that
 run configuration. Keep credentials outside shared project files. Use the
 same hostname throughout. Use a separate database for the default sample mode.
 For rollback, restore the previous build and its pre-upgrade backup on a
@@ -36,19 +45,12 @@ separate database. Check health and login before switching over.
    using the current password. **Forgot password?** rotates the code and
    invalidates old sessions. A lost password and lost code cannot be recovered
    through the simulated mailbox. Google identities use Google recovery.
-2. As the database owner, check the test applicant and company, then run this
-   in another terminal at the project root with the same Compose environment.
-
-   ```powershell
-   .\scripts\approve-hr.ps1 -Username recruiter_demo -Company 1
-   ```
-
-   Company 1 is Maple Studio and 2 is Cedar Works. Alternatively, in a MySQL
-   console connected to the pilot schema, set
-   `SET @member='recruiter_demo', @company=1;` then run
-   [the approval SQL](../scripts/approve-hr.sql) in that session. Expect one
-   approval. This is manual test authorization. No real employer is verified.
-   Sign out and sign in again as the approved user. Post a role if desired.
+2. In a separate browser profile, sign in as `admin.owner` with the password
+   you chose. Select **HR requests**, verify the username and company and
+   select **Approve** or **Decline**. Approvals apply to the reviewed company.
+   Sign out and sign in again as the applicant to open HR tools. Post a role
+   if desired. A declined applicant remains a Professional and can request
+   HR again under **Career profile**. No real employer is verified here.
 3. In **Workspace → My network**, send a connection by username from candidate
    to referrer and from referrer to HR. Have each recipient accept. Incoming
    and sent connections make **Inbox** appear. Refresh on window focus or
@@ -69,6 +71,46 @@ separate database. Check health and login before switching over.
    as the candidate, refresh HR and check that access was revoked. Copies
    already viewed or downloaded cannot be recalled. Reports track actions
    per account without application contents.
+
+## Delegate safely
+
+Admin is a separate sign-in identity with no public signup. From **Administrators**
+enter a suffix such as `reviewer` and a unique temporary password. Give that
+person their username `admin.reviewer` and password privately. They must
+replace the password and sign in again before they can act.
+
+| Permission | Scope |
+|---|---|
+| Review HR requests | See name, handle and requested company, approve or decline |
+| Manage admins | Create, change permissions, disable and re-enable other admins. This powerful grant can delegate all permissions. |
+| Read audit history | See time, actor, operation, affected account and relevant company |
+
+Changes invalidate affected admin sessions. No admin can disable or edit
+their own grants. No admin deletion endpoint exists. Keep a second trusted
+manager for continuity. Member recovery codes do not work for staff accounts.
+Admin actions do not provide access to applications, profiles or résumés.
+
+## Test local email
+
+Use addresses such as `candidate@example.test` on signup. Only addresses
+under `example.test` receive local test mail. Open [Mailpit](http://localhost:8025)
+on the computer running Docker. The local inbox is shared by all test
+accounts and has no login. Do not expose it or use real data.
+
+- Look for the welcome message. In **Workspace → Email verification**, send
+  a test code, read it in Mailpit and enter it in the application. It lasts
+  ten minutes and allows five attempts. This never grants permissions.
+- Approve an HR request, connect accounts and send a referral. Check each
+  recipient's bell and test mailbox. The proposed HR recipient should have
+  no referral message until candidate approval. The bell polls every 30
+  seconds while visible and updates when opened. Selecting an item marks
+  it read and opens its destination. Inbox counts and filters cover the
+  current page of up to 50 cases.
+- To avoid a conflict with another Mailpit installation adjust
+  `MAILPIT_SMTP_PORT` for both Docker and Java, and `MAILPIT_UI_PORT`
+  for Docker. Open the chosen UI port manually. Defaults are 1025 and 8025.
+  Both ports bind to loopback. The members profile alone keeps the original
+  simulated mailbox. Add `mailpit` only for local testing.
 
 ## Google and hosting
 

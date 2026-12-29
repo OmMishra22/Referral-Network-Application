@@ -25,7 +25,10 @@ class Registration {
     private final JdbcClient db;
     private final PasswordEncoder encoder;
 
-    Registration(JdbcClient db, PasswordEncoder encoder) {
+    private final Notices notices;
+
+    Registration(JdbcClient db, PasswordEncoder encoder, Notices notices) {
+        this.notices=notices;
         this.db = db;
         this.encoder = encoder;
     }
@@ -50,6 +53,7 @@ class Registration {
             db.sql("INSERT INTO career_profile(username,email,mobile,requested_company) VALUES (?,?,?,?)")
                     .param(name).param(input.email()).param(input.mobile()==null ? "" : input.mobile())
                     .param("HR".equals(input.role()) ? input.company() : null).update();
+            notices.add(name,Notices.Kind.WELCOME,null);
             return recovery;
         } catch (DuplicateKeyException taken) {
             throw new ResponseStatusException(HttpStatus.CONFLICT);

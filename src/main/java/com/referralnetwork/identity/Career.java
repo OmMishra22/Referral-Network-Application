@@ -53,7 +53,7 @@ class Career {
             AS v ON DUPLICATE KEY UPDATE email=v.email,mobile=v.mobile,location=v.location,
                 experience=v.experience,education=v.education,projects=v.projects,
                 certifications=v.certifications,preferences=v.preferences,portfolio=v.portfolio,
-                requested_company=v.requested_company
+                request_version=request_version+1, requested_company=v.requested_company
             """,actor.getName(),input.email,input.mobile,input.location,input.experience,
                 input.education,input.projects,input.certifications,input.preferences,input.portfolio,input.company);
         completions.record(actor,Completions.Task.PROFILE);

@@ -49,7 +49,9 @@ class DemoController {
     @GetMapping("/api/session")
     @ResponseBody
     SessionInfo session(Authentication actor, CsrfToken token) {
-        String persona = actor == null ? null : (isHr(actor) ? "hr" : "professional");
+        String persona = actor == null ? null :
+            actor.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_ADMIN")) ? "admin" :
+            isHr(actor) ? "hr" : "professional";
         long company = "hr".equals(persona) ? db.sql("SELECT company_id FROM demo_hr_membership WHERE username=?")
                 .param(actor.getName()).query(Long.class).optional().orElse(0L) : 0;
         return new SessionInfo(persona, token.getToken(), company, environment.matchesProfiles("members"), environment.matchesProfiles("members & google"));
