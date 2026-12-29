@@ -1,3 +1,4 @@
+import { SearchSelect } from './SearchSelect'
 import { useEffect, useState, type SubmitEvent } from 'react'
 import { GraduationCap } from 'lucide-react'
 import { post, request } from './api'
@@ -39,7 +40,7 @@ export default function Career({csrf,hr}:{csrf:string;hr:boolean}) {
   }
   return <article className="card block-panel member-tools">
     <div className="between"><h2>Career profile</h2><GraduationCap className="success"/></div>
-    <p className="hint mt-2">Only you can read these details. They stay separate from your applications.</p>
+    <p className="hint mt-2">Only the named HR recipient receives your email when you approve a referral. Other career fields stay private.</p>
     {!hr && data?.company && <p className="panel-note mt-3">HR access requested · {data.company === 1 ? 'Maple Studio' : 'Cedar Works'}. Sign in again after approval.</p>}
     {data && <details className="mt-4">
       <summary className="cursor-pointer success font-semibold">Contact, experience &amp; preferences</summary>
@@ -49,11 +50,11 @@ export default function Career({csrf,hr}:{csrf:string;hr:boolean}) {
           return <label key={key}>{label}{max >= 300 && key !== 'portfolio' ? <textarea {...props} rows={3}/> :
             <input {...props} required={key === 'email'} type={key === 'email' ? 'email' : 'text'}/>}</label>
         })}
-        {!hr && <label>Account request<select name="company" defaultValue={data.company ?? ''}>
+        {!hr && <label>Account request<SearchSelect name="company" defaultValue={data.company ?? ''}>
           <option value="">Professional</option>
           <option value="1">Request HR · Maple Studio</option>
           <option value="2">Request HR · Cedar Works</option>
-        </select></label>}
+        </SearchSelect></label>}
         <button className="primary" disabled={busy}>Save career details</button>
         {saved && <p role="status" className="success">Career details saved.</p>}
       </form>

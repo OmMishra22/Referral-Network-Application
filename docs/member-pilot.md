@@ -6,7 +6,7 @@ different browsers. Incognito windows in the same browser can share cookies.
 ## Update an existing local build
 
 Stop the old app in IntelliJ. Keep your existing MySQL volume and passwords.
-Back up your test database before applying Flyway V6 through V10. From the
+Back up your test database before applying Flyway V6 through V11. From the
 repository root in the IntelliJ PowerShell terminal, with JDK 21 and Node 24,
 use the same environment variables as your previous member build.
 
@@ -64,10 +64,11 @@ separate database. Check health and login before switching over.
 5. In the referrer's **Inbox**, accept, choose a connected HR member of that
    company, and write a first-hand vouch. The candidate reviews the HR
    account, company, headline, application, vouch and optional frozen PDF.
-   Decline to stop or approve to deliver. HR sees nothing about this case
+   Check the email shown. Approve to share that address with the named HR
+   member or decline to stop. Mobile stays private. HR sees nothing about this case
    until approval. A replacement upload never updates a sent request.
 6. HR can hold, reject or shortlist and close. The pilot hold is 24 hours
-   with manual review when it ends. Earlier deadlines still apply. Withdraw
+   with manual review when it ends. Earlier deadlines still apply. On a separate active case, withdraw
    as the candidate, refresh HR and check that access was revoked. Copies
    already viewed or downloaded cannot be recalled. Reports track actions
    per account without application contents.
@@ -128,3 +129,18 @@ covers MySQL and Spring Boot. Keep external access disabled until configured
 and verified. Do not upload real résumés. The pilot checks PDF signatures and
 size only. Malware scanning, delivery email, real HR checks, rate limiting,
 file retention policy and public launch are outstanding.
+
+## Test the referral safeguards
+
+- Cancel a sent invitation, send it again and accept. Remove the connection
+  from either side before opening a case. Reconnect to test the active guard.
+- Type part of a label into a dropdown. Choose a match by click or arrow
+  keys and Enter. The options come from the loaded page. Search the Inbox
+  by candidate name across pages. The separate case search refines this page.
+- Repeat a request with different casing or spacing. Check that it takes
+  one slot. Try removing a connection in use and verify it stays connected.
+- Approve a fictional email, edit the profile, and check that only the named
+  HR recipient sees the earlier address. Reject or close and check that
+  Withdraw disappears. The company block and HR history should remain.
+
+See [local data and scaling](architecture/storage.md) before testing with files.

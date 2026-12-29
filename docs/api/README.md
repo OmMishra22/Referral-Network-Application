@@ -124,11 +124,14 @@ Google OIDC and /api/google/callback handles the response.
 - GET /api/network supplies username, contacts, companies, open roles, cases
   and the owner's résumé revision. Query people, jobs and page are independent
   zero-based 50-row pages. POST /api/connections takes peer and action
-  (invite, accept or decline).
+  (invite, accept, decline, cancel or remove). A 422 blocks removal during
+  active referrals. POST /api/network with a candidate string searches visible
+  candidate names before pagination. It uses CSRF and keeps names out of URLs.
 - POST /api/referrals takes referrer, company, optional job ID or title and
   optional HTTPS link, note and selected résumé revision. POST /api/referrals/act
-  takes id and action. Propose also needs recipient and vouch. Approve uses
-  the stored case alone. GET /api/me/resume?referral=ID checks the session,
+  takes id and action. Propose also needs recipient and vouch. Approve requires email matching
+  the current career address. Stale consent returns 412. Only the authorized
+  HR recipient gets contactEmail after approval. GET /api/me/resume?referral=ID checks the session,
   case, recipient company, delivery and withdrawal on every request.
 
 ## Administration and alerts

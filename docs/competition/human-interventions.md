@@ -126,3 +126,10 @@ They chose a dedicated admin, additional admins with selected permissions,
 last-admin protection and a private bell with local Mailpit delivery. They
 requested the demo Inbox layout for real cases and suggested SecurePay Core
 as a reference for sign-in, permission checks and notification delivery.
+
+## P11 · Protect final decisions and share a reachable contact
+
+The owner caught the withdrawal and duplicate-request gaps, asked to lead
+with candidate names, and required reversible connections and searchable
+choices. They chose to block disconnection while a referral still needs it
+and to freeze the approved address for the named HR member. See D20.

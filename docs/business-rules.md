@@ -122,6 +122,10 @@ Use six calendar months unless a different interpretation is approved.
 
 ## 8.4 withdrawal
 
+Only the candidate can withdraw, and only during an active, unexpired case,
+including a hold. Rejection or closure retains the reservation until its
+original end. Declined and expired requests cannot be withdrawn either.
+
 When a candidate withdraws:
 
 - Stop further access to shared candidate information immediately.
@@ -345,3 +349,16 @@ implementing them.
 D19 adds a separate operator identity. Admin is never a signup option or
 referral participant. Approval grants HR for the reviewed company only.
 Professional and HR remain the two member account types.
+
+## Direct pilot clarification (D20)
+
+A connection invite can be cancelled by the sender before acceptance.
+Either member can remove an accepted connection once no active case uses
+that link. The five slots span distinct open requests. A second submission
+for the same candidate, referrer, company and normalized title is blocked.
+Only a company reservation conflict uses “Already in process”.
+
+Consent includes the exact career email for the named HR recipient.
+An address change before submission requires a new review. A later edit
+does not update HR's copy. Withdrawal revokes future access and clears the
+copy. This does not recall downloaded files or messages sent outside the app.

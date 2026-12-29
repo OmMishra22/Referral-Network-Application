@@ -3,7 +3,7 @@ import type { Group } from './inbox'
 export type Referral = {
   id: number; company: number; title: string; note: string; link: string; job: number | null
   candidate: string; referrer: string; recipient: string | null
-  candidateName: string; recipientName: string; recipientHeadline: string
+  contactEmail?: string; candidateName: string; recipientName: string; recipientHeadline: string
   vouch: string; stage: string; deadline: number | null; reminded: boolean
   holdUntil: number | null; attached: boolean
 }

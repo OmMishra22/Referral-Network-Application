@@ -54,3 +54,10 @@ participant, deadline where applicable and a safe next action.
 - Resolve quota, edit and closure semantics before encoding affected transitions.
 - Keep hosting at ₹0 with a [runnable release fallback](docs/deployment.md). Cut optional tiers first.
 - Confirm competition eligibility, deadline and submission rights before relying on the schedule.
+
+## P11 · Milestone 2 safeguards
+
+Verified terminal case protection, uniqueness under concurrency, approved
+contact disclosure and connection lifecycle. The next slice is an
+intermediary suggestion with restricted visibility and named consent.
+See [the evidence](docs/competition/evidence-pack.md) and [storage plan](docs/architecture/storage.md).

@@ -1,3 +1,4 @@
+import { SearchSelect } from './SearchSelect'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowRight, Check, RotateCcw, X } from 'lucide-react'
 import { InboxBoard } from './InboxBoard'
@@ -200,16 +201,16 @@ export default function Dashboard() {
         <h1>{viewers[viewer].split(' ')[0]}’s dashboard</h1>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <select aria-label="Account type" value={viewer === 'HR' ? 'HR' : 'Professional'}
-          onChange={e => { clear(); setViewer(e.target.value === 'HR' ? 'HR' : 'Candidate') }}>
+        <SearchSelect aria-label="Account type" value={viewer === 'HR' ? 'HR' : 'Professional'}
+          onPick={value => { clear(); setViewer(value === 'HR' ? 'HR' : 'Candidate') }}>
           <option>Professional</option><option>HR</option>
-        </select>
-        {viewer !== 'HR' && <select aria-label="Professional perspective" value={viewer} onChange={e => {
+        </SearchSelect>
+        {viewer !== 'HR' && <SearchSelect aria-label="Professional perspective" value={viewer} onPick={value => {
           clear()
-          setViewer(e.target.value as Viewer)
+          setViewer(value as Viewer)
         }}>
           {Object.keys(viewers).filter(role => role !== 'HR').map(role => <option key={role}>{role}</option>)}
-        </select>}
+        </SearchSelect>}
         <button className="secondary" onClick={() => {
           clear()
           const time = Date.now()

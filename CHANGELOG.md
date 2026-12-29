@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Protected closed cases and reservations, blocked duplicate open requests,
+  added email consent, invitation cancellation, guarded disconnection,
+  searchable dropdowns and candidate filtering. Back up before V11.
+
 - Added administrator bootstrap, scoped grants, HR approvals, audit history,
   notifications and opt-in Mailpit delivery. Signed-in referrals share the demo
   Inbox design. Updated the member login and password controls.

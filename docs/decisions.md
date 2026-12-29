@@ -192,3 +192,20 @@ Preserve at least one active manager with a permanent password.
 The owner approved private notifications and a MySQL outbox with Spring Mail
 and local Mailpit. No delivery to external providers. Keep application content,
 contacts, credentials and PDFs out of notification messages.
+
+## D20 · Active referrals and contact consent
+
+The owner flagged the withdrawal bypass and duplicate slot usage. A final
+decision preserves HR history and the original six-month reservation. Count
+one open case per candidate, referrer, company and role. For this pilot,
+compare the resolved title ignoring case and repeated whitespace, even when
+one request references a posting. Existing duplicates stay in history.
+
+The owner chose to finish or withdraw active referrals before removing a
+connection. This protects ongoing work at the cost of delaying disconnection.
+The sender may cancel an outstanding connection invitation.
+
+The owner chose a snapshot of the displayed career email at approval. Only
+the selected HR member at the relevant company can read the copy. Later
+profile changes and existing deliveries are deliberately isolated. No mobile
+field is shared. The copy adds retention obligations before public launch.
