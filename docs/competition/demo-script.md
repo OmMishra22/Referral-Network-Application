@@ -1,6 +1,6 @@
 # Four-minute rehearsal plan
 
-Planned synthetic walkthrough. No recording or running demo yet.
+Rehearse with the [isolated judge setup](../judge.md). The separate [practice accounts](../practice-accounts.txt) include an admin and are for local owner testing only. No final recording is claimed.
 
 ## 0:00–0:45
 

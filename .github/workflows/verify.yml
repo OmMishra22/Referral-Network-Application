@@ -36,6 +36,8 @@ jobs:
           export DEMO_PROFESSIONAL_PASSWORD=$(openssl rand -hex 24)
           docker compose up -d --wait db
           ./scripts/verify.sh
+          python3 scripts/ci-evidence.py
+          bash scripts/test-pilot-deploy.sh
           ./scripts/package-demo.sh
           tar -tzf target/referral-demo.tar.gz
           java -jar target/referral-network-0.1.0-SNAPSHOT.jar > "$RUNNER_TEMP/server.log" 2>&1 &

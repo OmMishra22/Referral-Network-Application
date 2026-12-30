@@ -179,3 +179,10 @@ returns 503. Never publish personal records in this pilot.
 4. Test the hosted path before promotion. Git pushes to Vercel update the UI
    and proxy. Deploy the Java artifact separately as described above. If a rollout fails, remove the proxy secrets, redeploy and restore
    the last verified builds. Preserve the database backup before each migration.
+
+## Optional automation
+
+[OIDC and Systems Manager setup](../ops/aws/README.md) is disabled by
+default. Continue using the manual rollout until the owner verifies host
+access, costs, backups and recovery and explicitly enables deployment.
+The Vercel develop preview may run newer UI code than the main backend.

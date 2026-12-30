@@ -1,0 +1,25 @@
+# Test-only database, inaccessible from outside this computer.
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: referral_practice
+      MYSQL_USER: practice_app
+      MYSQL_PASSWORD: ${PRACTICE_DB_PASS:?Use the local launcher}
+      MYSQL_ROOT_PASSWORD: ${PRACTICE_ROOT_PASS:?Use the local launcher}
+    ports:
+      - "127.0.0.1:3316:3306"
+    volumes:
+      - practice-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -h127.0.0.1 -u$$MYSQL_USER $$MYSQL_DATABASE -e 'SELECT 1'"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+  mailpit:
+    image: axllent/mailpit:v1.21.8
+    ports:
+      - "127.0.0.1:1026:1025"
+      - "127.0.0.1:8026:8025"
+volumes:
+  practice-data:

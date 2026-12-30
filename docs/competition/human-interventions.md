@@ -167,3 +167,13 @@ MySQL mount and copied a compressed backup off-host. These are owner actions
 reported in his 30 December handoff. He chose one automatic warning per
 deadline and candidate expiry notices, then approved preparing V15 in
 GitHub while deferring the actual EC2 rollout.
+
+## P16 · Local accounts and AWS boundaries · 2026-12-30 UTC
+
+The owner requested scenario coverage without repeated registration and
+explicitly excluded AWS from the dummy data. The owner approved a local admin
+using the shared test password and chose a disabled GitHub Actions workflow
+with OIDC and Systems Manager. Codex isolated the database and generated a
+machine-local password to keep usable credentials out of Git and evidence.
+The owner previously reported testing the manually hosted application.
+That is separate from validating this new deployment workflow.

@@ -1,0 +1,111 @@
+REFERRAL NETWORK | WINDOWS + INTELLIJ POWERSHELL
+Run commands in the repository root, one block at a time. Stop on any error.
+Example: Set-Location C:\Om-Mishra\Temp\Referral-Network-Application
+Start Docker Desktop first. Use JDK 21, Node 24, Git and Docker Compose.
+You only need to update after new code is merged. A chat reply alone changes nothing.
+
+A. GET THE NEW COMMANDS ONCE
+Stop the app with IntelliJ's red Stop button or Ctrl+C in its terminal.
+Leave Docker Desktop running. Pulling Git alone does not migrate the database.
+
+git status -sb
+git switch develop
+git pull --ff-only origin develop
+
+If Git reports local edits or diverged branches, preserve your changes and
+resolve them first. Do not reset your branch or delete Docker volumes.
+
+B. QUICK TEST WITH PREPARED ACCOUNTS (separate from your normal MySQL)
+This needs no normal database credentials. On the first run or after pulling:
+
+java scripts/Practice.java build
+
+Wait for "Practice ready" in the terminal. Open http://127.0.0.1:3016/login
+In a second PowerShell terminal, open your private account sheet:
+
+notepad "$HOME\.referral-network\practice-logins.txt"
+
+The first line is the shared password, generated only on your computer.
+Keep practice-db.txt private and intact as well. Use try_first, try_consent,
+try_hr and admin.practice in separate browser profiles or sign out between roles.
+Practice mail: http://127.0.0.1:8026
+Practice database: 127.0.0.1:3316, schema referral_practice, separate Docker volume.
+For PDF checks start the scanner from section C. All other scenarios can run without it.
+
+Start again without rebuilding:
+java scripts/Practice.java
+
+Stop with Ctrl+C, then:
+java scripts/Practice.java stop
+
+For fresh cases, stop the Java process first, then:
+java scripts/Practice.java fresh
+
+Fresh creates a NEW local Docker project. It keeps old practice volumes and
+uses the same login password. Avoid repeated fresh runs if disk space is low.
+Use build after code changes, before using fresh. Signing in many times may
+hit the shared 60-request limit. Wait 15 minutes if rate limited.
+
+C. NORMAL LOCAL APP | AFTER A CODE UPDATE
+Stop the existing Java app first. Reuse the ORIGINAL database passwords and
+Docker Compose project. IntelliJ Run configuration variables may not be in
+the terminal. If they are missing, set them in this terminal (skip if set):
+
+$env:SPRING_DATASOURCE_PASSWORD = [System.Net.NetworkCredential]::new('', (Read-Host 'Existing application DB password' -AsSecureString)).Password
+$env:MYSQL_ROOT_PASSWORD = [System.Net.NetworkCredential]::new('', (Read-Host 'Existing MySQL root password' -AsSecureString)).Password
+
+Start just MySQL. Confirm this is your existing db container before backing up:
+
+docker compose up -d --wait db
+docker compose ps
+java scripts/LocalBackup.java
+
+Wait for "Compressed backup and checksum saved". Stop if it fails. The file
+is in %USERPROFILE%\.referral-network\backups. It contains private data.
+The helper checks gzip validity. Only a separate restore proves recovery.
+For your very first use, pull the new helper using section A before backup.
+Do not start the updated Java app until the backup succeeds.
+
+git status -sb
+git switch develop
+git pull --ff-only origin develop
+docker compose --profile mailpit up -d --wait db mailpit clamav
+npm.cmd --prefix frontend ci
+npm.cmd --prefix frontend run build
+$env:SPRING_PROFILES_ACTIVE = 'members,mailpit'
+.\mvnw.cmd spring-boot:run
+
+If launching with IntelliJ Run instead of Maven, use your saved configuration
+with the same profiles, JDK and database credentials. Start only one copy.
+Flyway applies new migrations automatically on startup.
+Regular app: http://localhost:3000/login
+Health: http://localhost:3000/health    Mailpit: http://localhost:8025
+For only the scanner (uses the same normal Compose variables):
+docker compose up -d --wait clamav
+
+D. NORMAL RESTART WITHOUT CODE CHANGES
+In a terminal with the same database credentials:
+docker compose --profile mailpit up -d --wait db mailpit clamav
+$env:SPRING_PROFILES_ACTIVE = 'members,mailpit'
+.\mvnw.cmd spring-boot:run
+
+E. STOP THE NORMAL APP
+Stop Java first (Ctrl+C or IntelliJ Stop). For a final backup while MySQL is up:
+java scripts/LocalBackup.java
+docker compose --profile mailpit stop db mailpit clamav
+
+Stopping ClamAV also pauses PDF access for practice. Never use down -v on
+your normal database. Never use the practice password for a regular or AWS account.
+
+F. QUICK DIAGNOSTICS
+java -version
+node --version
+docker compose version
+docker compose --profile mailpit ps
+docker compose logs --tail 40 clamav
+git log -1 --oneline
+Get-ChildItem "$HOME\.referral-network\backups"
+Get-FileHash -Algorithm SHA256 -Path 'FULL_PATH_TO_BACKUP.sql.gz'
+
+For AWS, use docs/deployment.md and ops/aws/README.md. These local commands
+do not deploy Java to EC2. Never paste passwords, raw dumps or tokens into Git.
