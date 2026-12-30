@@ -157,3 +157,13 @@ They chose a seven-day link and candidate confirmation, result-only notices,
 owner-private ranking in connections, no recruiter notes, five failures in
 15 minutes with a temporary lock and separate source cap, and fail-closed
 local ClamAV. The owner flagged India's phased DPDP implementation for review.
+
+## P15 · AWS operation and deadline decisions
+
+Om provisioned the EC2 instance and EBS mount, ran Compose and systemd,
+corrected DNS, configured Caddy and fixed the Vercel Preview scope. He tested
+registration, login and persistence after a Java restart, inspected the
+MySQL mount and copied a compressed backup off-host. These are owner actions
+reported in his 30 December handoff. He chose one automatic warning per
+deadline and candidate expiry notices, then approved preparing V15 in
+GitHub while deferring the actual EC2 rollout.

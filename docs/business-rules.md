@@ -379,3 +379,17 @@ sees future interviews in Needs you. Referrers receive a result-only notice
 on hire, rejection or closure. No case access is restored. HR priority can
 be set at acceptance and changed under Connections. No private recruiting
 notes are collected.
+
+## D27 deadline recipients
+
+| Waiting for | Who gets the warning |
+|---|---|
+| Initial acceptance or vouch | Referrer 1 |
+| Consent to Referrer 2 or HR | Candidate |
+| Second acceptance or routing | Referrer 2 |
+
+One warning per stage in the last 24 hours. When already overdue, skip the
+warning, record expiry at the deadline and notify the candidate once.
+No HR review deadline is introduced. Holds still require a manual decision
+unless an independent referral deadline expires. This covers submitted
+referrals. A signup invitation does not itself create a referral.

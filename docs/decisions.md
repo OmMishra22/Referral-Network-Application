@@ -289,3 +289,20 @@ The owner approved local ClamAV and blocking uploads on scanner failure.
 Also scan on authorized download for earlier files. Never send documents to
 an external scanner. Keep fictional-only testing pending signature freshness
 and compliance review.
+
+## D26 · Owner-operated private AWS pilot
+
+Retain React on Vercel, with private develop traffic through the authenticated
+relay to DuckDNS, Caddy and Spring Boot on EC2. MySQL uses a dedicated EBS
+mount. ClamAV stays on loopback. The owner deployed and tested the pilot.
+No production signup, public judge access or further spending was approved.
+Review credit expiry and operating costs separately.
+
+## D27 · Automatic deadline notices
+
+The owner approved indexed V15 processing and a warning for the person who
+must act in the final 24 hours. Notify the candidate at expiry. Preserve
+the separate one-time candidate reminder. Keep D07 timeouts unchanged.
+Opening, holding, resuming or reminding does not reset the clock. A new
+stage resets warning eligibility. A hold alone never closes a case.
+Applying the migration to AWS waits for a separate Java rollout.
