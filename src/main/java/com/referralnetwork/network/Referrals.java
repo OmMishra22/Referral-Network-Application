@@ -464,6 +464,6 @@ class Referrals {
     }
 
     private void transition(Case c,String stage,Long deadline) {
-        db.update("UPDATE referral_case SET stage=?,deadline=?,hold_until=NULL WHERE id=?",stage,deadline,c.id);
+        db.update("UPDATE referral_case SET stage=?,deadline=?,deadline_warned_ms=NULL,hold_until=NULL WHERE id=?",stage,deadline,c.id);
     }
 }

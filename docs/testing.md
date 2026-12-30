@@ -53,3 +53,19 @@ and initial JS below 200 KB gzip. Record dataset, environment, samples and actua
    separately labeled fictional walkthrough cannot mutate either account.
 5. Record the tested commit, environment, checks and outstanding dependencies.
    Keep passwords, verification codes and cookie values out of evidence.
+
+## Private cloud acceptance
+
+The owner verified application restart persistence, login and off-host backup
+creation. The following checks are pending on AWS.
+
+- [ ] Match EC2 revision, built JAR digest, CI and Vercel source. Check Preview
+  secrets are restricted to trusted develop and absent from Production.
+- [ ] Verify the downloaded dump and restore to disposable MySQL. Schedule
+  database restart and host reboot separately. Recheck EBS mount ordering,
+  Docker, Java, Caddy, TLS, login and persistence. Check credits and alerts.
+- [ ] With four synthetic accounts, verify direct and two-hop referral,
+  consent refusal, expiry, withdrawal, revoked PDF access, scanner freshness,
+  priority isolation, CSRF, logout and recovery. Check mobile at 360 px.
+- [ ] Confirm source throttling through the actual proxy, separate admin
+  privileges, backup access and judge isolation before any broader access.

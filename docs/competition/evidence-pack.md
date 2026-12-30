@@ -174,3 +174,32 @@ was reported by GitHub for the walkthrough only.
   passed 44 tests. The hosted proxy smoke test passed locally.
   `npm --prefix frontend test` passed 26 tests. TypeScript, production
   and standalone walkthrough builds passed.
+
+## P15 · Private pilot and referral deadlines
+
+**Owner-reported deployment, 30 December 2026, approximate IST.** The private
+handoff documents EBS mounting at 16:03, healthy MySQL and ClamAV at 16:08,
+tunnel registration at 16:27, login after Java restart at 16:38, health UP
+and direct session 403 at 16:43, trusted HTTPS after Caddy setup, corrected
+Preview redeployment at 17:24, successful private login at 17:31 and mount
+and off-host dump confirmation by 17:35. Keep raw infrastructure evidence
+private. A downloaded dump alone does not demonstrate recovery.
+
+**Independent repository check.** [PR 23](https://github.com/OmMishra22/Referral-Network-Application/pull/23)
+and [successful main CI](https://github.com/OmMishra22/Referral-Network-Application/actions/runs/52539199980)
+match the reported reference revision cb5d15e. The exact VM revision, loaded
+artifact and fresh backup verification are still pending. See the redacted
+[runbook](../deployment.md#aws-pilot) and [acceptance list](../testing.md#private-cloud-acceptance).
+
+**Local recovery checks.** A disposable, network-disabled MySQL 8.4 instance
+restored a trusted synthetic dump at V14, then a second rehearsal at V15 used
+the owner's dump format. Both returned 89 members, 51 cases, 840139 résumé
+bytes and zero case PDF bytes. A bad SHA-256 failed before container startup.
+No AWS backup or production records were used. The EC2 status script has not
+been run on the host.
+
+**Local release checks.** Java 21, Maven `-Dtest=*Test,*IT clean verify`
+and MySQL 8.4 passed 47 tests. Node 24 `npm --prefix frontend test`
+passed 26 tests. TypeScript, production and standalone builds passed.
+The local hosted gate and proxy passed signup, sign-in, secure session,
+profile access, HR denial and logout checks. These checks do not exercise EC2.

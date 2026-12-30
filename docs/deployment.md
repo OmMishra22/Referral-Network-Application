@@ -1,10 +1,111 @@
-# Release plan
+# Private pilot and release plan
 
-The original cloud preview denied the owner access. The UI
-uses port 5173 and proxies Spring Boot on loopback. After sleep, check MySQL,
-Spring Boot and the preview listener. Use only the assigned preview hostname
-in Vite's allowed hosts. Keep passwords and personal preview URLs out of Git.
-GitHub Actions runs verification only. The authenticated pilot requires a separate API host and database.
+## AWS pilot
+
+On 30 December 2026 the owner reported working registration, login and
+persistence across an application restart. The private Vercel **develop**
+preview reaches the Java service through DuckDNS and Caddy. Production
+continues to serve the fictional walkthrough. Keep hostnames, addresses,
+credentials, backup files and raw terminal output outside the public repo.
+
+### Reproduce the host layout
+
+1. Confirm current AWS credit, storage, public IPv4 and traffic costs before
+   provisioning. Use a single Ubuntu EC2 host, SSH restricted to the operator,
+   and public HTTP/HTTPS only. Install Java 21 JDK, unzip, Git, Docker Compose
+   and Caddy. Check a separate encrypted EBS filesystem by UUID. Mount it at
+   `/srv/referral-data` and verify with `findmnt --mountpoint /srv/referral-data`.
+   Never initialize an existing data disk. Stop if the expected mount is missing.
+2. Keep the private environment and overrides in a mode 700 directory
+   `~/.config/referral-network`, files mode 600. Preserve the existing
+   Compose project and passwords. The private override used with
+   [compose.yaml](../compose.yaml) has the following shape.
+
+```yaml
+services:
+  db:
+    restart: unless-stopped
+    volumes:
+      - type: bind
+        source: /srv/referral-data/mysql
+        target: /var/lib/mysql
+        bind:
+          create_host_path: false
+  clamav:
+    restart: unless-stopped
+```
+
+3. On first setup create the mysql subdirectory on the mounted filesystem.
+   From the reviewed checkout run the following only after checking the mount
+   and the private Compose environment. Confirm the database and scanner bind
+   to loopback ports 3307 and 3310. Check signature freshness separately.
+
+```bash
+config="$HOME/.config/referral-network"
+mountpoint -q /srv/referral-data &&
+  sudo docker compose -f compose.yaml -f "$config/compose.aws.yaml" \
+    --env-file "$config/pilot.env" up -d --wait --wait-timeout 300 db clamav
+```
+
+4. Build a reviewed CI-passing revision in a separate build directory before
+   replacing a running artifact. Use the repository root with Node 24, or
+   mount the entire checkout into a Node container. Tests read root files
+   including api/relay.mjs and vercel.json. Keep Maven's ZIP checksum intact.
+   Never run integration tests against the pilot database.
+
+```bash
+git rev-parse HEAD
+npm --prefix frontend ci
+npm --prefix frontend test
+npm --prefix frontend run build
+./mvnw -DskipTests package
+sha256sum target/referral-network-0.1.0-SNAPSHOT.jar
+```
+
+5. Use a non-root systemd service named `referral-network` with the built
+   JAR, private app.env, `RequiresMountsFor=/srv/referral-data`, Docker
+   and network ordering, and restart on failure. Use profiles
+   `members,hosted` and explicitly set `SERVER_ADDRESS=127.0.0.1` and
+   `PORT=3000`. The hosted profile otherwise listens on all interfaces.
+   Use the pilot JDBC credentials and proxy key below. Keep the bootstrap
+   password separate from the gateway login. Verify application admin access
+   before retiring bootstrap credentials.
+6. Point DuckDNS to the current public address. Configure Caddy to reverse
+   proxy the hostname to 127.0.0.1:3000. Validate its configuration and
+   trusted HTTPS without disabling certificate checks. Check DNS again after
+   any stop/start. Run [the read-only host checks](../scripts/pilot-status.sh)
+   from the checkout. Compare the on-disk JAR digest and revision with the
+   build record. Neither proves which JAR a running JVM loaded.
+7. Use the Preview configuration below, restricted to trusted develop.
+   Redeploy that branch after changing variables. Confirm a fresh browser
+   receives the owner challenge before Spring sign-in. Keep Production and
+   untrusted previews free of pilot credentials.
+
+### Updates and recovery
+
+Vercel updates the UI and relay on pushes. GitHub Actions verifies code.
+Neither installs a JAR on EC2. Before upgrading, identify the deployed
+revision, preserve the old artifact, back up MySQL and compare SHA-256 of
+the compressed dump on the server and off-host. Run `gzip -t` and restore
+into a separate disposable MySQL 8.4 database with isolated credentials.
+Check Flyway history, sample login, case counts and an authorized document
+download against that copy. Never restore over the live database for a drill.
+After a planned rollout, restart the service, check the mount, containers,
+local health, HTTPS and sign-in. If a migration prevents rollback, stop writes
+and restore the matching backup and build in isolation before switching.
+For a small trusted dump, run the [isolation check](../scripts/check-restore.sh)
+on a separate machine with Bash, Docker, OpenSSL, gzip and GNU sha256sum.
+Pass a SHA-256 recorded independently on the source host. Keep the dump
+outside the checkout. This starts a temporary MySQL 8.4 instance with no
+network or host data mount, capped at 2 GiB of in-memory database storage.
+It prints counts and migration status. Compare with the original. It does
+not exercise application login or download and stops the container on exit.
+
+```bash
+scripts/check-restore.sh "$BACKUP" "$EXPECTED_SHA256"
+```
+
+See [pilot acceptance](testing.md#private-cloud-acceptance).
 
 The [local demo](../README.md) runs a host JVM with a Compose database. A local archive is available from the packaging script. Target a ₹0 Docker Compose package with pinned images, environment
 configuration, MySQL, Flyway and a health check. Seed resettable synthetic workspaces
@@ -53,7 +154,7 @@ Vercel project. All account calls require HTTP Basic with user `owner` plus
 an independent Spring Security session after login. A missing configuration
 returns 503. Never publish personal records in this pilot.
 
-1. Choose a zero-cost, persistent MySQL 8.4 database and an HTTPS Docker host
+1. For an alternative container deployment, choose persistent MySQL 8.4 and an HTTPS Docker host
    after checking quotas, sleep, billing and data retention. Use a dedicated
    empty schema and a user restricted to it. The container runs Flyway. Configure
    `PILOT_JDBC_URL` with certificate validation (sslMode=VERIFY_IDENTITY),
@@ -76,6 +177,5 @@ returns 503. Never publish personal records in this pilot.
    Spring Boot and activate `members,hosted,google`. Use a stable branch URL.
    A different origin needs its own callback and environment.
 4. Test the hosted path before promotion. Git pushes to Vercel update the UI
-   and proxy. The Java host needs a separate Git integration for backend
-   updates. If a rollout fails, remove the proxy secrets, redeploy and restore
-   the last verified builds. Preserve the database backup before V5.
+   and proxy. Deploy the Java artifact separately as described above. If a rollout fails, remove the proxy secrets, redeploy and restore
+   the last verified builds. Preserve the database backup before each migration.
