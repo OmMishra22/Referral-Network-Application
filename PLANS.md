@@ -82,3 +82,11 @@ Prioritize the handoff from someone the candidate knows, consent at each
 disclosure, timely candidate tasks and privacy after a decision. Keep broad
 recruitment software features behind this work. Review access abuse, PDF
 safety and [real-data readiness](docs/security.md) before inviting real users.
+
+## P15 · Private cloud pilot and referral deadlines
+
+The owner confirmed AWS hosting and private Vercel login. Use the
+[runbook](docs/deployment.md#aws-pilot) and [acceptance list](docs/testing.md#private-cloud-acceptance).
+Prioritize validating the EC2 release and recovery before sharing access.
+The next product slice is referral success reporting for professionals.
+Do not expose HR ranking or revive closed-case access in reports.

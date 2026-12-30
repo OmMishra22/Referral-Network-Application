@@ -26,6 +26,8 @@ public class Notices {
         HANDOFF("Review a proposed second referrer","Inbox"),
         SECOND("A referral needs a second referrer","Inbox"),
         PROPOSAL("Review a proposed HR recipient","Inbox"),
+        DEADLINE("A referral needs your attention within 24 hours. Check its deadline.","Inbox"),
+        EXPIRED("Your referral expired before the next step was completed.","Inbox"),
         REMINDER("A candidate is waiting for your vouch","Inbox"),
         DELIVERY("A referral is ready for HR review","Inbox"),
         HIRED("A referral resulted in a hire","Inbox"),

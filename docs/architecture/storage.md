@@ -63,3 +63,14 @@ bytes are readable by database operators. Restrict database and backup access.
   and documents out of events. Recheck current access before acting.
   A single case key cannot serialize all requests for a referrer or company,
   so keep quota, consent and reservation checks in the database.
+
+## Private pilot and V15
+
+On EC2 the owner uses an external Compose override binding MySQL to EBS
+instead of the local named volume. [Verify the mount](../deployment.md#aws-pilot)
+before startup. V15 keeps the current stage's automatic warning timestamp
+on referral_case. The indexed generated next_deadline_ms is null outside
+timed stages, otherwise the warning or expiry time. The worker locks a small
+batch with SKIP LOCKED. The marker, expiry event and applicable member_notice
+are committed with the case change. The manual reminded flag is independent.
+Email dispatch still has the existing outbox retry semantics.

@@ -1,13 +1,12 @@
 # Resume here
 
-Milestone 1 is complete for isolated local use. The owner could not access the cloud portal. The [React decision](decisions.md) supersedes the original Thymeleaf choice.
+The owner confirmed private sign-in on the [AWS pilot](deployment.md#aws-pilot). The public site remains a walkthrough. The [React decision](decisions.md) supersedes the original Thymeleaf choice.
 The frontend is under `frontend/` and Spring Boot serves the compiled build. See the [local runbook](../README.md)
 and [verification record](competition/codex-usage.md).
 
 ## Current scope
 
-- GitHub Actions verifies PRs and pushes to develop and main. The private
-  cloud preview requires running services. Private account testing via Vercel requires the protected API host.
+- GitHub Actions verifies PRs and pushes to develop and main. Vercel updates the UI. EC2 Java releases still require a separate rollout.
 - The walkthrough supports an initial request, selectable routes, negative
   decisions, temporary holds, mock invites and chart printing. It cannot send
   a referral or an invitation between accounts.
@@ -18,7 +17,7 @@ and [verification record](competition/codex-usage.md).
   The offline walkthrough opens Reports with synthetic actions. Select Inbox to try the flow.
 - Private profiles persist in MySQL. The [inbox simulation](design/dashboard.md) is separate.
 - Two synthetic logins, company-scoped job role posting and recent titles, health check.
-  The HR landing page points to the seeded company. Both roles can edit their own sample profile. Accounts and sessions are in memory.
+  The HR landing page points to the seeded company. Both roles can edit their own sample profile. Demo accounts and sessions are in memory. Member credentials persist in MySQL.
 - On this cloud machine the default Java installation supplied only a runtime.
   Use a full JDK 21. Maven needs a writable cache and the managed proxy where required.
   The session used a workspace JDK, Maven settings and cache outside Git.
@@ -30,8 +29,7 @@ appears after connection activity. Direct delivery uses adjacent acceptance,
 a fixed disclosure, candidate consent and a six-month reservation. Recovery
 codes and private PDF copies are stored separately from test mail.
 
-Only Vercel is connected. Verify an approved zero-cost host, persistent MySQL,
-Google OAuth credentials and private proxy access before real onboarding.
+The private AWS pilot supersedes the original Vercel-only setup. Google OAuth, public access and real-data readiness remain separate checks.
 P10 adds separate administration, gated HR review and grants, a private bell,
 local Mailpit delivery and the shared demo/member Inbox. See the
 [Windows pilot setup](member-pilot.md).
@@ -63,3 +61,10 @@ V14. For rollback, stop writes and restore a matching backup in isolation.
 Earlier builds lack these protections. Prioritize trusted referral handoffs,
 expiry and reminder delivery. Before real data, complete the legal review,
 verify scanner updates, and validate limits through a trusted hosted gateway.
+
+P15 adds V15 and a background worker for the existing referral deadlines.
+GitHub release and EC2 rollout are separate. Until the new JAR starts,
+the pilot has its prior backend behavior. The scheduler processes existing
+overdue cases too. Before rollout back up the pilot, confirm source and
+artifact checksums, then follow the [recovery plan](deployment.md#updates-and-recovery).
+Hosted notices use the bell. Real email remains disabled.

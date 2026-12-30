@@ -6,7 +6,7 @@ different browsers. Incognito windows in the same browser can share cookies.
 ## Update an existing local build
 
 Stop the old app in IntelliJ. Keep your existing MySQL volume and passwords.
-Back up your test database before applying Flyway V6 through V14. From the
+Back up your test database before applying Flyway V6 through V15. From the
 repository root in the IntelliJ PowerShell terminal, with JDK 21 and Node 24,
 use the same environment variables as your previous member build.
 
@@ -207,3 +207,14 @@ ordering. The general Inbox remains a shared activity view.
   to check signature freshness and `docker compose ps` for readiness.
   An unavailable scanner blocks PDF uploads and downloads. Previous copies
   are checked at download. A clean scan cannot guarantee a safe PDF.
+
+## P15 deadline checks
+
+Use fictional cases. In the last 24 hours of a referral step, check the
+responsible user's bell and Inbox. The candidate can still remind Referrer 1
+once during the vouch step. There is no timer reset. After expiry the
+candidate sees an expiry notice and a System entry at the deadline. The
+referrer loses access even before the scheduled sweep. The worker starts
+after 15 seconds and takes up to 100 due cases every 30 seconds, retrying
+busy rows. A backlog may take multiple sweeps. Local Mailpit requires the
+mailpit profile. The private AWS pilot uses in-app notifications only.

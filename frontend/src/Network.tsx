@@ -224,7 +224,8 @@ function CaseCard({item:c, data,command,close,error,message,tools}: {
     {c.stage==='interview' && c.interviewAt && <p className="panel-note">
       Interview · {new Date(c.interviewAt).toLocaleString()} ({Intl.DateTimeFormat().resolvedOptions().timeZone})
     </p>}
-    {active && c.deadline && <p className="hint">Due {new Date(c.deadline).toLocaleString()}</p>}
+    {active && c.deadline && <div className="panel-note"><strong>Due {new Date(c.deadline).toLocaleString()}</strong><p>Reminders and holds don’t extend this deadline.</p></div>}
+    {candidate && c.stage==='expired' && <p className="panel-note">The deadline passed before delivery to HR. Referrers can no longer open this case.</p>}
     {active && c.holdUntil && <p>{held ? 'On hold until ' + new Date(c.holdUntil).toLocaleString() : 'Hold expired · manual decision required'}</p>}
     {c.reminded && c.stage === 'accepted' && <span className="success">Reminder sent</span>}
     {((referrer && c.stage==='accepted') || (second && c.stage==='routing')) && !held && <>

@@ -260,3 +260,12 @@ and after connection. Verified the single-use link cannot substitute for
 candidate approval. Added persisted abuse controls, local PDF scanning and
 role-specific tests. The cloud scanner ran with bundled definitions after
 update failures. Official legal sources were unreachable from this network.
+
+## P15 · Pilot and deadlines
+
+Cross-checked the owner-supplied AWS handoff against the repository,
+Preview relay, hosted gate, Maven wrapper and GitHub CI. Documented
+owner-executed setup separately from this session's implementation and
+local checks. No external assistant model or effort is inferred. Added a
+read-only status script, isolated restore rehearsal, tests for D27,
+scheduled deadline processing, generic notices and candidate history.

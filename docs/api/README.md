@@ -195,3 +195,11 @@ never discloses the code.
   for the HR owner's accepted professional contact. Other contacts see no score.
 - Attempt limits return 429. The résumé endpoint requires a clean local scan
   on POST and GET. A detection returns 422 and scanner errors return 503.
+
+## Referral deadlines (V15)
+
+No new public routes. The existing notification list carries generic
+deadline and expiry titles. The candidate's timeline uses operation
+`expire`, stage `expired` and reserved actor `[system]` at the deadline.
+The private scheduling marker never appears in the API. A late command
+remains invalid even if the scheduled job has not yet processed the case.
