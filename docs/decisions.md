@@ -306,3 +306,20 @@ the separate one-time candidate reminder. Keep D07 timeouts unchanged.
 Opening, holding, resuming or reminding does not reset the clock. A new
 stage resets warning eligibility. A hold alone never closes a case.
 Applying the migration to AWS waits for a separate Java rollout.
+
+## D28 · Local practice
+
+The owner chose one password for all fictional personas, including a
+privileged local admin. Generate it on each PC outside Git. Seed once using
+test-only code and a loopback-only database with a dedicated volume.
+Leave both the ordinary member database and the existing four-account
+judge workflow alone. Starting fresh preserves older practice volumes.
+Never distribute the practice admin or passwords to judges.
+
+## D29 · Disabled AWS release workflow
+
+The owner selected GitHub OIDC and Systems Manager over a manual-only
+helper. No access, resource or credential changes on AWS were authorized.
+Require an explicit repository flag, restricted environment, successful
+main verification and a host marker. Back up before replacement. Never
+automatically import SQL or roll back across different migration sets.

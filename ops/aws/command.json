@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "2.2",
+  "description": "Deploy a checked Referral Network main revision using the operator-installed helper",
+  "parameters": {
+    "Revision": {
+      "type": "String",
+      "allowedPattern": "^[a-f0-9]{40}$",
+      "interpolationType": "ENV_VAR"
+    }
+  },
+  "mainSteps": [{
+    "action": "aws:runShellScript",
+    "name": "releasePilot",
+    "inputs": {
+      "timeoutSeconds": "1440",
+      "runCommand": [
+        "set -eu",
+        "exec /usr/sbin/runuser -u ubuntu -- /usr/local/sbin/referral-deploy \"$SSM_Revision\""
+      ]
+    }
+  }]
+}

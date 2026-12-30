@@ -84,3 +84,13 @@ Identify the source, task risk, why the choice fits and validation results.
 Record setting changes separately. If the setting is hidden, ask for the UI
 selection and mark it pending until confirmed. Never infer it from task length
 or reconstruct old settings. Pair each P8+ usage entry with its own row.
+
+For P16 onward maintain docs/competition/capability-ledger.md alongside
+the usage, human intervention, decision, model and evidence records. Include
+the prompt or objective, owner contribution, decisions and alternatives,
+tools and plugins actually used, observed failure and correction, checks,
+privacy limits, and traceable change references. Keep commands and results
+reproducible. Separate owner reports, local simulations, CI and live work.
+Never archive secrets, raw environment dumps, real personal data, private
+reasoning or invented historical settings. After a release, export a
+sanitized snapshot with scripts/competition-pack.py for the owner.

@@ -1,5 +1,9 @@
 # Referral Network
 
+[Windows commands](docs/windows-commands.txt) · [29 local practice accounts](docs/practice-accounts.txt) · [Competition records](docs/competition/evidence-pack.md)
+
+For fictional scenarios run `java scripts/Practice.java build` from the repository root with Docker Desktop, JDK 21 and Node 24. Wait for **Practice ready**. Open http://127.0.0.1:3016/login and read the generated account sheet at `%USERPROFILE%\.referral-network\practice-logins.txt`. This is a separate database from your regular member app.
+
 **Member pilot · direct and two-hop referrals, per-application consent and Mailpit**
 
 [Try the HR hiring desk and case timeline](docs/member-pilot.md#try-the-hiring-desk)
