@@ -90,3 +90,10 @@ The owner confirmed AWS hosting and private Vercel login. Use the
 Prioritize validating the EC2 release and recovery before sharing access.
 The next product slice is referral success reporting for professionals.
 Do not expose HR ranking or revive closed-case access in reports.
+
+## P16 · Repeatable testing, deployment preparation and competition evidence
+
+Keep practice data isolated. Link each release to decisions, owner input,
+capabilities, sourced model settings and verification. AWS OIDC automation
+is opt-in. Next validate cloud recovery and address professional referral
+outcomes without exposing private HR data.

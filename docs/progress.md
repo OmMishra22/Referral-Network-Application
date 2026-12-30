@@ -68,3 +68,8 @@ the pilot has its prior backend behavior. The scheduler processes existing
 overdue cases too. Before rollout back up the pilot, confirm source and
 artifact checksums, then follow the [recovery plan](deployment.md#updates-and-recovery).
 Hosted notices use the bell. Real email remains disabled.
+
+P16 delivers [local commands](windows-commands.txt), [scenario accounts](practice-accounts.txt)
+and the [deployment preparation](../ops/aws/README.md). No AWS role, SSM
+document, host marker or repository flag was configured. See the
+[capability ledger](competition/capability-ledger.md) for the evidence protocol.

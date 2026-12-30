@@ -1,5 +1,7 @@
 # Codex Evidence Pack
 
+[Capability ledger](capability-ledger.md) · [Owner decisions](../decisions.md) · [Release history](../../CHANGELOG.md)
+
 The owner supplied the following rubric and deliverables. Verify the
 [contest rules](https://www.geeksforgeeks.org/build-with-codex-access-code),
 original-idea eligibility, allowed start date, deadline, rights and publication
@@ -203,3 +205,26 @@ and MySQL 8.4 passed 47 tests. Node 24 `npm --prefix frontend test`
 passed 26 tests. TypeScript, production and standalone builds passed.
 The local hosted gate and proxy passed signup, sign-in, secure session,
 profile access, HR denial and logout checks. These checks do not exercise EC2.
+
+## P16 · Repeatable local review and release checks · 2026-12-30 UTC
+
+- [Owner decisions](human-interventions.md) · [Capabilities and tools](capability-ledger.md) · [Model record](model-decisions.md)
+- [Windows commands](../windows-commands.txt) · [Scenario index](../practice-accounts.txt) · [AWS activation gates](../../ops/aws/README.md)
+- The initial practice check failed to compile without PracticeAccounts.
+  The operations check failed before the deployment workflow existed.
+  After implementation, Maven clean verify with the Test and IT suites
+  passed 48 Java tests with no skips. npm test passed 28 tests. The React
+  production build and hosted session, proxy and HR denial smoke checks passed.
+  Running python3 scripts/ci-evidence.py verified the release JAR excludes
+  the fixture class. CI records the JAR hash for each build.
+- On Linux with Java 21 and Docker, all 29 credentials authenticated. Restart
+  preserved 28 members, 19 referrals and 70 history events. Rechecked admin,
+  professional and HR sign-in after restart. Verified a compressed backup
+  and checksum against disposable MySQL. Native Windows remains untested.
+- bash scripts/test-pilot-deploy.sh simulated healthy deployment, failed
+  backup, binary rollback and migration mismatch. No live AWS rollout.
+- With Python 3.11+ and authenticated GitHub CLI, run
+  `python3 scripts/competition-pack.py ../competition-P16.zip` from the
+  committed repository. Choose a new output name for each export. Open
+  START-HERE.md for exact Git references, merged PRs and available Actions
+  results. Preserve earlier exports. Do not attach login files or raw backups.

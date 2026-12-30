@@ -269,3 +269,15 @@ owner-executed setup separately from this session's implementation and
 local checks. No external assistant model or effort is inferred. Added a
 read-only status script, isolated restore rehearsal, tests for D27,
 scheduled deadline processing, generic notices and candidate history.
+
+## P16 · Local test scenarios and release preparation · 2026-12-30 UTC
+
+The owner asked to “keep each and every evidence for the competition” and
+“Make shared password for all of them as this is only for testing purpose”.
+The requested Windows routine included pulling changes, backing up MySQL,
+building and restarting. Codex inspected the existing judge flow, wrote
+isolation checks before implementing fixtures and exercised sign-in against
+a temporary Docker database. An early login failed during initialization.
+The launcher now signals readiness after the seed transaction completes.
+The [capability ledger](capability-ledger.md) records the tools and decision
+trail. See [model selections](model-decisions.md) and [results](evidence-pack.md).

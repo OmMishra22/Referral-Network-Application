@@ -11,10 +11,11 @@ required = [
     "docs/security.md", "docs/deployment.md", "frontend/README.md",
 ]
 required.extend(f"docs/competition/{name}.md" for name in (
-    "evidence-pack", "codex-usage", "human-interventions", "model-decisions", "demo-script"
+    "evidence-pack", "codex-usage", "human-interventions", "model-decisions", "demo-script", "capability-ledger"
 ))
 files = set(root.glob("*.md")) | set((root / "docs").rglob("*.md"))
 files.update(root / name for name in required)
+files.update((root / "ops").rglob("*.md"))
 errors = []
 for path in sorted(files):
     if not path.is_file() or not path.read_text(encoding="utf-8").strip():
@@ -39,6 +40,18 @@ for number in re.findall(r"^## P(\d+)\b", usage, re.MULTILINE):
     if (len(fields) != 4 or not all(fields) or fields[2].lower() == "unavailable"
             or "Source" not in fields[3] or "Validation" not in fields[3]):
         errors.append(f"P{number} requires one model and effort row with Source and Validation")
+ledger = (competition / "capability-ledger.md").read_text(encoding="utf-8")
+for number in re.findall(r"^## P(\d+)\b", usage, re.MULTILINE):
+    if int(number) < 16:
+        continue
+    entry = re.search(rf"^## P{number}\b.*?(?=^## |\Z)", ledger, re.MULTILINE | re.DOTALL)
+    for label in ("Objective", "Owner", "Decisions", "Capabilities", "Tools and plugins",
+                  "Failure and fix", "Validation", "Trace"):
+        if not entry or f"**{label}**" not in entry.group():
+            errors.append(f"P{number} needs {label} in the capability ledger")
+    for filename in ("human-interventions.md", "evidence-pack.md"):
+        if not re.search(rf"^## P{number}\b", (competition / filename).read_text(encoding="utf-8"), re.MULTILINE):
+            errors.append(f"P{number} needs an entry in {filename}")
 if errors:
     raise SystemExit("\n".join(errors))
 print(f"Checked {len(files)} Markdown files and relative file links.")

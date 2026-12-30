@@ -18,6 +18,7 @@
 | P13 · Recruitment desk | GPT-6 (Codex) | Medium | Source — latest owner-confirmed UI selection. Access revocation and private ordering require cross-account regression tests. Validation — 38 Java and 25 frontend tests passed, plus local proxy and 360 px hiring checks. |
 | P14 · Referral trust | GPT-6 (Codex) | Medium | Source — last owner-confirmed UI selection. Cross-role disclosure and inbox routing need targeted tests. Validation — 44 Java and 26 frontend tests passed, plus protected proxy, Chromium and local scanner checks. |
 | P15 · Pilot and deadlines | GPT-6 (Codex) | Medium | Source — last owner-confirmed UI selection. Validate concurrent expiry and distinguish owner evidence from local checks. Validation — 47 Java and 26 frontend tests passed, plus local proxy and isolated restore checks. |
+| P16 · Local scenarios and operations | GPT-6 (Codex) | Medium | Source — last owner-confirmed UI selection. Check database isolation, rollback and repeatable local setup. Validation — 48 Java tests, 28 frontend tests, 29 logins and four simulated deployment paths passed. |
 
 For later entries record the visible model and effort, task risk, alternatives, why the
 selection fit, any switch and its observed impact. Use the [activity log](codex-usage.md)

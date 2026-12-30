@@ -1,0 +1,64 @@
+name: Deploy private AWS pilot
+on:
+  workflow_run:
+    workflows: ["Verify application"]
+    branches: [main]
+    types: [completed]
+
+permissions: {}
+
+concurrency:
+  group: aws-pilot
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: >-
+      vars.AWS_PILOT_DEPLOY == 'enabled' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    environment: aws-pilot
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AWS_REGION: ${{ vars.AWS_PILOT_REGION }}
+      AWS_ROLE_ARN: ${{ vars.AWS_PILOT_ROLE }}
+      INSTANCE: ${{ vars.AWS_PILOT_INSTANCE }}
+      REVISION: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      - name: Verify current main and request a temporary AWS identity
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$REVISION" =~ ^[a-f0-9]{40}$ && "$INSTANCE" =~ ^i-[a-f0-9]+$ ]]
+          [[ -n "$AWS_ROLE_ARN" && -n "$AWS_REGION" ]]
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$REVISION"
+          umask 077
+          curl -fsS -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=sts.amazonaws.com" |
+            jq -er '.value' > "$RUNNER_TEMP/pilot.jwt"
+          echo "AWS_WEB_IDENTITY_TOKEN_FILE=$RUNNER_TEMP/pilot.jwt" >> "$GITHUB_ENV"
+      - name: Send only the verified revision and wait for host health
+        run: |
+          set -euo pipefail
+          command=$(aws ssm send-command --instance-ids "$INSTANCE" \
+            --document-name ReferralPilotDeploy --document-version 1 \
+            --parameters "Revision=$REVISION" --timeout-seconds 300 \
+            --query Command.CommandId --output text)
+          for attempt in {1..155}; do
+            state=$(aws ssm get-command-invocation --instance-id "$INSTANCE" \
+              --command-id "$command" --query Status --output text 2>/dev/null || echo Unavailable)
+            case "$state" in
+              Success) echo "Healthy $REVISION" >> "$GITHUB_STEP_SUMMARY"; exit 0 ;;
+              Pending|Delayed|InProgress|Unavailable) sleep 10 ;;
+              *) echo "SSM returned $state. Inspect the private host log."; exit 1 ;;
+            esac
+          done
+          echo "Deployment not confirmed. Check SSM before retrying."
+          exit 1

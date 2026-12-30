@@ -1,0 +1,52 @@
+Referral Network | Local practice accounts only
+Sign in at http://127.0.0.1:3016/login
+Mailpit at http://127.0.0.1:8026
+Start with java scripts/Practice.java from the repository root.
+The launcher writes one shared password and this list to the private file
+%USERPROFILE%\.referral-network\practice-logins.txt. Never use it on AWS.
+All names, email addresses, jobs and activity are fictional.
+
+START HERE
+try_first       Inbox. Accept Neha's request, write a vouch or review the hold.
+try_consent     Inbox > Needs you. Inspect the HR recipient and approve or decline.
+try_hr          Hiring desk. Priority, interview, overdue follow-up, offer and hold.
+admin.practice  Approve or decline try_pending. Test delegating admin grants.
+
+CONNECTIONS AND ACCESS
+try_fresh       Candidate for a new request. Connected to try_first. Pending invite to try_hr.
+try_guest       Unconnected user. Try discovery or claim a referrer invite.
+try_other       Second HR at Maple Studio. Should not see try_hr's cases or priority.
+try_pending     Professional requesting HR access at Cedar Works.
+
+DIRECT REFERRALS
+try_new         Initial request awaiting try_first. Warning due within the first sweep.
+try_vouch       Accepted. Send the one-time reminder to try_first.
+try_hold        Initial review on a 24-hour hold with try_first.
+try_consent     HR consent pending on a named direct request (also listed above).
+
+TWO REFERRERS
+try_handoff     Approve or refuse sharing with try_second.
+try_route       First referrer for the two-hop examples. Check progress.
+try_two         Candidate who gave advance consent. Awaiting try_second.
+try_second      Accept the cloud role, then propose try_hr.
+try_choose      Candidate awaiting HR selection by try_second.
+try_routed      Candidate already delivered via try_route and try_second, priority 5.
+
+HR AND OUTCOMES
+try_source      Referrer with five active cases. Test capacity and result-only notices.
+try_queue       Delivered to try_hr, now on hold.
+try_screen      Screening started.
+try_shortlist   Shortlisted, ready for an interview.
+try_interview   Interview two hours after first seed. Check Needs you and Upcoming.
+try_offer       Offer recorded. Sign in as try_hr to mark hired.
+try_hired       Completed hire and timeline.
+try_rejected    Rejected. Cannot withdraw to bypass reservation.
+try_closed      Closed after shortlist.
+try_declined    Referrer declined. Referrer no longer sees this case.
+try_withdrawn   Candidate withdrew. Other participants lost access.
+try_expired     Deadline passed. Background worker adds the expiry event.
+
+Use separate browser profiles, or sign out between roles. For a PDF test,
+start the local scanner, upload a fictional PDF as try_fresh, and attach it
+to a new request. No preloaded files bypass the upload scanner.
+Times run from the FIRST setup, including while the app is stopped.
