@@ -52,7 +52,7 @@ function Accounts({data,send}:{data:Overview;send:Submit}) {
   return <div className="grid md:grid-cols-2 gap-5 items-start">
     <article className="card block-panel"><h2>Administrators</h2>
       <p className="hint mt-2">Only another manager can change your access. Disabled accounts retain their history.</p>
-      <ul className="mt-4">{data.accounts.map(a => <li key={a.username+a.version} className="py-4">
+      <ul className="mt-4">{data.accounts.slice(0,10).map(a => <li key={a.username+a.version} className="py-4">
         <div className="between"><b>{a.username}</b><span className="badge">{!a.enabled?'Disabled':a.rotate?'First sign-in':'Active'}</span></div>
         <p className="hint mt-2">{[a.review && 'HR review',a.manage && 'Admin management',a.audit && 'Audit history'].filter(Boolean).join(' · ')}</p>
         {a.username!==data.username && <>
@@ -131,7 +131,7 @@ export default function Admin({csrf}:{csrf:string}) {
         <h2>HR access requests</h2>
         <p className="muted mt-2">This grants pilot HR access at the next sign-in. Review the applicant and company. This action does not verify company registration, mailbox control or employer authorization.</p>
         {!data.requests.length && <p className="admin-empty"><ShieldCheck/>No pending requests here.</p>}
-        <ul className="mt-5">{data.requests.map(r=><li className="between py-5" key={r.username}>
+        <ul className="mt-5">{data.requests.slice(0,10).map(r=><li className="between py-5" key={r.username}>
           <div><strong>{r.name}</strong> <span className="hint">@{r.username}</span><p>{r.company}</p></div>
           <div className="flex gap-2">
             {['approve','decline'].map(action=><button className={'secondary '+(action==='approve'?'approve':'')} key={action}
@@ -146,7 +146,7 @@ export default function Admin({csrf}:{csrf:string}) {
       {current==='accounts' && <Accounts data={data} send={send}/>}
       {current==='audit' && <article className="card block-panel">
         <h2 className="mb-4">Audit history</h2>
-        <ol>{data.audit.map(a=><li key={a.id} className="py-4 between"><div><strong>{a.operation}</strong>
+        <ol>{data.audit.slice(0,10).map(a=><li key={a.id} className="py-4 between"><div><strong>{a.operation}</strong>
           <p className="hint">{a.actor} → {a.target} {a.company && ' · '+a.company}</p></div>
           <small>{new Date(a.occurred).toLocaleString()}</small></li>)}</ol>
       </article>}
@@ -162,9 +162,9 @@ export default function Admin({csrf}:{csrf:string}) {
           <button className="primary">Save and sign out</button>
         </form>
       </article>}
-      {current!=='password' && (page>0||count===25) && <div className="flex items-center gap-2 mt-4">
+      {current!=='password' && (page>0||count>10) && <div className="flex items-center gap-2 mt-4">
         <button className="secondary" onClick={()=>setPage(page-1)} disabled={!page}>Previous</button>
-        Page {page+1}<button className="secondary" onClick={()=>setPage(page+1)} disabled={count<25}>Next</button>
+        Page {page+1}<button className="secondary" onClick={()=>setPage(page+1)} disabled={count<=10}>Next</button>
       </div>}
     </fieldset>
   </section>

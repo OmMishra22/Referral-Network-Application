@@ -182,7 +182,7 @@ class NetworkIT {
         send("ben_test","network",filter).andExpect(jsonPath("$.cases.length()").value(1))
             .andExpect(jsonPath("$.cases[0].candidateName").value("Earlier Name"));
         send("ben_test","network","{\"lane\":\"candidate\"}").andExpect(jsonPath("$.cases").isEmpty());
-        send("ben_test","network","{\"lane\":\"first\"}").andExpect(jsonPath("$.cases.length()").value(50));
+        send("ben_test","network","{\"lane\":\"first\"}").andExpect(jsonPath("$.cases.length()").value(10)).andExpect(jsonPath("$.more.page").value(true));
         send("alice_test","network","{\"lane\":\"first\"}").andExpect(jsonPath("$.cases").isEmpty());
         send("eve_test","network",filter).andExpect(jsonPath("$.cases").isEmpty());
     }
@@ -499,13 +499,12 @@ class NetworkIT {
         }
     }
 
-    @Test void discoveryIsOptInAndRankUsesOnlyDecidedOutcomes() throws Exception {
+    @Test void discoveryIncludesAllAndRankUsesOnlyDecidedOutcomes() throws Exception {
         for(String key:new String[]{"alice_test","ben_test","cam_test","dan_test","eve_test"})
             db.update("INSERT INTO sample_profile(username,display_name) VALUES (?,?)",key,key);
         db.update("INSERT INTO demo_hr_membership VALUES ('cam_test',1)");
         String discover="{\"discover\":true,\"search\":\"ben_test\"}";
-        hiring("cam_test","sources",discover).andExpect(jsonPath("$.items").isEmpty());
-        send("ben_test","me/discovery","{\"enabled\":true}").andExpect(status().isOk());
+        hiring("cam_test","sources",discover).andExpect(jsonPath("$.items[0].peer").value("ben_test"));
         for(int i=0;i<5;i++){
             db.update("""
                 INSERT INTO referral_case(candidate,candidate_name,referrer,company_id,title,stage,recipient,delivered_at)
@@ -527,8 +526,20 @@ class NetworkIT {
         double score=com.jayway.jsonpath.JsonPath.<Number>read(ranked,"$.items[0].credibility").doubleValue();
         double rank=com.jayway.jsonpath.JsonPath.<Number>read(ranked,"$.items[0].rankScore").doubleValue();
         Assertions.assertEquals(35+.3*score,rank,.006);
-        send("ben_test","me/discovery","{\"enabled\":false}").andExpect(status().isOk());
-        hiring("cam_test","sources","{}").andExpect(jsonPath("$.items[0].credibility").doesNotExist());
+    }
+
+    @Test void invitePriorityAndPartialNameSearch() throws Exception {
+        for(String key:new String[]{"cam_test","ben_test"})
+            db.update("INSERT INTO sample_profile(username,display_name) VALUES (?,?)",key,"Nora Hill");
+        db.update("INSERT INTO demo_hr_membership VALUES ('cam_test',1)");
+        for(String term:new String[]{"RA hi","en_te"})
+            mvc.perform(get("/api/connections").param("prefix",term).with(user("cam_test").roles("HR")))
+                .andExpect(jsonPath("$[0].peer").value("ben_test"));
+        send("ben_test","connections","{\"peer\":\"cam_test\",\"action\":\"invite\",\"priority\":4}").andExpect(status().isForbidden());
+        send("cam_test","connections","{\"peer\":\"ben_test\",\"action\":\"invite\",\"priority\":4}").andExpect(status().isOk());
+        send("ben_test","network","{}").andExpect(jsonPath("$.connections[0].priority").doesNotExist());
+        send("ben_test","connections","{\"peer\":\"cam_test\",\"action\":\"accept\"}").andExpect(status().isOk());
+        hiring("cam_test","sources","{}").andExpect(jsonPath("$.items[0].priority").value(4));
     }
 
     @Test void priorityDuringAcceptanceAndAfterwards() throws Exception {

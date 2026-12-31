@@ -51,17 +51,17 @@ class Administration {
                 FROM career_profile r JOIN sample_profile p ON p.username=r.username
                 JOIN company c ON c.id=r.requested_company
                 WHERE NOT EXISTS (SELECT 1 FROM demo_hr_membership m WHERE m.username=r.username)
-                ORDER BY p.username LIMIT 25 OFFSET ?
-                """,page*25),
+                ORDER BY p.username LIMIT 11 OFFSET ?
+                """,page*10),
             "accounts",!manage ? List.of() : db.queryForList("""
                 SELECT username,review_hr AS review,manage_admins AS manage,view_audit AS audit,enabled,
                     must_rotate AS rotate,credential_version AS version
-                FROM pilot_admin ORDER BY username LIMIT 25 OFFSET ?
-                """,page*25),
+                FROM pilot_admin ORDER BY username LIMIT 11 OFFSET ?
+                """,page*10),
             "audit",!audit ? List.of() : db.queryForList("""
                 SELECT a.id,a.actor,a.operation,a.target_name AS target,a.occurred_ms AS occurred,c.name AS company
-                FROM admin_audit a LEFT JOIN company c ON c.id=a.company_id ORDER BY a.id DESC LIMIT 25 OFFSET ?
-                """,page*25));
+                FROM admin_audit a LEFT JOIN company c ON c.id=a.company_id ORDER BY a.id DESC LIMIT 11 OFFSET ?
+                """,page*10));
     }
 
     record Decision(String username,long company,long version,String action) {}

@@ -26,19 +26,27 @@ test('fictional private priority is applied only within HR',()=>{
   assert.equal(run('ben','/network',{}).connections.find(c=>c.peer==='maya').priority,undefined)
 })
 
-test('private recipients are masked in candidate history and cards, discovery needs opt-in',()=>{
+test('private recipients are masked in candidate history and cards, all professionals searchable',()=>{
   const run=simulation()
   const list=()=>run('maya','/hr/sources',{discover:true}).items
   assert.equal(list().find(c=>c.peer==='nia').priority,undefined)
-  assert.ok(!list().some(c=>c.peer==='asha'))
-  run('asha','/me/discovery',{enabled:true})
   assert.ok(list().some(c=>c.peer==='asha'))
-  run('asha','/me/discovery',{enabled:false})
-  assert.ok(!list().some(c=>c.peer==='asha'))
+  assert.equal(run('asha','/connections?prefix=YA+Sh')[0].peer,'maya')
   const card=run('asha','/network',{}).cases.find(c=>c.id===2)
   assert.equal(card.recipient,'[hr]')
   assert.doesNotMatch(JSON.stringify(card),/maya|Maya Shah/)
   assert.doesNotMatch(JSON.stringify(run('asha','/referrals/history?referral=6',{})),/noor/)
   const scores=run('maya','/hr/sources',{}).items
   assert.deepEqual(scores.map(s=>s.rankScore),[82,70.5])
+})
+
+test('HR sets private priority while inviting and accepting',()=>{
+  for(const sender of ['maya','asha']){
+    const run=simulation()
+    for(const [actor,action] of [[sender,'invite'],[sender==='maya'?'asha':'maya','accept']]){
+      run(actor,'/connections',{peer:actor==='maya'?'asha':'maya',action,priority:actor==='maya'?2:undefined})
+    }
+    assert.equal(run('maya','/hr/sources',{priority:2}).items[0].peer,'asha')
+    assert.equal(run('asha','/network').connections.find(c=>c.peer==='maya').priority,undefined)
+  }
 })

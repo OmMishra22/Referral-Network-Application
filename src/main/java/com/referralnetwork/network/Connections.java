@@ -27,17 +27,6 @@ class Connections {
         this.completions = completions;
     }
 
-    record Preference(Boolean enabled) {}
-
-    @PostMapping("/api/me/discovery")
-    void preference(Principal actor,@RequestBody Preference preference) {
-        Referrals.require(preference.enabled!=null,HttpStatus.BAD_REQUEST);
-        Referrals.require(db.update("""
-            UPDATE sample_profile SET discoverable=? WHERE username=?
-              AND NOT EXISTS(SELECT 1 FROM demo_hr_membership WHERE username=?)
-            """,preference.enabled,actor.getName(),actor.getName())==1,HttpStatus.FORBIDDEN);
-    }
-
     record Contact(String peer, String name, String headline, Long company, String status, Integer priority) {}
     record Change(String peer, String action, Integer priority) {}
     record Pair(String a, String b) {
@@ -54,18 +43,18 @@ class Connections {
     @GetMapping("/api/connections")
     List<Suggestion> discover(Principal actor,@RequestParam(defaultValue="") String prefix,
                               @RequestParam(defaultValue="") String after) {
-        if (!prefix.matches("[a-z0-9_-]{0,50}") || !after.matches("[a-z0-9_-]{0,50}"))
+        if (prefix.length()>60 || !after.matches("[a-z0-9_-]{0,50}"))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         return db.query("""
             SELECT p.username,p.display_name FROM sample_profile p
-            WHERE p.username>? AND p.username LIKE ? ESCAPE '!'
+            WHERE p.username>? AND LOCATE(?,CONCAT_WS(' @',p.display_name,p.username))>0
               AND p.username NOT IN (?, 'hr','professional')
               AND NOT EXISTS (SELECT 1 FROM member_connection c
                  WHERE c.member_a=LEAST(?,p.username) AND c.member_b=GREATEST(?,p.username)
                  AND (c.accepted OR c.expires_ms>?))
-            ORDER BY p.username LIMIT 12
+            ORDER BY p.username LIMIT 11
             """,(rs,i)->new Suggestion(rs.getString(1),rs.getString(2)),after,
-            prefix.replace("_","!_")+"%",actor.getName(),actor.getName(),actor.getName(),System.currentTimeMillis());
+            prefix.strip(),actor.getName(),actor.getName(),actor.getName(),System.currentTimeMillis());
     }
 
     // A canonical key prevents two simultaneous invites from implying acceptance.
@@ -77,7 +66,7 @@ class Connections {
         long now = System.currentTimeMillis();
         boolean editing="priority".equals(input.action);
         if (editing || input.priority!=null) {
-            Referrals.require(editing || "accept".equals(input.action),HttpStatus.BAD_REQUEST);
+            Referrals.require(editing || "invite".equals(input.action) || "accept".equals(input.action),HttpStatus.BAD_REQUEST);
             Referrals.require(input.priority!=null && input.priority>=1 && input.priority<=5,HttpStatus.BAD_REQUEST);
             Referrals.require(!db.queryForList("""
                 SELECT username FROM demo_hr_membership WHERE username=?
@@ -164,7 +153,7 @@ class Connections {
             LEFT JOIN demo_hr_membership h ON h.username=p.username
             LEFT JOIN hr_referrer_priority pr ON pr.owner_name=? AND pr.source_username=p.username
             WHERE (c.member_a=? OR c.member_b=?) AND (c.accepted OR c.expires_ms>?)
-            ORDER BY c.accepted, c.expires_ms DESC,p.username LIMIT 50 OFFSET ?
+            ORDER BY c.accepted, c.expires_ms DESC,p.username LIMIT 11 OFFSET ?
             """,(rs,i) -> new Contact(rs.getString(1),rs.getString(2),rs.getString(3),
                 rs.getObject(4,Long.class),rs.getString(5),rs.getObject(6,Integer.class)),me,me,me,me,me,me,System.currentTimeMillis(),offset);
     }

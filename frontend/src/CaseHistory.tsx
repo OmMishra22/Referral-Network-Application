@@ -13,20 +13,21 @@ const descriptions:Record<string,string>={
 }
 export function CaseHistory({id}:{id:number}) {
   const [entries,setEntries]=useState<Entry[]>([])
-  const [before,setBefore]=useState<number>()
+  const [pages,setPages]=useState<number[]>([])
+  const before=pages.at(-1)
   const [more,setMore]=useState(false)
   const [error,setError]=useState(false)
   useEffect(()=>{
     let current=true
     request('/referrals/history?referral='+id+(before?'&before='+before:'')).then(r=>r.json()).then((page:Entry[])=>{
       if(!current)return
-      setEntries(old=>before?[...old,...page]:page)
-      setMore(page.length===20)
+      setEntries(page.slice(0,10))
+      setMore(page.length>10)
     }).catch(()=>{if(current){setError(true);setEntries([])}})
     return ()=>{current=false}
   },[id,before])
-  return <section className="case-history">
-    <h3>Case history</h3>
+  return <details className="case-history">
+    <summary className="cursor-pointer font-semibold">Case history</summary>
     {!entries.length && <p className="hint">{error?'History unavailable. Refresh to check access.':'No recorded actions yet.'}</p>}
     <ol>{entries.map(event=><li key={event.id}>
       <strong>{descriptions[event.action] ?? event.action}</strong>
@@ -34,6 +35,7 @@ export function CaseHistory({id}:{id:number}) {
       {event.interviewAt && <div>Interview · {new Date(event.interviewAt).toLocaleString()}</div>}
       <div className="hint">{event.actor==='[system]'?'System':event.actor==='[hr]'?'HR':event.actor==='[referrer]'?'Another referrer':'@'+event.actor} · {new Date(event.at).toLocaleString()} · {stageLabels[event.stage]}</div>
     </li>)}</ol>
-    {more && entries.length>0 && <button className="secondary" onClick={()=>{setMore(false);setBefore(entries.at(-1)?.id)}}>Earlier activity</button>}
-  </section>
+    {before && <button className="secondary" onClick={()=>setPages(pages.slice(0,-1))}>Newer activity</button>}
+    {more && entries.length>0 && <button className="secondary" onClick={()=>{setMore(false);setPages([...pages,entries[entries.length-1].id])}}>Earlier activity</button>}
+  </details>
 }

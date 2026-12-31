@@ -431,3 +431,10 @@ referrals. A signup invitation does not itself create a referral.
   Unconnected discovery excludes pending invitations and opted-out members.
   Only the owner sees rank and priority. Ordering never determines access,
   consent, rejection or any automatic hiring decision.
+
+## P19 amendment · D36
+
+All members can find new connections by name or username. HR can see
+all eligible professional credibility scores, including formerly hidden
+ones. New professionals retain the neutral baseline. An HR member may
+choose a private priority on invitation or acceptance and edit it later.

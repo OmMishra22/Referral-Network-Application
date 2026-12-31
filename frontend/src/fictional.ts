@@ -2,7 +2,7 @@
 import type { Referral } from './memberInbox'
 type EventRow={id:number;action:string;at:number;actor:string;stage:string;interviewAt?:number}
 type Row=Referral & {hideSecond?:boolean;hideHr?:boolean;receivedAt?:number;followUp?:number;events:EventRow[]}
-type Input={discover?:boolean;enabled?:boolean;hide?:boolean;id?:number;peer?:string;recipient?:string;referrer?:string;action?:string;priority?:number;
+type Input={discover?:boolean;page?:number;hide?:boolean;id?:number;peer?:string;recipient?:string;referrer?:string;action?:string;priority?:number;
   title?:string;job?:number;advance?:boolean;note?:string;at?:number;vouch?:string;search?:string;
   lane?:string;candidate?:string;filter?:string;start?:number;end?:number}
 const people:Record<string,string>={asha:'Asha Patel',ben:'Ben Taylor',noor:'Noor Ali',maya:'Maya Shah',
@@ -17,9 +17,8 @@ export function simulation(){
   const now=Date.now()
   const links=new Map(['asha:ben','ben:noor','ben:maya','maya:noor'].map(key=>[key,'accepted']))
   // Illustrative prior performance only. Live credibility is computed by Spring from MySQL.
-  const optIn=new Set(['ben','noor','nia','ira'])
   const examples:Record<string,number>={ben:60,noor:40,nia:74}
-  const score=(who:string)=>optIn.has(who)?examples[who]:undefined
+  const score=(who:string)=>examples[who]
   const rank=(who:string)=>17.5*((priorities[who]??3)-1)+.3*(score(who)??58)
   const priorities:Record<string,number>={ben:4,noor:5}
   const titles=['Frontend engineer','Product designer','Data analyst']
@@ -111,21 +110,27 @@ export function simulation(){
       ...(r.stage==='withdrawn'?{note:'',link:'',career:null,vouch:'',interviewAt:null}:{}),
       ...(me===r.candidate&&r.hideHr?{recipient:'[hr]',recipientName:'HR',vouch:''}:{}),
       ...(me===r.candidate&&r.hideSecond?{second:'[referrer]',secondName:'Another referrer',vouch:''}:{})})
+    function paged<T>(rows:T[],page=b.page??0){
+      return {items:rows.slice(page*10,page*10+10),more:rows.length>page*10+10}
+    }
     switch(path){
       case '/companies/1/roles':
         if(b.title)titles.push(b.title)
-        return {company,titles}
+        return {company,titles:titles.slice(-10).reverse()}
       case '/network':{
         const count=(stage:string)=>cases.filter(r=>mine(r)&&r.stage===stage).length
-        return {discoverable:optIn.has(me),username:me,email:me+'@example.test',roles,companies:[{id:1,name:company}],connections:contacts,invitations:[],
+        const list=paged(visible.filter(r=>matches(r.candidateName,b.candidate)&&(!b.lane||b.lane==='all'||
+          (b.lane==='candidate'?r.candidate:b.lane==='first'?r.referrer:r.second)===me)),Number(q.get('page')))
+        const network=paged(contacts,Number(q.get('people')))
+        const jobs=paged(roles,Number(q.get('jobs')))
+        return {username:me,email:me+'@example.test',roles:jobs.items,companies:[{id:1,name:company}],connections:network.items,invitations:[],
           outcomes:{hired:count('hired'),rejected:count('rejected'),closed:count('closed')},
-          cases:visible.filter(r=>matches(r.candidateName,b.candidate)&&(!b.lane||b.lane==='all'||
-            (b.lane==='candidate'?r.candidate:b.lane==='first'?r.referrer:r.second)===me)).map(project)}
+          cases:list.items.map(project),more:{page:list.more,people:network.more,jobs:jobs.more}}
       }
       case '/notifications':{
         const items=notices.filter(n=>n.owner===me)
         const start=Number(q.get('page'))*10
-        return {items:items.slice(start,start+10),unread:items.filter(n=>!n.seen).length}
+        return {items:items.slice(start,start+10),more:items.length>start+10,unread:items.filter(n=>!n.seen).length}
       }
       case '/notifications/read':{
         const n=notices.find(x=>x.owner===me&&x.id===b.id)
@@ -133,25 +138,25 @@ export function simulation(){
         return {}
       }
       case '/me/completions':return cases.flatMap(r=>r.events.filter(e=>e.actor===me).map(e=>({at:e.at,type:e.action})))
-      case '/me/discovery':
-        if(b.enabled)optIn.add(me)
-        else optIn.delete(me)
-        return {}
       case '/referrals/history':{
         const row=visible.find(r=>r.id===Number(q.get('referral')))
-        return row?.events.map(e=>({...e,actor:mask(row,e.actor)}))??[]
+        return row?.events.filter(e=>!q.has("before")||e.id<Number(q.get("before"))).slice(0,11).map(e=>({...e,actor:mask(row,e.actor)}))??[]
       }
       case '/connections':
-        if(!b.peer)return Object.keys(people).sort().filter(x=>x!==me&&!links.has(pair(x,me))&&x.startsWith(q.get('prefix')||'')).map(contact)
-        if(b.action==='priority'&&hr)priorities[b.peer]=b.priority!
-        else if(b.action==='invite'||b.action==='accept')links.set(pair(me,b.peer),b.action==='invite'?me:'accepted')
-        else links.delete(pair(me,b.peer))
+        if(!b.peer)return Object.keys(people).sort().filter(x=>x!==me&&x>(q.get('after')||'')&&
+          !links.has(pair(x,me))&&matches(people[x]+' @'+x,q.get('prefix')||'')).slice(0,11).map(peer=>({peer,name:people[peer]}))
+        if(b.priority!=null){
+          if(!hr||!Number.isInteger(b.priority)||b.priority<1||b.priority>5)throw Error('Invalid priority')
+          priorities[b.peer]=b.priority
+        }
+        if(b.action==='invite'||b.action==='accept')links.set(pair(me,b.peer),b.action==='invite'?me:'accepted')
+        else if(b.action!=='priority')links.delete(pair(me,b.peer))
         return {}
       case '/hr/sources':
-        if(b.discover)return {items:[...optIn].filter(x=>!links.has(pair(me,x))&&matches(people[x]+' @'+x,b.search))
-          .map(peer=>({peer,name:people[peer],credibility:score(peer)})).sort((a,b)=>(b.credibility??58)-(a.credibility??58)),more:false}
-        return {items:contacts.filter(c=>c.status==='accepted'&&(!b.priority||b.priority===c.priority)&&matches(c.name+' @'+c.peer,b.search))
-          .map(c=>({...c,discoverable:optIn.has(c.peer),credibility:score(c.peer),rankScore:rank(c.peer)})).sort((a,b)=>b.rankScore-a.rankScore),more:false}
+        if(b.discover)return paged(Object.keys(people).filter(x=>x!==me&&!links.has(pair(me,x))&&matches(people[x]+' @'+x,b.search))
+          .map(peer=>({peer,name:people[peer],credibility:score(peer)})).sort((a,b)=>(b.credibility??58)-(a.credibility??58)||a.peer.localeCompare(b.peer)))
+        return paged(contacts.filter(c=>c.status==='accepted'&&(!b.priority||b.priority===c.priority)&&matches(c.name+' @'+c.peer,b.search))
+          .map(c=>({...c,credibility:score(c.peer),rankScore:rank(c.peer)})).sort((a,b)=>b.rankScore-a.rankScore))
       case '/hr/report':{
         const rows=delivered.filter(r=>r.receivedAt!>=b.start!&&r.receivedAt!<b.end!)
         const count=(action:string)=>rows.filter(r=>r.events.some(e=>e.action===action)).length
@@ -165,7 +170,7 @@ export function simulation(){
           .map(r=>({...project(r),followUp:r.followUp,finalReferrer:r.second||r.referrer,rankScore:rank(r.second||r.referrer),credibility:score(r.second||r.referrer),priority:priorities[r.second||r.referrer]??3}))
         const filter=(k:string)=>rows.filter(r=>k==='all'||k===r.stage||k==='due'&&r.followUp&&r.followUp<b.end!||
           k==='held'&&r.holdUntil||k==='today'&&r.stage==='interview'&&r.interviewAt!>=b.start!&&r.interviewAt!<b.end!)
-        return {items:filter(b.filter||'all').sort((a,b)=>b.rankScore-a.rankScore||b.receivedAt!-a.receivedAt!),more:false,
+        return {...paged(filter(b.filter||'all').sort((a,b)=>b.rankScore-a.rankScore||b.receivedAt!-a.receivedAt!)),
           totals:{total:rows.length,today:filter('today').length,due:filter('due').length,held:filter('held').length,offers:filter('offer').length}}
       }
       case '/referrals':{

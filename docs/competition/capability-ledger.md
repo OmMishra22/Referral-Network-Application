@@ -66,3 +66,22 @@ its use. Use the GitHub history for exact revisions and timestamps.
   examples and simulated API failure. The release contains synthetic data.
 - **Trace** [Checklist](challenge.md), [D34 and D35](../decisions.md),
   [guide](../verification.md) and the merge and CI index in the exported pack.
+
+## P19 · Network usability and scale
+
+- **Objective** Reduce scrolling and measure the cost of HR ranking.
+- **Owner** Specified seven refinements and confirmed retrospective score visibility.
+- **Decisions** D36. Preserve HR-only access and score thresholds. Avoid adding
+  cached scores until their freshness and concurrent performance can be tested.
+- **Capabilities** Inspected UI and SQL, wrote tests, seeded transactional data,
+  measured latency, exercised the browser and reviewed role visibility.
+- **Tools and plugins** Codex shell, interactive clarification, GitHub CLI, Docker
+  Compose, MySQL, Maven, Node, TypeScript, Vite and Playwright with Chromium.
+  No AWS access or external scoring service.
+- **Failure and fix** Two demo tests exposed opt-in and invitation limitations.
+  Corrected a Java assertion typo and removed legacy practice opt-in calls
+  found during compilation. Rebuilt and reran the suites.
+- **Validation** 52 Java and 36 frontend tests passed. Checked two browser
+  widths, arrow keys, invalid priority, search, invitation, acceptance and edit.
+- **Trace** [Benchmark](evidence-pack.md), [decision](../decisions.md),
+  SearchScaleIT and the release snapshot's GitHub index.
