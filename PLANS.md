@@ -6,6 +6,12 @@ The original 25-day estimate assumed 54–71 hours. Rebase it on the confirmed d
 without consuming the final three days. See [scope by tier](docs/scope.md) and
 [full exit criteria](docs/milestones.md).
 
+P18 adds the [challenge checklist](docs/competition/challenge.md), offline
+release packaging and [verification labels](docs/verification.md). Keep AWS
+frozen. Next, rehearse the synthetic judge setup from a fresh checkout,
+review release rights and measure HR query cost using fictional data.
+Real verification requires a separate decision.
+
 | Days | Outcome | Evidence required to close |
 |---|---|---|
 | 1–5 | Runnable foundation | Clean checkout starts, migrations and health pass, sample login persists profile edits after restart, unauthorized role creation fails, rollback works |

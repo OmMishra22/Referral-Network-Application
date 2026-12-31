@@ -358,3 +358,21 @@ Replace the older independent public dashboard flow with the member React
 screens and an in-memory fictional transport. Keep uploads, identity, recovery,
 invitations by link and real mail outside this simulation. No live account,
 AWS access or deployment settings are needed to run it.
+
+## D34 · Challenge evidence and AWS freeze
+
+The owner supplied the one-month challenge text, reported a 27 December
+workshop and confirmed the handover fell inside the window. Maintain the
+[eight stages](competition/challenge.md) and provide a runnable fictional
+release. Do not rely on access to a private pilot for judging. The owner
+prohibits AWS writes. Hard-disable the deployment job in source even if a
+variable is enabled. Keep GitHub checks and the public UI workflow active.
+Reopening AWS requires a new owner instruction and reviewed code change.
+
+## D35 · Explain verification without collecting evidence
+
+The owner selected labels and a production explanation over a local check
+simulator with stored results. Show dated fictional examples only in the
+public walkthrough. Pilot membership, mailbox tests and career claims do
+not establish employer authority. No new data, eligibility gates or
+credibility points. Keep the [launch design](verification.md) provisional.

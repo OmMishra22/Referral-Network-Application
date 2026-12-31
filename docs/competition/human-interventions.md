@@ -188,3 +188,12 @@ approved separate attendance confirmation and counting both accepted
 referrers, including timely declines for reliability. They chose High effort.
 Codex kept unverified bonuses at zero and distinguished delivery cohorts
 from task activity and from personal scoring.
+
+## P18 · Owner defined the judging and trust boundaries
+
+The owner supplied the challenge wording, confirmed workshop attendance on
+27 December and placed the earlier handover within the month. They prohibited
+AWS changes and supplied four market references. They chose labels with an
+explanation of real verification over simulating stored checks. This kept
+the existing rules intact. The year follows the Git timeline. Exact cutoff
+and independent rights review remain open.

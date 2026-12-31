@@ -8,7 +8,7 @@ required = [
     "AGENTS.md", "PLANS.md", "README.md", "CHANGELOG.md", "CONTRIBUTING.md",
     ".github/pull_request_template.md", "docs/business-rules.md",
     "docs/decisions.md", "docs/progress.md", "docs/testing.md",
-    "docs/security.md", "docs/deployment.md", "frontend/README.md",
+    "docs/security.md", "docs/deployment.md", "frontend/README.md", "docs/verification.md", "docs/competition/challenge.md",
 ]
 required.extend(f"docs/competition/{name}.md" for name in (
     "evidence-pack", "codex-usage", "human-interventions", "model-decisions", "demo-script", "capability-ledger"
@@ -52,6 +52,11 @@ for number in re.findall(r"^## P(\d+)\b", usage, re.MULTILINE):
     for filename in ("human-interventions.md", "evidence-pack.md"):
         if not re.search(rf"^## P{number}\b", (competition / filename).read_text(encoding="utf-8"), re.MULTILINE):
             errors.append(f"P{number} needs an entry in {filename}")
+challenge = competition / "challenge.md"
+matrix = challenge.read_text(encoding="utf-8") if challenge.is_file() else ""
+for stage in ("Understand", "Plan", "Build", "Test", "Review", "Document", "Ship", "Automate"):
+    if not re.search(rf"^\| {stage} \| [^|]+ \| .*\[.+\]\(.+\)", matrix, re.MULTILINE):
+        errors.append(f"Missing challenge stage or evidence link for {stage}")
 if errors:
     raise SystemExit("\n".join(errors))
 print(f"Checked {len(files)} Markdown files and relative file links.")

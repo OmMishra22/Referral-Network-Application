@@ -168,7 +168,8 @@ export function TestEmail({ csrf }: { csrf: string }) {
   }
 
   return <article className="card block-panel">
-    <h2>Email verification</h2>
+    <h2>Test mailbox</h2>
+    <p className="hint mt-2">Only confirms a local test code. Your work email, identity and employer remain unchecked.</p>
     <p className="hint mt-2">{box?.mailpit ? 'Mailpit is enabled. Notifications use the @example.test address in Career profile. This verification address is separate.' :
       'Mailpit is off. Start the mailpit container and run Spring with members,mailpit to capture new messages.'}</p>
     {box?.verified ? <p className="success mt-4" role="status">Test address confirmed · {box.address}</p> : <>

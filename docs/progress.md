@@ -4,6 +4,16 @@ The owner confirmed private sign-in on the [AWS pilot](deployment.md#aws-pilot).
 The frontend is under `frontend/` and Spring Boot serves the compiled build. See the [local runbook](../README.md)
 and [verification record](competition/codex-usage.md).
 
+## P18 · Challenge readiness
+
+AWS is frozen by owner instruction, including manual deployment and the
+private relay. The earlier rollout instructions are historical while frozen.
+Read [the checklist](competition/challenge.md) for remaining eligibility
+questions and [verification](verification.md) for the distinction between
+pilot access and employer checks. Only the fictional walkthrough shows
+dated examples. Keep verification points at zero. Next rehearse the local
+judge setup and complete the authorship and rights review.
+
 ## Current scope
 
 - GitHub Actions verifies PRs and pushes to develop and main. Vercel updates the UI. EC2 Java releases still require a separate rollout.

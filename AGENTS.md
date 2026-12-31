@@ -9,6 +9,18 @@
 - Separate what you verified from what you assume.
 - Do not fake features. Label any mock or stub in the UI and in your report.
 
+## Standing owner instructions
+
+- No AWS writes, deployments, uploads or changes. Do not trigger the private
+  backend through the Vercel relay. Keep the AWS workflow blocked in source.
+  Only a later explicit owner instruction may lift this freeze.
+- Follow the [one-month challenge checklist](docs/competition/challenge.md).
+  In future progress reports distinguish implemented, simulated and planned
+  work. Track all eight stages, capability and model evidence and any
+  outstanding eligibility conditions. Keep public outputs synthetic.
+- For verification show the specific check, date, scope and limits. Separate
+  mailbox access, company review, hiring authority and referral performance.
+
 ## Decisions
 
 - Ask before: adding a dependency, changing schema already deployed, changing

@@ -1,5 +1,6 @@
 import {useEffect,useState} from 'react'
 import {post} from './api'
+import {VerificationGuide} from './CheckDetails'
 
 type Source={peer:string;name:string;priority:number;discoverable?:boolean;credibility?:number;rankScore?:number}
 type Props={csrf:string;refresh:number;command:(path:string,data:object,message:string)=>Promise<boolean>}
@@ -36,8 +37,12 @@ export function Sources({csrf,refresh,command}:Props){
       {discover?'Opted-in professionals by credibility alone.':'70% private priority (1–5 scaled to 0–100) and 30% credibility.'}
       {' '}New and private scores use the platform average. New means fewer than 5 decisions or 3 candidates.
       Screening progression earns up to 20 points, completed interviews 20, hires 10 and on-time replies 30.
-      Each rate includes five observations at the platform average. Verification points are unavailable during the pilot.
+      Each rate includes five observations at the platform average. Verification adds zero points during the pilot.
     </details>
+    <div className="panel-note mb-4">
+      <p className="hint"><strong>Labels only.</strong> Work email and employment are unchecked for these professionals. Rank reflects referral history and your private priority on connected profiles.</p>
+      <VerificationGuide/>
+    </div>
     <label>Find a professional<input type="search" maxLength={60} placeholder="Name or @username" value={query}
       onChange={e=>{setQuery(e.target.value);setPage(0);setData(undefined)}}/></label>
     {!discover && <div className="lanes my-4" aria-label="Filter by priority" role="group">

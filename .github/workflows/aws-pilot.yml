@@ -12,8 +12,10 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Owner freeze, D34. A repository variable alone cannot authorize AWS access.
   deploy:
     if: >-
+      false &&
       vars.AWS_PILOT_DEPLOY == 'enabled' &&
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.event == 'push' &&
