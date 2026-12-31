@@ -15,7 +15,7 @@ export function NotificationBell({csrf}:{csrf:string}) {
   const [page,setPage]=useState(0)
   const [tick,setTick]=useState(0)
   const [error,setError]=useState('')
-  const [data,setData]=useState<{items:Notice[];unread:number}>()
+  const [data,setData]=useState<{items:Notice[];more?:boolean;unread:number}>()
   useEffect(()=>{
     let current=true
     const refresh=()=>{if(!document.hidden)setTick(x=>x+1)}
@@ -62,9 +62,9 @@ export function NotificationBell({csrf}:{csrf:string}) {
         <span>{n.title}<small>{new Date(n.at).toLocaleString()} · {n.destination}</small>{!fictional && <small>{delivery[n.delivery]}</small>}</span>
         <ChevronRight size={15}/>
       </button>)}
-      {(page>0 || data?.items.length===10) && <div className="between">
+      {(page>0 || (data?.more??data?.items.length===10)) && <div className="between">
         <button disabled={!page} onClick={()=>setPage(page-1)}>Previous</button>
-        <button disabled={data?.items.length!==10} onClick={()=>setPage(page+1)}>Next</button>
+        <button disabled={!(data?.more??data?.items.length===10)} onClick={()=>setPage(page+1)}>Next</button>
       </div>}
     </section>}
   </div>

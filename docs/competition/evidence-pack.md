@@ -262,3 +262,32 @@ or live employer verification is claimed.
   sources. [Research notes](../verification.md) distinguish owner findings
   and proposed checks. AWS deployment is blocked in source. No private
   endpoint was used for these checks.
+
+## P19 · Compact network and local scale check
+
+Run Maven with `-Dtest=SearchScaleIT -DmeasureSearch=true test` against
+the isolated local test database. The test rolls back all synthetic rows.
+It creates 10,000 profiles. The second phase adds 4,500 hiring decisions
+across 900 referrers. Each measurement uses three warmups and 40 sequential
+calls. The reported p95 is observation 38 sorted by duration.
+
+| Local operation | p95 |
+|---|---:|
+| Ordinary name substring search | 5.73 ms |
+| Ranked HR search before adding decision history | 94.68 ms |
+| Ranked HR search after adding decision history | 142.06 ms |
+| Score and baseline aggregation alone after seeding | 109.82 ms |
+
+These are local service and JDBC measurements. No HTTP, network delay or
+concurrent load was included. The directory fixture has sparse connections.
+Do not add or subtract the independent percentiles. Next measure query plans,
+concurrent HTTP latency and the cost of deep pages. Compare incremental
+per-referrer statistics against the current query before storing anything.
+Never share a cached final rank across HR users.
+
+Maven `-Dtest=*Test,*IT clean verify` passed 52 tests. The practice seeder
+was absent from the release JAR. Frontend test, build and walkthrough scripts
+passed with 36 tests. Chromium ran the fictional invitation and acceptance
+at 360 and 1250 pixels with no external requests. The shared UI uses
+ten visible entries per page. Small bounded lists such as active referral
+invites page locally. Reports aggregate the entire period. AWS is frozen.

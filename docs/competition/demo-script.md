@@ -87,5 +87,5 @@ Show the candidate's masked consent review. Switch to HR and confirm the QA
 offer as hired. Switch back to see the highlighted alert and open the bell.
 Show the referrer's summary with no closed case details. In HR Reports compare
 received, reviewed and hires. Under Profile → Connections, filter priority
-5 then open Discover. Explain that scores here are illustrative. Use the
+5 then open Find people. Explain that scores here are illustrative. Use the
 separate practice database to verify the computed scores.

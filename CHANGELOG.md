@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- P19 unifies HR search, removes the discovery toggle, adds private priority on invite and limits long lists to ten visible rows. No migration.
+
 - P18 explains simulated verification in profiles, consent and HR ranking.
   Adds a challenge checklist and reproducible offline packaging. Blocks
   AWS deployment in source. No schema, permission or scoring change.

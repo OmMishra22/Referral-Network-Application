@@ -25,11 +25,13 @@ export function CheckDetails({hr}:{hr:boolean}){
   return <article className="card block-panel">
     <div className="between gap-2"><h2>Verification details</h2><ClipboardList className="success" size={21}/></div>
     <p className="hint my-3"><b>Labels only.</b> {fictional&&hr?'All checks and dates below are fictional examples.':'No real identity checks run here. Never submit ID numbers, certificates or selfies.'}</p>
+    <details><summary className="cursor-pointer font-semibold">View check status</summary>
     <dl>{checks({fictional,hr}).map(row=><div className="check-item" key={row.label}>
       <dt className="between flex-wrap gap-2"><strong>{row.label}</strong><span>{row.state}</span></dt>
       <dd className="hint mt-1">{row.date && <b>{row.date} · </b>}{row.detail}</dd>
     </div>)}</dl>
     <p className="panel-note mt-3 text-sm">Mailbox access alone does not establish employment or referral quality. Verification adds no points in this pilot.</p>
+    </details>
     <VerificationGuide/>
   </article>
 }

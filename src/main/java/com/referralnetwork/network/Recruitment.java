@@ -28,22 +28,21 @@ class Recruitment {
         int offset=Referrals.offset(input.page==null?0:input.page);
         if(Boolean.TRUE.equals(input.discover)){
             var members=db.queryForList(Credibility.CTE+"""
-                SELECT p.username peer,p.display_name name,sc.credibility
-                FROM sample_profile p LEFT JOIN scores sc ON sc.who=p.username CROSS JOIN baseline
-                WHERE p.discoverable AND p.username NOT IN (?,?,?)
+                SELECT p.username peer,p.display_name name,sc.credibility,h.company_id company
+                FROM sample_profile p LEFT JOIN demo_hr_membership h ON h.username=p.username LEFT JOIN scores sc ON sc.who=p.username CROSS JOIN baseline
+                WHERE p.username NOT IN (?,?,?)
                   AND EXISTS (SELECT 1 FROM demo_hr_membership WHERE username=?)
-                  AND NOT EXISTS (SELECT 1 FROM demo_hr_membership WHERE username=p.username)
                   AND NOT EXISTS (SELECT 1 FROM member_connection c
                     WHERE c.member_a=LEAST(?,p.username) AND c.member_b=GREATEST(?,p.username)
                     AND (c.accepted OR c.expires_ms>?))
                   AND LOCATE(?,CONCAT_WS(' @',p.display_name,p.username))>0
-                ORDER BY COALESCE(sc.credibility,neutral) DESC,p.username LIMIT 51 OFFSET ?
+                ORDER BY COALESCE(sc.credibility,neutral) DESC,p.username LIMIT 11 OFFSET ?
                 """,me,"professional","hr",me,me,me,System.currentTimeMillis(),search,offset);
-            return Map.of("items",members.stream().limit(50).toList(),"more",members.size()>50);
+            return Map.of("items",members.stream().limit(10).toList(),"more",members.size()>10);
         }
         var rows=db.queryForList(Credibility.CTE+"""
             SELECT p.username AS peer,p.display_name AS name,COALESCE(pr.priority,3) AS priority,
-              p.discoverable,sc.credibility,%s
+              sc.credibility,%s
             FROM member_connection c JOIN sample_profile p ON p.username=IF(c.member_a=?,c.member_b,c.member_a)
             LEFT JOIN hr_referrer_priority pr ON pr.owner_name=? AND pr.source_username=p.username
             LEFT JOIN scores sc ON sc.who=p.username CROSS JOIN baseline
@@ -52,9 +51,9 @@ class Recruitment {
               AND NOT EXISTS (SELECT 1 FROM demo_hr_membership WHERE username=p.username)
               AND (? IS NULL OR COALESCE(pr.priority,3)=?)
               AND LOCATE(?,CONCAT_WS(' @',p.display_name,p.username))>0
-            ORDER BY rankScore DESC,p.username LIMIT 51 OFFSET ?
+            ORDER BY rankScore DESC,p.username LIMIT 11 OFFSET ?
             """.formatted(Credibility.rank("pr.priority")),me,me,me,me,me,input.priority,input.priority,search,offset);
-        return Map.of("items",rows.stream().limit(50).toList(),"more",rows.size()>50);
+        return Map.of("items",rows.stream().limit(10).toList(),"more",rows.size()>10);
     }
 
     record Period(@Positive long start,@Positive long end) {}
@@ -124,9 +123,9 @@ class Recruitment {
               ON p.owner_name=r.recipient AND p.source_username=COALESCE(r.second_referrer,r.referrer)
             LEFT JOIN scores sc ON sc.who=COALESCE(r.second_referrer,r.referrer) CROSS JOIN baseline
             """.formatted(Credibility.rank("p.priority"))+matching+filter+"""
-             ORDER BY rankScore DESC,delivered_at DESC,r.id DESC LIMIT 51 OFFSET ?
+             ORDER BY rankScore DESC,delivered_at DESC,r.id DESC LIMIT 11 OFFSET ?
             """,me,me,me,me,now,me,search,Referrals.offset(query.page==null?0:query.page));
-        return Map.of("totals",totals,"items",items.stream().limit(50).toList(),"more",items.size()>50);
+        return Map.of("totals",totals,"items",items.stream().limit(10).toList(),"more",items.size()>10);
     }
 
     private String source(String owner,long id) {

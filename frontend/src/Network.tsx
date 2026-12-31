@@ -1,3 +1,4 @@
+import {Priority} from './Priority'
 import {ReferrerInvite,ClaimInvite,type Draft} from './ReferrerInvite'
 import { CheckDetails, VerificationGuide } from './CheckDetails'
 import { Sources } from './Sources'
@@ -23,7 +24,7 @@ type Contact = {
   status: 'accepted' | 'incoming' | 'sent'
 }
 type Network = {
-  discoverable:boolean;outcomes:{hired:number;rejected:number;closed:number}
+  more?:Record<string,boolean>;outcomes:{hired:number;rejected:number;closed:number}
   invitations:Draft[]; username: string; email:string; resume: string; connections: Contact[]; companies: {id: number; name: string}[]
   roles: {id: number; company: number; title: string}[]; cases: Referral[]
 }
@@ -53,16 +54,10 @@ function People({ data, command }: {data: Network; command: Command}) {
         <div className="hint">{c.headline}</div>
         {c.company && <div className="success text-sm">HR · {data.companies.find(x => x.id === c.company)?.name}</div>}
       </div>
-      {c.priority!=null && c.status!=='sent' && <div className="w-full">
-        <small>Private priority · 5 highest</small>
-        <div className="priority-scale">{[1,2,3,4,5].map(priority=>
-          <button key={priority} aria-label={'Priority '+priority+' for '+c.peer}
-            aria-pressed={(c.status==='incoming' ? ratings[c.peer]??c.priority : c.priority)===priority}
-            onClick={()=>c.status==='incoming'?setRatings({...ratings,[c.peer]:priority}):
-              command('/connections',{peer:c.peer,action:'priority',priority},'Private priority saved.')}>{priority}</button>)}</div>
-      </div>}
+      {c.priority!=null && c.status==='incoming' &&
+        <Priority peer={c.peer} value={ratings[c.peer]??c.priority} choose={n=>setRatings({...ratings,[c.peer]:n})}/>}
       {c.status === 'incoming' ? <div className="flex gap-2">{['accept','decline'].map(action =>
-        <button className="secondary capitalize" key={action} onClick={() => command('/connections',
+        <button className="secondary capitalize" disabled={action==='accept' && ratings[c.peer]===0} key={action} onClick={() => command('/connections',
           {peer:c.peer,action,priority:action==='accept'?ratings[c.peer]:undefined}, action === 'accept' ? 'Connected.' : 'Request declined.')}>{action === 'accept' ? 'Accept' : 'Decline'}</button>)}</div>
         : c.status === 'sent' ? <button className="secondary" onClick={() =>
           command('/connections',{peer:c.peer,action:'cancel'},'Invitation cancelled.')}>Cancel invite</button>
@@ -93,7 +88,7 @@ function Ask({data,command,draft,reset}: {data:Network;command:Command;draft?:Dr
   }
   return <article className="card block-panel">
     <div className="between"><h2>Ask for a referral</h2><Send size={21} className="success"/></div>
-    {!draft && !people.length ? <p className="panel-note mt-4">Connect with a professional first. Once they accept, you can ask about any role, even without a posted vacancy.</p> :
+    {!draft && !people.length ? <p className="panel-note mt-4">No accepted professional on this page. Check another connections page or connect with someone who knows your work.</p> :
       <form className="grid gap-4 mt-4" onSubmit={submit}>
         {draft ? <div className="panel-note">
           <strong>Confirm {draft.name} (@{draft.claimant})</strong>
@@ -132,8 +127,8 @@ function Ask({data,command,draft,reset}: {data:Network;command:Command;draft?:Dr
   </article>
 }
 
-function CaseCard({item:c, data,command,close,error,message,tools}: {
-  item:Referral;tools?:ReactNode;data:Network;command:Command;close:()=>void;error:string;message:string
+function CaseCard({item:c, data,command,close,error,message,tools,peoplePager}: {
+  item:Referral;peoplePager?:ReactNode;tools?:ReactNode;data:Network;command:Command;close:()=>void;error:string;message:string
 }) {
   const dialog=useRef<HTMLDialogElement>(null)
   useEffect(() => {
@@ -238,6 +233,7 @@ function CaseCard({item:c, data,command,close,error,message,tools}: {
         <button aria-pressed={!via} onClick={()=>setVia(false)}>Direct to HR</button>
         <button aria-pressed={via} onClick={()=>setVia(true)}>Via Referrer 2</button>
       </div>}
+      {peoplePager}
       {contacts.length ?
       <form onSubmit={propose} className="grid gap-3">
         <label>{delegating?'Choose Referrer 2':'Choose HR'}<SearchSelect key={String(delegating)} name="recipient" required defaultValue="">
@@ -293,7 +289,8 @@ function CaseCard({item:c, data,command,close,error,message,tools}: {
   </dialog>
 }
 
-function LiveInbox({data,command,refresh,error,message,clearNotice}:{
+function LiveInbox({data,command,refresh,error,message,clearNotice,peoplePager}:{
+  peoplePager:ReactNode;
   data:Network; command:Command; refresh:()=>void; error:string; message:string; clearNotice:()=>void
 }) {
   const [active,setActive] = useState<number>()
@@ -314,7 +311,7 @@ function LiveInbox({data,command,refresh,error,message,clearNotice}:{
       empty="No referrals on this page. Start a request in Workspace."
       privacy="Sharing follows the candidate’s choice for each application. A second referrer needs a connected HR recipient at the selected company."
       invite={<button className="secondary mt-4" onClick={refresh}><RefreshCw size={15}/>Refresh inbox</button>}/>
-    {selected && <CaseCard item={selected} data={data} close={() => setActive(undefined)}
+    {selected && <CaseCard peoplePager={peoplePager} item={selected} data={data} close={() => setActive(undefined)}
       command={command} error={error} message={message}/>}
   </div>
 }
@@ -392,14 +389,16 @@ export default function MemberTabs({scope,csrf,children}:{scope:string;csrf:stri
   }
   function pager(key:keyof typeof pages,label:string,count:number) {
     const page = pages[key]
-    if (!page && count < 50) return null
+    const more=data?.more?.[key]??(count>=50)
+    if (!page && !more) return null
     return <div className="flex flex-wrap gap-2 items-center mb-3 text-sm">
       <span>{label} · page {page+1}</span>
       <button className="secondary" disabled={!page} onClick={() => setPages({...pages,[key]:page-1})}>Previous</button>
-      <button className="secondary" disabled={count<50} onClick={() => setPages({...pages,[key]:page+1})}>Next</button>
+      <button className="secondary" disabled={!more} onClick={() => setPages({...pages,[key]:page+1})}>Next</button>
     </div>
   }
   const draft=data?.invitations.find(i=>i.id===reviewId && i.connected)
+  const networkContacts=data?.connections.filter(c=>scope!=='HR'||c.status!=='accepted'||c.company)??[]
   const showInbox = pages.page>0 || pages.people>0 || tab === 'Inbox' || !!data?.outcomes && Object.values(data.outcomes).some(Boolean) || !!data?.cases.length || !!data?.connections.length
   return <>
     <div className="report-nav member-nav">
@@ -414,7 +413,7 @@ export default function MemberTabs({scope,csrf,children}:{scope:string;csrf:stri
     {tab !== 'Reports' && <fieldset className="member-tools min-w-0 mb-5" disabled={busy}>
       {message && <p className="success mb-3" role="status">{message}</p>}
       {error && <p role="alert" className="mb-3">{error}</p>}
-      {data && tab!=='Profile' && pager('people','Connections',data.connections.length)}
+      {data && (tab==='Inbox'||tab==='Workspace' && scope!=='HR') && pager('people','Connections',data.connections.length)}
       {tab==='Inbox' && scope!=='HR' && <div className="lanes mb-4" role="group" aria-label="My participation">
         {Object.entries({all:'All activity',candidate:'My applications',first:'Referrer 1',second:'Referrer 2'}).map(([key,label]) =>
           <button key={key} aria-pressed={lane===key} onClick={()=>{
@@ -463,34 +462,29 @@ export default function MemberTabs({scope,csrf,children}:{scope:string;csrf:stri
           <button className="card block-panel between" onClick={()=>setTab('Connections')}>
             <UserRoundPlus className="success"/>Connections <span className="success">View &amp; add →</span>
           </button>
-          {scope!=='HR' && data.outcomes && <article className="card block-panel">
-            <h2>HR discovery</h2>
-            <p className="hint my-3">Opt in to share your name, username and referral credibility with HR. You appear as New until 5 hiring decisions across 3 candidates. Opting out hides your score and removes you from ranked discovery. Ordinary username search still works.</p>
-            <label className="choice-row"><input type="checkbox" checked={!!data.discoverable}
-              onChange={e=>command('/me/discovery',{enabled:e.target.checked},'Discovery preference saved.')}/>
-              Include me in HR discovery</label>
-          </article>}
+          {scope!=='HR' && <p className="hint">HR can find your name and username. HR sees your credibility after 5 hiring decisions across 3 candidates. Until then you appear as New.</p>}
           {!fictional && <Documents csrf={csrf} data={data} refresh={() => setRefresh(x => x+1)}/>}
         </div>
         <div className="grid gap-5">
           <CheckDetails hr={scope==='HR'}/>
           {fictional?<p className="hint">Profile edits, private documents, recovery and external invitations require a member account.</p>:<><Career csrf={csrf} hr={scope === "HR"}/>
-          <TestEmail csrf={csrf}/></>}
+          <details><summary className="cursor-pointer font-semibold">Test mailbox</summary><TestEmail csrf={csrf}/></details></>}
         </div>
       </div>}
       {data && tab==='Connections' && <>
         <button className="success mb-4" onClick={()=>setTab('Profile')}>← Back to profile</button>
-        {scope==='HR' && data.outcomes && <Sources csrf={csrf} command={command} refresh={refresh}/>}
-        <div className="grid md:grid-cols-2 items-start gap-5">
-          <div className="grid gap-5">
-            <People data={scope==='HR' && data.outcomes?{...data,connections:data.connections.filter(c=>c.status!=='accepted'||c.company)}:data} command={command}/>
-            {!fictional && <InviteCard/>}
+        <div className={scope==='HR'?'grid gap-4':'grid md:grid-cols-2 items-start gap-5'}>
+          <div className="grid gap-3">
+            {pager('people',scope==='HR'?'Invites and HR contacts':'Connections',data.connections.length)}
+            {(scope!=='HR'||networkContacts.length>0) && <People data={{...data,connections:networkContacts}} command={command}/>}
+            {!fictional && <details><summary className="cursor-pointer font-semibold">Invite someone to the platform</summary><InviteCard/></details>}
           </div>
-          <Discovery invite={peer=>command('/connections',{peer,action:'invite'},'Connection request sent.')}/>
+          {scope==='HR' && <Sources csrf={csrf} command={command} refresh={refresh}/>}
+          {scope!=='HR' && <Discovery invite={peer=>command('/connections',{peer,action:'invite'},'Connection request sent.')}/>}
         </div>
       </>}
       {data && tab==='Inbox' &&
-        <LiveInbox key={lane} data={data} command={command} refresh={() => setRefresh(x=>x+1)}
+        <LiveInbox peoplePager={pager('people','Connections',data.connections.length)} key={lane} data={data} command={command} refresh={() => setRefresh(x=>x+1)}
           error={error} message={message} clearNotice={() => {setError('');setMessage('')}}/>}
     </fieldset>}
     {scope==='HR' && <details hidden={tab!=='Workspace'}>

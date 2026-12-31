@@ -10,7 +10,7 @@ const routes = new Map([
   ['recover',['POST']], ['me/recovery',['POST']], ['me/resume',['GET','POST']],
   ['me/career',['GET','POST']],
   ['companies/2/roles', ['GET','POST']], ['connections',['GET','POST']], ['network',['GET','POST']],
-  ['me/discovery',['POST']], ['hr/report',['POST']], ['hr/sources',['POST']], ['hr/queue',['POST']], ['hr/priority',['POST']], ['hr/follow-up',['POST']],
+  ['hr/report',['POST']], ['hr/sources',['POST']], ['hr/queue',['POST']], ['hr/priority',['POST']], ['hr/follow-up',['POST']],
   ['referrals/history',['GET']], ['referrals',['POST']], ['referrals/act',['POST']],
   ['authorize/google', ['GET']], ['google/callback', ['GET']],
 ])
