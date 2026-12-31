@@ -15,3 +15,12 @@
   header:has(.notification-bell) .theme {margin-left:0;width:34px;}
   header:has(.notification-bell) .secondary {padding-inline:8px;}
 }
+.hired-alert, .notices .notice.hired-alert, .dashboard .case-row.hired-alert {
+  background:linear-gradient(110deg,#daf8e7,#f1fbe0);
+  color:#07513c; border-left:4px solid #09875c; padding:14px; border-radius:12px;
+}
+.hired-alert strong::before, .notice.hired-alert span::before {content:'★ '; color:#08765b}
+.hired-alert :is(small,.pill) {color:#09553e}
+.outcome-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.outcome-grid article {padding:clamp(9px,2vw,20px);font-size:14px}
+.outcome-grid b {display:block;font-size:28px}

@@ -281,3 +281,15 @@ a temporary Docker database. An early login failed during initialization.
 The launcher now signals readiness after the seed transaction completes.
 The [capability ledger](capability-ledger.md) records the tools and decision
 trail. See [model selections](model-decisions.md) and [results](evidence-pack.md).
+
+## P17 · Trusted referral outcomes · 2026-12-31 UTC
+
+The owner requested a “highlighted message in the bell and inbox”, result
+summaries, priority filtering, recruiting reports, optional identity hiding,
+a synchronized walkthrough and a smoothed credibility score. The owner
+changed reasoning effort to High for design accuracy. Codex inspected the
+network API and event history, wrote failing tests, implemented the shared
+React screens and server rules and exercised synthetic requests, MySQL and
+Chromium. [Decision log](../decisions.md) · [Capabilities](capability-ledger.md)
+· [Verification](evidence-pack.md). The earlier model history edit from main
+was merged before adding P17. No inferred historical effort levels.

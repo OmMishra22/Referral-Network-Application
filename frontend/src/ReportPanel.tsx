@@ -1,8 +1,9 @@
+import { HiringReport } from './HiringReport'
 import { SearchSelect } from './SearchSelect'
 import { useEffect, useState } from 'react'
 import { ArrowDownToLine, CalendarDays, ChartNoAxesColumn, ChevronLeft, ChevronRight,
   CircleCheck, History, LayoutGrid, Printer, RotateCcw } from 'lucide-react'
-import { completions } from './api'
+import { completions, fictional } from './api'
 import { period, periods, summarize, type Period, type Task } from './reports'
 import './reports.css'
 
@@ -26,7 +27,8 @@ export function ViewTabs({ reports, change, home }: {
   </div>
 }
 
-export function Reports({ sample, scope, matchingCases }: {
+export function Reports({ sample, scope, matchingCases, hrToken }: {
+  hrToken?:string;
   sample?: Task[]; scope: string; matchingCases?: boolean
 }) {
   const [mode, setMode] = useState<Period>(sample ? 'Monthly' : 'Weekly')
@@ -128,10 +130,11 @@ export function Reports({ sample, scope, matchingCases }: {
     </div>
     <h2 className="print-title">{mode} · {title(mode, start, end)} · {type || 'All task types'}</h2>
     <div className="report-caption">
-      <span>{scope} · {matchingCases ? 'Actions on matching cases' : simulated ? 'Fictional history and actions in this tab' : 'Private account activity'} · {Intl.DateTimeFormat().resolvedOptions().timeZone}</span>
+      <span>{scope} · {matchingCases ? 'Actions on matching cases' : simulated || fictional ? 'Fictional history and actions in this tab' : 'Private account activity'} · {Intl.DateTimeFormat().resolvedOptions().timeZone}</span>
       {(anchor !== undefined || type || slice) &&
         <button onClick={() => { choose(''); navigate() }}><RotateCcw size={14}/>Reset filters</button>}
     </div>
+    {hrToken && <HiringReport key={key} csrf={hrToken} start={start} end={end}/>}
     {!data ? response?.key === key ?
       <p role="alert">Could not load activity. <button onClick={() => setReload(n => n+1)}>Retry</button> or <a href="/">reload the app</a>.</p>
       : <p role="status">Loading activity…</p>

@@ -73,3 +73,9 @@ P16 delivers [local commands](windows-commands.txt), [scenario accounts](practic
 and the [deployment preparation](../ops/aws/README.md). No AWS role, SSM
 document, host marker or repository flag was configured. See the
 [capability ledger](competition/capability-ledger.md) for the evidence protocol.
+
+P17 shares the React screens with the in-memory walkthrough. The private
+member API needs Java and V16. The current Vercel relay exposes the new
+routes only under the pilot gate. AWS remains separate. See D30–D33 and
+[practice accounts](practice-accounts.txt). Prioritize measuring the cost of
+the aggregate scoring query before scaling.

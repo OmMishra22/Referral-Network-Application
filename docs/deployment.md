@@ -186,3 +186,13 @@ returns 503. Never publish personal records in this pilot.
 default. Continue using the manual rollout until the owner verifies host
 access, costs, backups and recovery and explicitly enables deployment.
 The Vercel develop preview may run newer UI code than the main backend.
+
+## P17 release boundary
+
+Vercel publishes the shared walkthrough and relay. The private member service
+requires a separate Java update with Flyway V16. Back up MySQL and the JAR,
+rehearse on an isolated restore, verify the HR queue and masked consent,
+and keep AWS deployment disabled pending setup. Never serve a pre-V16 JAR
+against cases with hidden recipients. Earlier code will reveal identities.
+Stop access and recover a consistent pre-upgrade data and application pair
+if a forward fix cannot be made safely. Reconcile later writes separately.

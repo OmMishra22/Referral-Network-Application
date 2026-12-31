@@ -71,7 +71,7 @@ public class Notices {
             ORDER BY id DESC LIMIT 10 OFFSET ?
             """,(rs,i)->{
                 var kind=Kind.valueOf(rs.getString(2));
-                return Map.of("id",rs.getLong(1),"title",kind.title,"destination",kind.destination,
+                return Map.of("id",rs.getLong(1),"kind",kind.name(),"title",kind.title,"destination",kind.destination,
                     "at",rs.getLong(3),"seen",rs.getBoolean(4),"delivery",rs.getString(5));
             },owner.getName(),page*10);
         return Map.of("items",items,"unread",db.queryForObject("""

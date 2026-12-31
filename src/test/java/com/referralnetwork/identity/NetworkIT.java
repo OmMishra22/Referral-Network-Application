@@ -276,14 +276,14 @@ class NetworkIT {
         connect("dan_test","cam_test");
         send("alice_test","referrals","""
             {"referrer":"ben_test","company":1,"title":"QA","share":true,"revision":"%s",
-            "advance":%s,"email":"alice@example.test"}
+            "allowHidden":true,"advance":%s,"email":"alice@example.test"}
             """.formatted("a".repeat(36),advance)).andExpect(status().isOk());
         long id=db.queryForObject("SELECT MAX(id) FROM referral_case WHERE candidate='alice_test'",Long.class);
         String file="/api/me/resume?referral="+id;
         mvc.perform(get(file).with(user("ben_test").roles("PROFESSIONAL"))).andExpect(status().isOk());
         action("ben_test",id,"accept").andExpect(status().isOk());
         String via="""
-            {"id":%d,"action":"delegate","recipient":"dan_test","vouch":"Worked together"}
+            {"id":%d,"action":"delegate","recipient":"dan_test","hide":true,"vouch":"Worked together"}
             """.formatted(id);
         send("ben_test","referrals/act",via.replace("dan_test","eve_test")).andExpect(status().isForbidden());
         send("ben_test","referrals/act",via).andExpect(status().isOk());
@@ -313,7 +313,14 @@ class NetworkIT {
         connection("dan_test","ben_test","remove").andExpect(status().is(422));
         action("ben_test",id,"propose").andExpect(status().isForbidden());
         send("dan_test","referrals/act",via).andExpect(status().isForbidden());
-        action("dan_test",id,"propose").andExpect(status().isOk());
+        send("dan_test","referrals/act","""
+            {"id":%d,"action":"propose","hide":true,"recipient":"cam_test"}
+            """.formatted(id)).andExpect(status().isOk());
+        send("alice_test","network","{}")
+            .andExpect(jsonPath("$.cases[0].second").value("[referrer]"))
+            .andExpect(jsonPath("$.cases[0].recipient").value("[hr]"))
+            .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content().string(
+                org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("cam_test"))));
         if (!advance) {
             mvc.perform(get(file).with(user("cam_test").roles("HR"))).andExpect(status().isNotFound());
             action("alice_test",id,"approve").andExpect(status().isOk());
@@ -321,10 +328,16 @@ class NetworkIT {
         mvc.perform(get("/api/network").with(user("cam_test").roles("HR")))
             .andExpect(jsonPath("$.cases[0].stage").value("delivered"))
             .andExpect(jsonPath("$.cases[0].contactEmail").value("alice@example.test"));
+        action("cam_test",id,"screen").andExpect(status().isOk());
+        history("alice_test",id).andExpect(jsonPath("$[0].actor").value("[hr]"))
+            .andExpect(jsonPath("$[1].actor").value(advance?"[referrer]":"alice_test"))
+            .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content().string(
+                org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("dan_test"))));
         connect("dan_test","alice_test");
         send("dan_test","referrals","{\"referrer\":\"alice_test\",\"company\":2,\"title\":\"QA\"}")
             .andExpect(status().isConflict());
         action("alice_test",id,"withdraw").andExpect(status().isOk());
+        history("alice_test",id).andExpect(jsonPath("$[1].actor").value("[hr]"));
         for (String key : new String[]{"ben_test","dan_test","cam_test"}) {
             mvc.perform(get(file).with(user(key).roles("PROFESSIONAL"))).andExpect(status().isNotFound());
             mvc.perform(get("/api/notifications").with(user(key).roles("PROFESSIONAL")))
@@ -448,14 +461,29 @@ class NetworkIT {
         send("cam_test","referrals/act","""
             {"id":%d,"action":"interview","at":%d}
             """.formatted(id,System.currentTimeMillis()+86400000)).andExpect(status().isOk());
+        action("cam_test",id,"attended").andExpect(status().isConflict());
+        db.update("UPDATE referral_case SET interview_ms=1 WHERE id=?",id);
+        action("alice_test",id,"attended").andExpect(status().isForbidden());
+        action("cam_test",id,"attended").andExpect(status().isOk());
+        action("cam_test",id,"attended").andExpect(status().isConflict());
         action("cam_test",id,"offer").andExpect(status().isOk());
         action("cam_test",id,"hire").andExpect(status().isOk());
         history("ben_test",id).andExpect(status().isNotFound());
         mvc.perform(get("/api/notifications").with(user("ben_test").roles("PROFESSIONAL")))
             .andExpect(jsonPath("$.items[0].title").value("A referral resulted in a hire"));
+        mvc.perform(get("/api/notifications").with(user("alice_test").roles("PROFESSIONAL")))
+            .andExpect(jsonPath("$.items[0].kind").value("HIRED"));
+        send("ben_test","network","{}").andExpect(jsonPath("$.outcomes.hired").value(1))
+            .andExpect(jsonPath("$.outcomes.length()").value(3)).andExpect(jsonPath("$.cases").isEmpty());
+        send("alice_test","hr/report","{}").andExpect(status().isForbidden());
+        String range="{\"start\":1,\"end\":"+ (System.currentTimeMillis()+1000)+"}";
+        hiring("cam_test","report",range).andExpect(jsonPath("$.received").value(1))
+            .andExpect(jsonPath("$.reviewed").value(1)).andExpect(jsonPath("$.hired").value(1))
+            .andExpect(jsonPath("$.interviewed").value(1)).andExpect(jsonPath("$.averageMs").isNumber());
+        hiring("eve_test","report",range).andExpect(jsonPath("$.received").value(0));
         history("alice_test",id).andExpect(jsonPath("$[0].stage").value("hired"))
             .andExpect(jsonPath("$[0].actor").value("cam_test")).andExpect(jsonPath("$[0].at").isNumber())
-            .andExpect(jsonPath("$[6].action").value("request"));
+            .andExpect(jsonPath("$[7].action").value("request"));
         action("alice_test",id,"withdraw").andExpect(status().isConflict());
         hiring("cam_test","queue","{}").andExpect(jsonPath("$.items").isEmpty());
     }
@@ -471,6 +499,38 @@ class NetworkIT {
         }
     }
 
+    @Test void discoveryIsOptInAndRankUsesOnlyDecidedOutcomes() throws Exception {
+        for(String key:new String[]{"alice_test","ben_test","cam_test","dan_test","eve_test"})
+            db.update("INSERT INTO sample_profile(username,display_name) VALUES (?,?)",key,key);
+        db.update("INSERT INTO demo_hr_membership VALUES ('cam_test',1)");
+        String discover="{\"discover\":true,\"search\":\"ben_test\"}";
+        hiring("cam_test","sources",discover).andExpect(jsonPath("$.items").isEmpty());
+        send("ben_test","me/discovery","{\"enabled\":true}").andExpect(status().isOk());
+        for(int i=0;i<5;i++){
+            db.update("""
+                INSERT INTO referral_case(candidate,candidate_name,referrer,company_id,title,stage,recipient,delivered_at)
+                VALUES (?,'Fictional','ben_test',1,'Engineer','hired','cam_test',10)
+                """,i==4?"eve_test":i%2==0?"alice_test":"dan_test");
+            var id=db.queryForObject("SELECT MAX(id) FROM referral_case",Long.class);
+            db.update("""
+                INSERT INTO referral_event(referral_id,actor,operation,stage,occurred_ms)
+                VALUES (?,'ben_test','accept','accepted',2),(?,'cam_test','attended','interview',20),(?,'cam_test','hire','hired',30)
+                """,id,id,id);
+            if(i==3)hiring("cam_test","sources",discover).andExpect(jsonPath("$.items[0].credibility").doesNotExist());
+        }
+        hiring("cam_test","sources",discover).andExpect(jsonPath("$.items[0].credibility").value(org.hamcrest.Matchers.allOf(
+                org.hamcrest.Matchers.greaterThanOrEqualTo(40.0),org.hamcrest.Matchers.lessThanOrEqualTo(80.0)),Double.class))
+            .andExpect(jsonPath("$.items[0].priority").doesNotExist()).andExpect(jsonPath("$.items[0].rankScore").doesNotExist());
+        connect("cam_test","ben_test");
+        hiring("cam_test","sources",discover).andExpect(jsonPath("$.items").isEmpty());
+        var ranked=hiring("cam_test","sources","{}").andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        double score=com.jayway.jsonpath.JsonPath.<Number>read(ranked,"$.items[0].credibility").doubleValue();
+        double rank=com.jayway.jsonpath.JsonPath.<Number>read(ranked,"$.items[0].rankScore").doubleValue();
+        Assertions.assertEquals(35+.3*score,rank,.006);
+        send("ben_test","me/discovery","{\"enabled\":false}").andExpect(status().isOk());
+        hiring("cam_test","sources","{}").andExpect(jsonPath("$.items[0].credibility").doesNotExist());
+    }
+
     @Test void priorityDuringAcceptanceAndAfterwards() throws Exception {
         for(String key:new String[]{"cam_test","ben_test"})
             db.update("INSERT INTO sample_profile(username,display_name) VALUES (?,?)",key,key);
@@ -483,6 +543,10 @@ class NetworkIT {
         send("ben_test","connections",accept.replace("ben_test","cam_test").replace("accept","priority")).andExpect(status().isForbidden());
         send("cam_test","connections",accept.replace("accept","priority").replace("5","2")).andExpect(status().isOk());
         send("cam_test","network","{}").andExpect(jsonPath("$.connections[0].priority").value(2));
+        hiring("cam_test","sources","{\"priority\":2}").andExpect(jsonPath("$.items[0].peer").value("ben_test"));
+        hiring("cam_test","sources","{\"priority\":5}").andExpect(jsonPath("$.items").isEmpty());
+        hiring("cam_test","sources","{\"priority\":6}").andExpect(status().isBadRequest());
+        send("ben_test","hr/sources","{}").andExpect(status().isForbidden());
     }
 
     @Test void expiredOrRevokedInvitationCannotConnect() throws Exception {

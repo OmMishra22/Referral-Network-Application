@@ -31,3 +31,14 @@ its use. Use the GitHub history for exact revisions and timestamps.
 - **Trace** Branch feature/local-scenarios, scripts/Practice.java,
   scripts/LocalBackup.java, PracticeAccounts, ops/aws and the verification
   workflow. Exact commit and merged PRs are exported from Git and GitHub.
+
+## P17 · Referral signals · 2026-12-31 UTC
+
+- **Objective** Report progress without reopening closed cases or revealing a private priority.
+- **Owner** Proposed seven changes and the model weights. Chose High, per-handoff privacy and confirmed attendance.
+- **Decisions** D30–D33. Role labels replace hidden names. No automatic hiring decision. HR discovery is opt-in.
+- **Capabilities** History and schema inspection, test-first implementation, Flyway migration, owner-scoped SQL, React reuse, role-switch rehearsal, mobile and keyboard checks.
+- **Tools and plugins** Cloud workspace, asynchronous clarification, Git and GitHub CLI, Java 21, Maven, Docker Compose, MySQL 8.4, Node 24, TypeScript, Vite, Python, Playwright and Chromium. GitHub Actions and Vercel are repository integrations. No AWS access, external scoring model, service connector or subagent used.
+- **Failure and fix** Missing notice kind and source search failed first. Optional discovery required a nullable request field. Existing history changed the platform prior, so compare against measured rates instead of assuming an empty platform. A browser check expected the wrong example rank. Verified 70.5 for priority 4 and credibility 60.
+- **Validation** [P17 checks](evidence-pack.md). No real personal data. Public network inspection blocked. No native Windows run.
+- **Trace** feature/referral-signals, V16, CredibilityIT, NetworkIT, fictional.test.mjs, Walkthrough, Sources and HiringReport. The export links commits, PRs and available Actions runs.

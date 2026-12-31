@@ -1,4 +1,5 @@
 import {ReferrerInvite,ClaimInvite,type Draft} from './ReferrerInvite'
+import { Sources } from './Sources'
 import { Recruitment } from './Recruitment'
 import { CaseHistory } from './CaseHistory'
 import { SearchSelect } from './SearchSelect'
@@ -12,7 +13,7 @@ import { Discovery } from './Discovery'
 import Career from './Career'
 import { useRef, useEffect, useState, type ReactNode, type SubmitEvent } from 'react'
 import { UserRound, Inbox, LayoutGrid, ChartNoAxesColumn, UserRoundPlus, Send, RefreshCw, X, Check } from 'lucide-react'
-import { ApiError, request, post } from './api'
+import { fictional, ApiError, request, post } from './api'
 import { Reports } from './ReportPanel'
 import './network.css'
 
@@ -21,6 +22,7 @@ type Contact = {
   status: 'accepted' | 'incoming' | 'sent'
 }
 type Network = {
+  discoverable:boolean;outcomes:{hired:number;rejected:number;closed:number}
   invitations:Draft[]; username: string; email:string; resume: string; connections: Contact[]; companies: {id: number; name: string}[]
   roles: {id: number; company: number; title: string}[]; cases: Referral[]
 }
@@ -44,7 +46,7 @@ function People({ data, command }: {data: Network; command: Command}) {
   return <article className="card block-panel">
     <div className="between gap-2"><h2>My network</h2><UserRoundPlus className="success"/></div>
     <p className="hint my-3">Your username is <b>@{data.username}</b>. Manage invitations and accepted connections here.</p>
-    {!data.connections.length && <p className="panel-note">Find someone you know to start your network.</p>}
+    {!data.connections.length && <p className="panel-note">No invitations or other connections on this page.</p>}
     <ul className="mt-4">{data.connections.map(c => <li key={c.peer} className="py-3 flex flex-wrap items-center gap-2">
       <div className="grow"><b>{c.name}</b> <small>@{c.peer}</small>
         <div className="hint">{c.headline}</div>
@@ -81,7 +83,7 @@ function Ask({data,command,draft,reset}: {data:Network;command:Command;draft?:Dr
     const fields = new FormData(form)
     if (await command('/referrals', { invitation:draft?.id,referrer:draft?.claimant??fields.get('referrer'),title:draft?.title??fields.get('title'),
       link:fields.get('link'),note:fields.get('note'),company, job:job ? Number(job) : null,
-      share:true, advance:fields.get('consent')==='advance',email:fields.get('consent')==='advance'?data.email:null,
+      share:true, allowHidden:true, advance:fields.get('consent')==='advance',email:fields.get('consent')==='advance'?data.email:null,
       revision:fields.has('attached') ? data.resume : null },'Request sent to your referrer.')) {
       reset()
       form.reset()
@@ -119,9 +121,9 @@ function Ask({data,command,draft,reset}: {data:Network;command:Command;draft?:Dr
           <legend className="font-semibold">Sharing for this application</legend>
           <p className="hint">Sending shares your name, username, role, note, job details, career profile and selected PDF with Referrer 1. Review your Profile before sending. Only HR receives your contact email. Your profile mobile stays private.</p>
           <label className="choice-row"><input type="radio" name="consent" value="review" defaultChecked/>
-            <span>Review each handoff<small className="block hint">Approve Referrer 2, if needed, and the named HR recipient separately.</small></span></label>
+            <span>Review each handoff<small className="block hint">Approve each recipient separately. A referrer may keep the next person’s identity private. You can decline the handoff.</small></span></label>
           <label className="choice-row"><input type="radio" name="consent" value="advance" disabled={!data.email}/>
-            <span>Approve this route in advance<small className="block hint">Allow one optional connected second referrer and one approved HR member at {data.companies.find(x=>x.id===company)?.name} to receive the same application without another prompt.
+            <span>Approve this route in advance<small className="block hint">Allow one optional connected second referrer and one approved HR member at {data.companies.find(x=>x.id===company)?.name} to receive the same application without another prompt, even if the forwarding member hides their identities.
               {data.email ? ' HR gets '+data.email+'.' : ' Add an email in Profile to enable.'}</small></span></label>
         </fieldset>
         <button className="primary">Send referral request</button>
@@ -156,7 +158,8 @@ function CaseCard({item:c, data,command,close,error,message,tools}: {
     <button className={danger ? 'secondary danger' : 'secondary'} onClick={() => act(action)}>{label}</button>
   function propose(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
-    act(delegating?'delegate':'propose',Object.fromEntries(new FormData(event.currentTarget)))
+    const fields=new FormData(event.currentTarget)
+    act(delegating?'delegate':'propose',{...Object.fromEntries(fields),hide:fields.has('hide')})
   }
   const held = c.holdUntil && c.holdUntil > Date.now()
   const path = [
@@ -203,26 +206,26 @@ function CaseCard({item:c, data,command,close,error,message,tools}: {
       <p className="mt-3 whitespace-pre-wrap">{c.career}</p></details>}
     {c.advance && <p className="hint">Advance consent for this application{candidate && c.approvedEmail ? ' · HR email '+c.approvedEmail : ''}</p>}
     {c.second && <div className="panel-note">
-      <p className="eyebrow">Referrer 2</p><b>{c.secondName} (@{c.second})</b>
+      <p className="eyebrow">Referrer 2</p><b>{c.second==='[referrer]'?'Another referrer · identity private':c.secondName+' (@'+c.second+')'}</b>
       <p className="hint">{c.secondHeadline}</p>
-      {!c.recipient && <p className="mt-2 whitespace-pre-wrap">Vouch from @{c.referrer} · {c.vouch}</p>}
-      {candidate && c.stage==='handoff' && <p className="mt-3">Approval shares this application, career details, vouch and any selected PDF with @{c.second}. You will review HR separately.</p>}
+      {!c.recipient && c.vouch && <p className="mt-2 whitespace-pre-wrap">Vouch from @{c.referrer} · {c.vouch}</p>}
+      {candidate && c.stage==='handoff' && <p className="mt-3">Approval shares this application, career details, vouch and any selected PDF with {c.second==='[referrer]'?'a connected second referrer whose identity is private':'@'+c.second}. You will review HR separately.</p>}
     </div>}
     {Boolean(c.attached) && <button className="secondary" onClick={() => download(c.id)}>Download attached résumé</button>}
     {c.recipient && <div className="panel-note">
-      <p className="eyebrow">HR recipient · {data.companies.find(x => x.id === c.company)?.name}</p>
-      <strong>{c.recipientName} (@{c.recipient})</strong>
+      <p className="eyebrow">{reviewing||['hired','closed','rejected'].includes(c.stage)?'Sent to HR':'HR recipient'} · {data.companies.find(x => x.id === c.company)?.name}</p>
+      <strong>{c.recipient==='[hr]'?'HR · identity private':c.recipientName+' (@'+c.recipient+')'}</strong>
       <p className="hint">{c.recipientHeadline}</p>
-      <p className="mt-3 whitespace-pre-wrap"><b>Vouch from @{c.referrer}</b> · {c.vouch}</p>
+      {c.vouch?<p className="mt-3 whitespace-pre-wrap"><b>Vouch from @{c.referrer}</b> · {c.vouch}</p>:<p className="hint">Vouch withheld to protect the private handoff.</p>}
       {c.contactEmail && <p className="mt-3">Candidate email · <a className="success underline"
         href={'mailto:'+encodeURIComponent(c.contactEmail).replace('%40','@')}>{c.contactEmail}</a></p>}
       {candidate && c.stage === 'proposed' && <p className="mt-3">{data.email ?
-        <>Approval sends your application, vouch, any selected PDF and <strong>{data.email}</strong> to @{c.recipient}.
+        <>Approval sends your application, vouch, any selected PDF and <strong>{data.email}</strong> to {c.recipient==='[hr]'?'the approved HR member shown above, whose identity is private':'@'+c.recipient}.
           Your profile mobile stays private. Review the note and PDF for contact details before sharing.</> :
         'Add an email to your career details in Profile before approving.'}</p>}
     </div>}
     {c.stage==='interview' && c.interviewAt && <p className="panel-note">
-      Interview · {new Date(c.interviewAt).toLocaleString()} ({Intl.DateTimeFormat().resolvedOptions().timeZone})
+      {c.attendedAt?'Interview completed':'Interview'} · {new Date(c.interviewAt).toLocaleString()} ({Intl.DateTimeFormat().resolvedOptions().timeZone})
     </p>}
     {active && c.deadline && <div className="panel-note"><strong>Due {new Date(c.deadline).toLocaleString()}</strong><p>Reminders and holds don’t extend this deadline.</p></div>}
     {candidate && c.stage==='expired' && <p className="panel-note">The deadline passed before delivery to HR. Referrers can no longer open this case.</p>}
@@ -239,6 +242,11 @@ function CaseCard({item:c, data,command,close,error,message,tools}: {
           <option value="" disabled>Select a connection</option>
           {contacts.map(p => <option value={p.peer} key={p.peer}>{p.name} (@{p.peer})</option>)}</SearchSelect></label>
         {referrer && <label>First-hand vouch<textarea name="vouch" required maxLength={600} placeholder="How do you know their work? Give a specific example."/></label>}
+        {data.outcomes && (!c.advance||c.allowHidden) && <label className="choice-row" key={String(delegating)}>
+          <input type="checkbox" name="hide"/>
+          <span>Hide {delegating?'Referrer 2’s':'HR’s'} identity from the candidate
+            <small className="block hint">They’ll see the handoff, company and role. Leave names out of your vouch.</small></span>
+        </label>}
         <button className="primary">{c.advance ? (delegating?'Send to Referrer 2':'Send to HR') : 'Ask candidate for approval'}</button>
       </form> : <p className="panel-note">No matching connection on this page. Open Profile → Connections to connect with {delegating?'a professional':'an approved HR member at this company'}.</p>}
     </>}
@@ -264,6 +272,7 @@ function CaseCard({item:c, data,command,close,error,message,tools}: {
         {['requested','invited'].includes(c.stage) && button('accept','Accept referral')}
         {c.stage==='delivered' && button('screen','Start screening')}
         {['delivered','screening'].includes(c.stage) && button('shortlist','Shortlist')}
+        {data.outcomes && c.stage==='interview' && !c.attendedAt && c.interviewAt && c.interviewAt<=Date.now() && button('attended','Confirm interview completed')}
         {c.stage==='interview' && button('offer','Record offer')}
         {c.stage==='offer' && <button className="primary" onClick={()=>{
           if(confirm('Confirm hire and finish this case?'))act('hire')
@@ -277,7 +286,7 @@ function CaseCard({item:c, data,command,close,error,message,tools}: {
       }}>Withdraw</button>}
     </div>
     {tools}
-    <CaseHistory key={[c.id,c.stage,c.holdUntil,c.interviewAt,c.reminded].join('-')} id={c.id}/>
+    <CaseHistory key={[c.id,c.stage,c.holdUntil,c.interviewAt,c.attendedAt,c.reminded].join('-')} id={c.id}/>
     </div>
   </dialog>
 }
@@ -310,7 +319,7 @@ function LiveInbox({data,command,refresh,error,message,clearNotice}:{
 
 export default function MemberTabs({scope,csrf,children}:{scope:string;csrf:string;children:ReactNode}) {
   const [reviewId,review]=useState<number>()
-  const [tab,setTab] = useState('Workspace')
+  const [tab,setTab] = useState(fictional && scope!=='HR'?'Inbox':'Workspace')
   const [data,setData] = useState<Network>()
   const [lane,setLane] = useState('all')
   const [candidate,setCandidate] = useState('')
@@ -389,7 +398,7 @@ export default function MemberTabs({scope,csrf,children}:{scope:string;csrf:stri
     </div>
   }
   const draft=data?.invitations.find(i=>i.id===reviewId && i.connected)
-  const showInbox = pages.page>0 || pages.people>0 || tab === 'Inbox' || !!data?.cases.length || !!data?.connections.length
+  const showInbox = pages.page>0 || pages.people>0 || tab === 'Inbox' || !!data?.outcomes && Object.values(data.outcomes).some(Boolean) || !!data?.cases.length || !!data?.connections.length
   return <>
     <div className="report-nav member-nav">
       {['Workspace',...(showInbox ? ['Inbox'] : []),'Reports','Profile'].map(name =>
@@ -399,7 +408,7 @@ export default function MemberTabs({scope,csrf,children}:{scope:string;csrf:stri
         }}>{name === 'Profile' ? <UserRound size={17}/> : name === 'Reports' ? <ChartNoAxesColumn size={18}/> : name === 'Inbox' ?
           <Inbox size={17}/> : <LayoutGrid size={17}/>}{name}</button>)}
     </div>
-    {tab === 'Reports' && <Reports scope={scope}/>}
+    {tab === 'Reports' && <Reports scope={scope} hrToken={scope==="HR" && data?.outcomes?csrf:undefined}/>}
     {tab !== 'Reports' && <fieldset className="member-tools min-w-0 mb-5" disabled={busy}>
       {message && <p className="success mb-3" role="status">{message}</p>}
       {error && <p role="alert" className="mb-3">{error}</p>}
@@ -414,13 +423,26 @@ export default function MemberTabs({scope,csrf,children}:{scope:string;csrf:stri
         <input type="search" placeholder="Search across all referral pages" maxLength={60} value={candidate}
           onChange={e => { setCandidate(e.target.value);setPages(p => ({...p,page:0})) }}/>
       </label>}
+      {data && tab==='Inbox' && scope!=='HR' && <>
+        {data.cases.filter(c=>c.candidate===data.username && c.stage==='hired').map(c=>
+          <p key={c.id} className="hired-alert mb-3" role="status"><strong>You’re hired!</strong> · {c.title} at {data.companies.find(x=>x.id===c.company)?.name}</p>)}
+        {['all','first','second'].includes(lane) && data.outcomes && Object.values(data.outcomes).some(Boolean) &&
+          <section className="mb-5" aria-label="Referral outcomes">
+            <p className="hint mb-2">Your referrals · Both referrer roles, all time · Results only</p>
+            <div className="outcome-grid">
+              <article className="hired-alert"><strong>Hired</strong><b>{data.outcomes.hired}</b></article>
+              <article className="card"><strong>Rejected</strong><b>{data.outcomes.rejected}</b></article>
+              <article className="card"><strong>Closed</strong><b>{data.outcomes.closed}</b></article>
+            </div>
+          </section>}
+      </>}
       {data && tab === 'Inbox' && pager('page','Referrals',data.cases.length)}
       {data && tab === 'Workspace' && scope !== 'HR' && pager('jobs','Vacancies',data.roles.length)}
       {data && tab==='Workspace' && scope==='HR' &&
         <Recruitment csrf={csrf} refresh={refresh} save={command} clear={()=>{setMessage('');setError('')}}
           details={(item,close,tools)=><CaseCard key={item.id} item={item} data={data} command={command}
             close={close} tools={tools} error={error} message={message}/>}/>}
-      {data && scope!=='HR' && <ClaimInvite claim={token=>command('/invitations',{action:'claim',token},'Invitation claimed. Watch Inbox for the referral.')}/>}
+      {!fictional && data && scope!=='HR' && <ClaimInvite claim={token=>command('/invitations',{action:'claim',token},'Invitation claimed. Watch Inbox for the referral.')}/>}
       {data && tab==='Workspace' && scope!=='HR' && <div className="grid md:grid-cols-2 items-start gap-5">
         <Ask key={draft?.id??0} data={data} command={command} draft={draft} reset={()=>review(undefined)}/>
         <article className="card block-panel">
@@ -428,30 +450,38 @@ export default function MemberTabs({scope,csrf,children}:{scope:string;csrf:stri
           <h2 className="mt-3">Find a referrer</h2>
           <p className="hint my-3">Connect with someone who knows your work. After they accept, choose them in your request.</p>
           <button className="secondary" onClick={()=>setTab('Connections')}><UserRoundPlus size={17}/>Find connections</button>
-          <ReferrerInvite csrf={csrf} companies={data.companies} drafts={data.invitations}
+          {!fictional && <ReferrerInvite csrf={csrf} companies={data.companies} drafts={data.invitations}
             refresh={()=>setRefresh(x=>x+1)} connections={()=>setTab('Connections')}
-            review={d=>{review(d.id);window.scrollTo(0,0)}}/>
+            review={d=>{review(d.id);window.scrollTo(0,0)}}/>}
         </article>
       </div>}
       {data && tab==='Profile' && <div className="grid md:grid-cols-2 items-start gap-5">
         <div className="grid gap-5">
-          <ProfilePanel csrf={csrf}/>
+          {fictional?<h2>Sample profile · @{data.username}</h2>:<ProfilePanel csrf={csrf}/>}
           <button className="card block-panel between" onClick={()=>setTab('Connections')}>
             <UserRoundPlus className="success"/>Connections <span className="success">View &amp; add →</span>
           </button>
-          <Documents csrf={csrf} data={data} refresh={() => setRefresh(x => x+1)}/>
+          {scope!=='HR' && data.outcomes && <article className="card block-panel">
+            <h2>HR discovery</h2>
+            <p className="hint my-3">Opt in to share your name, username and referral credibility with HR. You appear as New until 5 hiring decisions across 3 candidates. Opting out hides your score and removes you from ranked discovery. Ordinary username search still works.</p>
+            <label className="choice-row"><input type="checkbox" checked={!!data.discoverable}
+              onChange={e=>command('/me/discovery',{enabled:e.target.checked},'Discovery preference saved.')}/>
+              Include me in HR discovery</label>
+          </article>}
+          {!fictional && <Documents csrf={csrf} data={data} refresh={() => setRefresh(x => x+1)}/>}
         </div>
         <div className="grid gap-5">
-          <Career csrf={csrf} hr={scope === "HR"}/>
-          <TestEmail csrf={csrf}/>
+          {fictional?<p className="hint">Profile edits, private documents, recovery and external invitations require a member account.</p>:<><Career csrf={csrf} hr={scope === "HR"}/>
+          <TestEmail csrf={csrf}/></>}
         </div>
       </div>}
       {data && tab==='Connections' && <>
         <button className="success mb-4" onClick={()=>setTab('Profile')}>← Back to profile</button>
+        {scope==='HR' && data.outcomes && <Sources csrf={csrf} command={command} refresh={refresh}/>}
         <div className="grid md:grid-cols-2 items-start gap-5">
           <div className="grid gap-5">
-            <People data={data} command={command}/>
-            <InviteCard/>
+            <People data={scope==='HR' && data.outcomes?{...data,connections:data.connections.filter(c=>c.status!=='accepted'||c.company)}:data} command={command}/>
+            {!fictional && <InviteCard/>}
           </div>
           <Discovery invite={peer=>command('/connections',{peer,action:'invite'},'Connection request sent.')}/>
         </div>

@@ -323,3 +323,38 @@ helper. No access, resource or credential changes on AWS were authorized.
 Require an explicit repository flag, restricted environment, successful
 main verification and a host marker. Back up before replacement. Never
 automatically import SQL or roll back across different migration sets.
+
+## D30 · Identity at each handoff
+
+The owner chose independent forwarding decisions over a global HR directory
+setting. Referrer 1 may hide Referrer 2 from the candidate. The person
+forwarding to HR may independently hide HR. Default visible. Preserve the
+company, role and stage. Hide recipient handles, names, headlines, timeline
+actors and free-text vouches from the candidate for the relevant route.
+This does not conceal membership outside the case. Warn at submission and
+approval. Never infer permission for hidden forwarding from a legacy advance
+consent. An explicit handoff can still be declined. No extra recipient.
+
+## D31 · Outcomes and interview evidence
+
+The owner requested a highlighted hire, summary-only outcomes and HR reporting.
+Keep result notices anonymous for both referrers. The owner chose a separate
+attendance confirmation over assuming an interview occurred because a date
+was booked. Count each application once in the HR delivery period. Time to
+hire measures delivery to the recorded hire. See [definitions](business-rules.md).
+
+## D32 · Private ranking and voluntary discovery
+
+Adopt the owner's 70/30 formula with five prior observations, five decided
+applications and three candidates. Count both participating referrers.
+The owner chose platform baselines for New and private profiles and no points
+for unverified work or employer claims. HR can use priority alone as a filter.
+Rank discovery by credibility without a priority. Ordinary member search is
+unchanged. Reassess weights on representative data before launch.
+
+## D33 · Shared fictional walkthrough
+
+Replace the older independent public dashboard flow with the member React
+screens and an in-memory fictional transport. Keep uploads, identity, recovery,
+invitations by link and real mail outside this simulation. No live account,
+AWS access or deployment settings are needed to run it.

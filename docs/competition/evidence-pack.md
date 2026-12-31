@@ -228,3 +228,12 @@ profile access, HR denial and logout checks. These checks do not exercise EC2.
   committed repository. Choose a new output name for each export. Open
   START-HERE.md for exact Git references, merged PRs and available Actions
   results. Preserve earlier exports. Do not attach login files or raw backups.
+
+## P17 · Referral outcomes and reporting · 2026-12-31 UTC
+
+- [Owner input](human-interventions.md) · [Model](model-decisions.md) · [Capabilities](capability-ledger.md) · [D30–33](../decisions.md)
+- With the isolated MySQL test environment, Maven `-Dtest=*Test,*IT clean verify` ran 50 Java tests, zero failures, errors or skips. Covered both privacy flags, stepwise and advance consent, masked history after withdrawal, duplicate attendance, other HR denial, opt-out, three-candidate minimum, repeated events and smoothing. A local hosted-profile smoke checked the private proxy, secure session, login and HR denial. `python3 scripts/ci-evidence.py` checked seeder exclusion.
+- `npm --prefix frontend test` passed 31 tests. `npm --prefix frontend run build` passed TypeScript and Vite. `npm --prefix frontend run walkthrough` built the standalone bundle. No separate lint command is configured.
+- A fresh practice database accepted all 29 logins. The seeded HR report counted 12 deliveries, 10 reviews, 5 shortlists, 1 confirmed interview, 1 hire and 4 rejections. Inspected masked HR and second-referrer responses. Synthetic time to hire is not a performance measurement.
+- Chromium blocked file navigation. Loaded the generated HTML into an isolated test page at 360 and 1250 px with reduced motion. Verified consent, Escape, summaries, rank, priority search, discovery, reports and no member requests. At 360 px confirmed the offer, candidate hire banner and bell, result increment and removal from the referrer's case list.
+- Direct HTTPS checks of the production domain returned a workspace proxy 403. Use the GitHub deployment status separately. No live AWS change, verification provider, load test, representative fairness study or public availability claim.

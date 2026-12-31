@@ -19,6 +19,7 @@
 | P14 · Referral trust | GPT-6 (Codex) | Medium | Source — last owner-confirmed UI selection. Cross-role disclosure and inbox routing need targeted tests. Validation — 44 Java and 26 frontend tests passed, plus protected proxy, Chromium and local scanner checks. |
 | P15 · Pilot and deadlines | GPT-6 (Codex) | Medium | Source — last owner-confirmed UI selection. Validate concurrent expiry and distinguish owner evidence from local checks. Validation — 47 Java and 26 frontend tests passed, plus local proxy and isolated restore checks. |
 | P16 · Local scenarios and operations | GPT-6 (Codex) | Medium | Source — last owner-confirmed UI selection. Check database isolation, rollback and repeatable local setup. Validation — 48 Java tests, 28 frontend tests, 29 logins and four simulated deployment paths passed. |
+| P17 · Referral outcomes, discovery and reporting | GPT-6 (Codex) | High | Source — owner changed Medium to High for design accuracy. Check privacy boundaries, event denominators and shared demo behavior. Validation — 50 Java and 31 Node tests, all 29 practice logins and Chromium checks at 360 and 1250 px passed. |
 
 For later entries record the visible model and effort, task risk, alternatives, why the
 selection fit, any switch and its observed impact. Use the [activity log](codex-usage.md)

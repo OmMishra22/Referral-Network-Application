@@ -177,3 +177,14 @@ with OIDC and Systems Manager. Codex isolated the database and generated a
 machine-local password to keep usable credentials out of Git and evidence.
 The owner previously reported testing the manually hosted application.
 That is separate from validating this new deployment workflow.
+
+## P17 · Ranking, reporting and privacy
+
+The owner designed the S/I/H/R/V weights, five-observation smoothing,
+minimum history, priority scaling, discovery split and 70/30 weighting.
+They corrected the initial global HR privacy interpretation. Each forwarding
+referrer controls the next recipient's visibility to the candidate. The owner
+approved separate attendance confirmation and counting both accepted
+referrers, including timely declines for reliability. They chose High effort.
+Codex kept unverified bonuses at zero and distinguished delivery cohorts
+from task activity and from personal scoring.

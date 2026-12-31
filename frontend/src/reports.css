@@ -69,3 +69,13 @@
   .mix { color:var(--ink); }
   .reports > .report-caption { color:#344f47; }
 }
+.hiring-stats {display:grid;grid-template-columns:1.5fr 1fr;gap:24px;margin:20px 0;align-items:center}
+.stage-meter {display:grid;grid-template-columns:90px 1fr 42px;gap:8px;align-items:center;font-size:14px;padding:6px 0}
+.stage-meter b {text-align:right}
+.stage-meter div {background:var(--stroke);border-radius:8px}
+.stage-meter i {display:block;background:#558cc0;height:12px;border-radius:8px}
+.hiring-kpis {display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hiring-kpis div {background:var(--tint);border-radius:15px;padding:16px;color:var(--sub);font-size:13px}
+.hiring-kpis b {display:block;font-size:clamp(20px,2vw,30px);color:var(--ink);margin:10px 0}
+.hiring-kpis svg {margin-bottom:12px;color:var(--accent)}
+@media(max-width:850px){.hiring-stats {grid-template-columns:1fr;gap:12px}}
