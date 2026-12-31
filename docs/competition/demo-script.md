@@ -80,12 +80,20 @@ All demonstration data must be clearly marked as synthetic.
 
 Prepare both a fresh-start demo and useful checkpoints.
 
-## P17 · One-minute fictional outcome rehearsal
+## P20 · One-minute fictional rehearsal
 
 Open the [walkthrough](https://referral-network-application.vercel.app/#demo).
-Show the candidate's masked consent review. Switch to HR and confirm the QA
-offer as hired. Switch back to see the highlighted alert and open the bell.
-Show the referrer's summary with no closed case details. In HR Reports compare
-received, reviewed and hires. Under Profile → Connections, filter priority
-5 then open Find people. Explain that scores here are illustrative. Use the
-separate practice database to verify the computed scores.
+Each step opens a separate pre-staged case. No action is performed automatically.
+
+1. **Approve consent** opens Product designer. Review the hidden HR handoff
+   and the email disclosure. Approval remains on screen while scrolling.
+2. **Vouch** opens Frontend engineer. Accept the request, choose HR and
+   write a first-hand vouch. Request the candidate’s approval.
+3. **Hire** opens QA engineer with attendance and an offer already recorded.
+   Confirm the hire. Inspect Match rank on a remaining HR row.
+4. Select Candidate from the role switcher and open the highlighted bell.
+   Switch to Referrer 1 and compare the neutral notice. Open Hired to see
+   the limited result. Show the separate Connections tab and HR reports.
+
+Scores are illustrative. Reload to reset. Use the isolated practice app for
+actual scoring, invitation links, access checks and attendance rules.

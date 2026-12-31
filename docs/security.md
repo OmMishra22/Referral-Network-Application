@@ -136,3 +136,23 @@ Live verification of the texts is still outstanding.
   failed sign-ins. Test deletion and restoration against these rules. Check
   mandatory preservation periods and legal holds before setting defaults.
   A phased commencement date by itself sets no retention period for notes.
+
+## P20 review · Scoped checks with synthetic data
+
+- Spring Security limits invitation preview and outcome reads to professionals.
+  Both use CSRF-protected POST bodies. Tokens stay out of the query string.
+  A forwarded valid link reveals three fields. Treat links as sensitive.
+  A preview neither consumes the token nor authorizes application access.
+- The outcome query uses the authenticated referrer, accepted second hop,
+  delivered stage and withdrawal state. Four explicitly selected fields
+  leave the server. The normal history and document gates stay closed.
+- The in-memory score snapshot contains pseudonymous identifiers. Do not
+  log its payload. It is separate from authorization and private HR rank.
+  Local commit invalidation and a 30-second reuse bound limit score lag.
+- Before any real rollout review notice and legal basis for retrospective
+  disclosure and the duration of outcome retention. Existing synthetic
+  decisions follow the underlying case lifetime. Link forwarding and
+  previously seen/downloaded information cannot be recalled.
+- This targeted code and regression review covers the changed paths only.
+  It does not certify production security or compliance. No live pilot
+  requests, external scanning or third-party security audit were performed.

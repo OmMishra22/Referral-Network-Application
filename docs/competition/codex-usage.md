@@ -310,3 +310,12 @@ Inspected SQL, role boundaries and fictional data paths. Added test coverage
 for partial names, invite priority, disclosure and paging. Measured ranked
 search and isolated score aggregation. Checked the synthetic workflow with
 Chromium. See D36 and the P19 benchmark in the evidence pack.
+
+## P20 · Performance, security review and submission flow
+
+Owner objective on 31 December 2026 — “performance optimization, concurrent
+load testing and security review” alongside the hiring and mobile refinements.
+Rehearsed the three guide examples and measured the position of the consent
+action before and after scrolling. Compared authenticated local HTTP reads
+using the prior and revised JARs. Linked the checks to D37–D38. See
+[results](evidence-pack.md) and [security review](../security.md).

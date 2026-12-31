@@ -1,7 +1,7 @@
 import {Priority} from './Priority'
 import {useEffect, useState, type ReactNode} from 'react'
 import {ArrowUpRight, CalendarClock, ChevronRight, Clock3, ListChecks, LockKeyhole, Search, Send, Users} from 'lucide-react'
-import {post} from './api'
+import {takeGuidedCase,post} from './api'
 import {stageLabels, type Referral} from './memberInbox'
 import './recruitment.css'
 
@@ -46,7 +46,7 @@ export function Recruitment({csrf,refresh,save,details,clear}:{csrf:string;refre
   const [filter,setFilter]=useState('all')
   const [page,setPage]=useState(0)
   const [data,setData]=useState<Queue>()
-  const [selected,setSelected]=useState<number>()
+  const [selected,setSelected]=useState<number|undefined>(takeGuidedCase)
   const [error,setError]=useState(false)
   const [loading,setLoading]=useState(false)
   const [retry,setRetry]=useState(0)
@@ -84,7 +84,9 @@ export function Recruitment({csrf,refresh,save,details,clear}:{csrf:string;refre
       </button>)}</div>
     <div className="card work-list" aria-busy={loading}>
       <div className="between gap-3 flex-wrap"><h3>Recruitment queue</h3>
-        <span className="hint flex items-center gap-1"><LockKeyhole size={14}/>Private rank · 70% priority + 30% credibility · newest first on ties</span></div>
+        <details className="hint"><summary className="cursor-pointer">How match rank works</summary>
+          Your private priority contributes 70% after scaling 1–5 to 0–100. Referrer credibility contributes 30%.
+          New referrers get the platform average. Newest delivery wins a tie. This orders referrals by source, not candidate ability.</details></div>
       <div className="lanes my-4">{['all',...steps].map(step=>
         <button key={step} aria-pressed={filter===step} onClick={()=>choose(step)}>
           {step==='all'?'All stages':step==='delivered'?'New':stageLabels[step]}</button>)}</div>
@@ -92,14 +94,15 @@ export function Recruitment({csrf,refresh,save,details,clear}:{csrf:string;refre
       {error && <button className="secondary" onClick={()=>setRetry(x=>x+1)}>Retry loading queue</button>}
       {data?.items.map(row=>{
         const held=row.holdUntil && row.holdUntil>now
-        return <button className="work-row" key={row.id} onClick={()=>{clear();setSelected(row.id)}}>
-          <span className="person"><b>{row.candidateName}</b><small>{row.title} · #{row.id}</small></span>
-          <span><b className="score">P{row.priority}</b><small>@{row.finalReferrer}</small>{row.rankScore!=null && <small>Rank {row.rankScore} · {row.credibility==null?'Neutral baseline':'Credibility '+row.credibility}</small>}</span>
-          <span><b>{stageLabels[row.stage]}</b><small>{row.holdUntil ? held?'Held until '+when(row.holdUntil):'Hold ended · review' :
+        return <div className="work-row" key={row.id}>
+          <button className="person" onClick={()=>{clear();setSelected(row.id)}}><b>{row.candidateName}</b><small>{row.title} · #{row.id}</small></button>
+          <span><b className="score">P{row.priority}</b><small>@{row.finalReferrer}</small>{row.rankScore!=null && <details className="rank-info"><summary>Match rank {row.rankScore}</summary>
+            <small>70% × {(row.priority-1)*25} priority + 30% × {row.credibility==null?'platform average':row.credibility+' credibility'}. Only you see this ranking.</small></details>}</span>
+          <span><b>{row.stage==='interview' && row.noShow?'No-show':row.stage==='interview' && row.attendedAt?'Interview completed':stageLabels[row.stage]}</b><small>{row.holdUntil ? held?'Held until '+when(row.holdUntil):'Hold ended · review' :
             row.stage==='interview' && row.interviewAt?when(row.interviewAt):'Received '+when(row.receivedAt)}</small></span>
           <span className={row.followUp && row.followUp<now?'danger':''}>{row.followUp ? 'Follow up' : 'Set follow-up'}
             <small>{row.followUp ? when(row.followUp) : 'Open case'}</small></span><ChevronRight size={17}/>
-        </button>
+        </div>
       })}
       {!loading && data && !data.items.length && <div className="empty-work">
         <ListChecks size={28}/><b>{filter==='all' && !search?'No open applications':'No matching tasks'}</b>

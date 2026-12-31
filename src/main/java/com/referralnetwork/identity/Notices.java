@@ -67,11 +67,14 @@ public class Notices {
     Map<String,Object> list(Principal owner,@RequestParam(defaultValue="0") int page) {
         if (page<0 || page>100000) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         var items=db.query("""
-            SELECT id,kind,created_ms,seen,email_status FROM member_notice WHERE username=? AND kind<>'VERIFY'
+            SELECT id,kind,created_ms,seen,email_status,case_id FROM member_notice WHERE username=? AND kind<>'VERIFY'
             ORDER BY id DESC LIMIT 11 OFFSET ?
             """,(rs,i)->{
                 var kind=Kind.valueOf(rs.getString(2));
-                return Map.of("id",rs.getLong(1),"kind",kind.name(),"title",kind.title,"destination",kind.destination,
+                boolean hire=kind==Kind.HIRED;
+                boolean candidate=hire && rs.getObject(6)!=null;
+                return Map.of("id",rs.getLong(1),"kind",hire && !candidate?"REFERRAL_HIRED":kind.name(),
+                    "title",candidate?"You're hired!":kind.title,"destination",kind.destination,
                     "at",rs.getLong(3),"seen",rs.getBoolean(4),"delivery",rs.getString(5));
             },owner.getName(),page*10);
         return Map.of("items",items.stream().limit(10).toList(),"more",items.size()>10,"unread",db.queryForObject("""

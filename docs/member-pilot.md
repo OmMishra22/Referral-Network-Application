@@ -181,7 +181,8 @@ Back up before V13. Deliver a fictional referral and sign in as the named HR.
 In Workspace, open the row and adjust the final referrer's priority. Set a
 follow-up for today, choose Follow up and mark it done. Start screening,
 schedule an interview in local time and check the candidate timeline.
-Record an offer and confirm hiring. Past decisions stay in the Inbox for
+After the scheduled start choose **Attended** or **No-show** and then
+record an offer and confirm hiring. Rescheduling requires another decision. Past decisions stay in the Inbox for
 the candidate and receiving HR. Referrers lose access when a case ends.
 
 The desk tracks appointments and outcomes inside the app. Arrange the
@@ -193,12 +194,12 @@ ordering. The general Inbox remains a shared activity view.
 
 - In Workspace, use **Invite referrer** with a company and role. Copy the
   single-use link into a second browser profile, register or sign in and
-  request the connection. In the original account, verify the username,
+  check the sender, target company and role before requesting the connection. In the original account, verify the username,
   accept in Inbox, then use **Workspace → Review and send**. The final
   action shares the selected snapshot. General signup remains in Connections.
   Cancelling an invitation leaves any independent connection request in place.
 - As HR, choose priority before accepting a professional. Change it later
-  under **Profile → Connections**. Check the hiring desk for the same value.
+  under **Connections**. Check the hiring desk for the same value.
 - Schedule or reschedule an interview. The candidate should see **Needs you**
   and **Upcoming** until the start time. Both referrers get the outcome in
   the bell after HR decides. The notification omits case and personal details.

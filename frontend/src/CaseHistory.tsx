@@ -9,15 +9,17 @@ const descriptions:Record<string,string>={
   decline:'Declined', reject:'Rejected application', withdraw:'Withdrew application',
   remind:'Sent reminder', hold:'Put on hold', resume:'Resumed review', screen:'Started screening',
   shortlist:'Shortlisted', interview:'Scheduled interview', offer:'Recorded offer',
-  attended:'Confirmed interview completed', hire:'Confirmed hire', close:'Closed case',
+  noShow:'Recorded interview no-show', attended:'Confirmed interview completed', hire:'Confirmed hire', close:'Closed case',
 }
 export function CaseHistory({id}:{id:number}) {
+  const [expanded,setExpanded]=useState(false)
   const [entries,setEntries]=useState<Entry[]>([])
   const [pages,setPages]=useState<number[]>([])
   const before=pages.at(-1)
   const [more,setMore]=useState(false)
   const [error,setError]=useState(false)
   useEffect(()=>{
+    if(!expanded)return
     let current=true
     request('/referrals/history?referral='+id+(before?'&before='+before:'')).then(r=>r.json()).then((page:Entry[])=>{
       if(!current)return
@@ -25,8 +27,8 @@ export function CaseHistory({id}:{id:number}) {
       setMore(page.length>10)
     }).catch(()=>{if(current){setError(true);setEntries([])}})
     return ()=>{current=false}
-  },[id,before])
-  return <details className="case-history">
+  },[id,before,expanded])
+  return <details className="case-history" onToggle={e=>setExpanded(e.currentTarget.open)}>
     <summary className="cursor-pointer font-semibold">Case history</summary>
     {!entries.length && <p className="hint">{error?'History unavailable. Refresh to check access.':'No recorded actions yet.'}</p>}
     <ol>{entries.map(event=><li key={event.id}>

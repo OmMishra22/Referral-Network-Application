@@ -1,4 +1,4 @@
-import {useState, type SubmitEvent} from 'react'
+import {useEffect,useState, type SubmitEvent} from 'react'
 import {post} from './api'
 import {SearchSelect} from './SearchSelect'
 
@@ -37,7 +37,7 @@ export function ReferrerInvite({csrf,companies,drafts,review,refresh,connections
   }
   return <fieldset disabled={busy} className="mt-5 grid gap-3 min-w-0">
     <details open={!!link}><summary className="cursor-pointer font-semibold">Invite referrer</summary>
-    <p className="hint">One use · 7 days. Share the link privately. Check the account before sending. No application details travel with the link.</p>
+    <p className="hint">One use · 7 days. Share the link privately. Check the account before sending. Any signed-in professional with this link can preview your display name, target company and role, even if it is forwarded. Your application stays private until you confirm.</p>
     <form onSubmit={create} className="grid gap-3">
       <label>Target company<SearchSelect name="company" required defaultValue="">
         <option value="" disabled>Choose company</option>
@@ -63,14 +63,23 @@ export function ReferrerInvite({csrf,companies,drafts,review,refresh,connections
   </fieldset>
 }
 
-export function ClaimInvite({claim}:{claim:(token:string)=>Promise<boolean>}) {
+export function ClaimInvite({claim,csrf}:{csrf:string;claim:(token:string)=>Promise<boolean>}) {
   const [token,show]=useState(sessionStorage.getItem('referrerInvite'))
+  const [preview,setPreview]=useState<{name:string;company:string;role:string}|null>()
+  useEffect(()=>{
+    if(!token)return
+    let live=true
+    post('/invitations',csrf,JSON.stringify({action:'preview',token})).then(r=>r.json())
+      .then(value=>{if(live)setPreview(value)}).catch(()=>{if(live)setPreview(null)})
+    return ()=>{live=false}
+  },[token,csrf])
   if(!token)return null
   function clear(){sessionStorage.removeItem('referrerInvite');show(null)}
   return <article className="card block-panel mb-4">
     <h2>Invited to refer someone?</h2>
+    {preview?<><p className="mt-2"><b>{preview.name}</b> · {preview.role} at {preview.company}</p>
     <p className="hint my-3">Continue only if you recognize the sender. They’ll see your name and username, and a connection request if needed. Their referral will appear in Inbox after they confirm and send it.</p>
-    <button className="primary" onClick={async()=>{if(await claim(token))clear()}}>Request connection</button>
+    <button className="primary" onClick={async()=>{if(await claim(token))clear()}}>Request connection</button></>:<p role="status">{preview===null?'Preview unavailable. The link may be expired or claimed.':'Loading invitation…'}</p>}
     <button className="secondary" onClick={clear}>Dismiss</button>
   </article>
 }

@@ -12,8 +12,10 @@ import org.springframework.transaction.annotation.*;
 class Deadlines {
     private final JdbcTemplate db;
     private final Notices notices;
+    private final ScoreSnapshot scores;
 
-    Deadlines(JdbcTemplate db, Notices notices) {
+    Deadlines(JdbcTemplate db, Notices notices,ScoreSnapshot scores) {
+        this.scores=scores;
         this.db=db;
         this.notices=notices;
     }
@@ -43,6 +45,7 @@ class Deadlines {
                     INSERT INTO referral_event(referral_id,actor,operation,stage,occurred_ms)
                     VALUES (?,'[system]','expire','expired',?)
                     """,item.id,item.deadline);
+                scores.changed();
                 notices.add(item.candidate,Notices.Kind.EXPIRED,item.id);
             } else if (item.actor!=null) {
                 db.update("UPDATE referral_case SET deadline_warned_ms=? WHERE id=?",now,item.id);

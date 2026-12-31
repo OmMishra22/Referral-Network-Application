@@ -102,7 +102,7 @@ class DemoSecurity {
                         .requestMatchers(HttpMethod.GET, "/", "/login", "/index.html", "/assets/**",
                                 "/health", "/api/session").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/register", "/api/recover").permitAll()
-                        .requestMatchers("/api/invitations").hasRole("PROFESSIONAL")
+                        .requestMatchers("/api/invitations","/api/referrals/outcomes").hasRole("PROFESSIONAL")
                         .requestMatchers("/api/hr/report","/api/hr/sources","/api/hr/queue","/api/hr/priority","/api/hr/follow-up").hasRole("HR")
                         .requestMatchers("/api/admin/request").hasAuthority("REVIEW_HR")
                         .requestMatchers("/api/admin/account").hasAuthority("MANAGE_ADMINS")
