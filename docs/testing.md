@@ -69,3 +69,24 @@ creation. The following checks are pending on AWS.
   priority isolation, CSRF, logout and recovery. Check mobile at 360 px.
 - [ ] Confirm source throttling through the actual proxy, separate admin
   privileges, backup access and judge isolation before any broader access.
+
+## Local HTTP comparison
+
+For an isolated run with JDK 21, Python 3.11+, Bash, curl, OpenSSL and local
+Docker Compose, build the application including its React bundle. From the
+repository root run the following with ports 3015 and 3315 free.
+
+```bash
+bash scripts/load/compare.sh target/referral-network-0.1.0-SNAPSHOT.jar
+```
+
+To compare compatible releases, supply the earlier JAR path first and the
+current JAR second. Use a clean shell without private pilot variables. This
+is a local test only. The harness creates a temporary judge database, seeds
+synthetic profiles and decisions once, starts each JAR in sequence and
+stops the temporary project on exit. The database is disposable. The HTTP
+client uses loopback only and disables proxies. Four sessions use the same
+fictional HR account. Measure connected and discovery pages separately.
+Report warm p50 and p95 across 40 requests each after one warmup per client.
+This excludes login, cold refreshes, internet latency and mixed writes.
+The small sample is for comparing changes, not setting production limits.

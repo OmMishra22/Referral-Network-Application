@@ -1,5 +1,9 @@
 # Resume here
 
+## P20 · Guided demo and performance
+
+Use the top-level Connections tab and the three independent guide examples. Rebuild both React and Java locally. D37–D38 govern the outcome list, attendance and 30-second score snapshot. The AWS freeze still applies. See the [review](security.md) and [performance results](competition/evidence-pack.md).
+
 ## P19 · Compact connections
 
 See D36 for universal HR discovery, search and private priority. Rebuild both client and Java locally. AWS remains frozen on older code. See the [benchmark](competition/evidence-pack.md) before changing scoring infrastructure.

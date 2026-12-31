@@ -85,3 +85,28 @@ its use. Use the GitHub history for exact revisions and timestamps.
   widths, arrow keys, invalid priority, search, invitation, acceptance and edit.
 - **Trace** [Benchmark](evidence-pack.md), [decision](../decisions.md),
   SearchScaleIT and the release snapshot's GitHub index.
+
+## P20 · 31 December 2026
+
+- **Objective** Reduce search cost, review disclosure boundaries and make
+  the candidate, HR and referrer walkthrough easier to follow.
+- **Owner** Chose High, corrected no-show credit, approved link disclosure,
+  summary fields and a 30-second limit for reused scores.
+- **Decisions** D37–D38. Keep attendance separate from credibility. Cache
+  shared inputs only. Retain a live query for each HR user's ordering.
+- **Capabilities** Test-first workflow changes, query experiments, local
+  concurrent HTTP measurement, role-based checks and browser rehearsal.
+- **Tools and plugins** Codex shell and structured clarification, GitHub CLI,
+  Docker Compose, MySQL, ClamAV, Maven, Node, Vite, Python and Playwright
+  with Chromium. GitHub Actions and Vercel run through repository integrations.
+  No AWS calls or live member requests.
+- **Failure and fix** The demo allowed a premature offer. Guarded both
+  transports. An omitted page field returned 400. Defaulted it to zero.
+  A SQL-only experiment had mixed results. Tested shared scores and changed
+  the directory query to check existing edges before fetching company data.
+- **Validation** Java, frontend, packaging and synthetic Chromium checks
+  at 360 and 1250 pixels. The evidence log distinguishes HTTP measurements
+  from the earlier service timings.
+- **Trace** [Rehearsal](demo-script.md), [load test](../testing.md),
+  [review](../security.md), NetworkIT, ScoreSnapshotTest, CredibilityIT
+  and merged changes in the snapshot index.

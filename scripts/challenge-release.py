@@ -17,11 +17,13 @@ setup = f"""REFERRAL NETWORK | Offline challenge walkthrough
 
 1. Extract this ZIP and open index.html in a modern browser that allows local files.
    No account, network connection, cloud service or payment is required.
-2. As the candidate open Review consent. Inspect the hidden recipient.
-3. Switch to HR, open the QA engineer offer and confirm Mark hired.
-4. Switch to Candidate and check the inbox and bell. Referrer 1 sees only
-   the result of the completed case. Open HR Reports and Profile > Connections.
-5. Reload to reset the scenarios. Enter fictional details only.
+2. The guide opens three separate cases. Approve consent opens Product designer.
+   Check the private HR recipient and approve or decline sharing.
+3. Vouch opens Frontend engineer. Accept, choose HR and write a short vouch.
+4. Hire opens QA engineer. Choose Mark hired and confirm.
+5. Switch to Candidate for the bell. Switch to Referrer 1 and open Hired
+   for the four-field summary. Try HR Reports, Match rank and Connections.
+6. Reload to reset the scenarios. Enter fictional details only.
 
 This local simulation uses the shared React screens. Scores are illustrative.
 It does not run the backend or evaluate real identities, store accounts,

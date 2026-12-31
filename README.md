@@ -34,11 +34,13 @@ someone else or help connect them with HR. Referrer 1 and Referrer 2 are positio
 
 Open the [fictional walkthrough](https://referral-network-application.vercel.app/#demo)
 or append `#demo` to the local URL. It uses the same React inbox, hiring desk,
-connections and report components as the private app. Use **HR · @maya**
-to mark the QA offer hired. Switch to **Candidate · @asha** to see the
-highlighted result. Both **Referrer 1** and **Referrer 2** show aggregate
-outcomes for their own routes. Try **HR → Profile → Connections** to search
-by priority or discover fictional professionals.
+connections and report components as the private app. The compact guide
+opens three independent examples. Approve the Product designer handoff,
+vouch for the Frontend engineer and mark the QA offer hired. Switch to
+**Candidate · @asha** to see the highlighted result. Each participating
+referrer can open Hired, Rejected or Closed to see name, role, company and
+decision date. Use **HR → Connections** for priorities and Find people.
+Tap **Match rank** for the private breakdown.
 
 This rehearsal simulates selected actions in memory. Scores are illustrative.
 The scenarios are independent examples, including simultaneous cases that

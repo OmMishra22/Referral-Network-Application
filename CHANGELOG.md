@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- P20 adds guided demo steps, pinned consent, candidate-only hire highlights, outcome summaries, invitation previews, attendance gates and short-lived HR scoring data. No schema migration.
+
 - P19 unifies HR search, removes the discovery toggle, adds private priority on invite and limits long lists to ten visible rows. No migration.
 
 - P18 explains simulated verification in profiles, consent and HR ranking.

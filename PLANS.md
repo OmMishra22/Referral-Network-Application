@@ -1,5 +1,7 @@
 # Referral Network delivery plan
 
+P20 adds guided examples, controlled outcome reads, attendance decisions and bounded score reuse. See D37–D38. Keep AWS frozen. Next measure cold refreshes and mixed account workloads before production sizing.
+
 P19 measured HR discovery on 10,000 profiles. Next compare query plans and test concurrent HTTP reads with realistic connection density. Keep AWS frozen.
 
 Milestone 1 passed local packaging and isolation checks. Milestone 2 is underway. The [checkpoint](docs/progress.md) identifies what exists.

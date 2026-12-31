@@ -1,3 +1,4 @@
+import {ConnectionMenu} from './ConnectionMenu'
 import {Priority} from './Priority'
 import {useEffect,useState} from 'react'
 import {post} from './api'
@@ -37,7 +38,7 @@ export function Sources({csrf,refresh,command}:Props){
       <summary className="cursor-pointer">How is this ordered?</summary>
       {discover?'Professionals by credibility. HR members can also connect.':'70% private priority (1–5 scaled to 0–100) and 30% credibility.'}
       {' '}New scores use the platform average. New means fewer than 5 decisions or 3 candidates.
-      Screening progression earns up to 20 points, completed interviews 20, hires 10 and on-time replies 30.
+      Screening progression earns up to 20 points, interview credit 20 (attended or an offer after a no-show), hires 10 and on-time replies 30.
       Each rate includes five observations at the platform average. Verification adds zero points during the pilot.
     <div className="mt-2">
       <p className="hint"><strong>Labels only.</strong> Work email and employment are unchecked for these professionals. Rank reflects referral history and your private priority on connected profiles.</p>
@@ -64,7 +65,7 @@ export function Sources({csrf,refresh,command}:Props){
             {action:'invite',peer:c.peer,priority:c.company?undefined:ratings[c.peer]??3},'Connection requested.')}>Connect</button>
         </div>:<div><Priority key={c.priority} peer={c.peer} value={c.priority}
           save={priority=>command('/connections',{action:'priority',peer:c.peer,priority},'Priority updated.')}/>
-          <button className="hint mt-2" onClick={()=>{if(confirm('Remove connection with @'+c.peer+'?'))command('/connections',{peer:c.peer,action:'remove'},'Connection removed.')}}>Remove connection</button></div>}
+          <ConnectionMenu peer={c.peer} remove={()=>command('/connections',{peer:c.peer,action:'remove'},'Connection removed.')}/></div>}
       </div>)}
       {(page>0||data.more)&&<div className="between"><button disabled={!page} onClick={()=>{setData(undefined);setPage(page-1)}}>Previous</button>Page {page+1}
         <button disabled={!data.more} onClick={()=>{setData(undefined);setPage(page+1)}}>Next</button></div>}

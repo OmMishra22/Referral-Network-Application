@@ -114,6 +114,8 @@ class PracticeAccounts implements ApplicationRunner {
         long offer=deliver("offer","Dia Kumar","Product designer");
         act("try_hr",offer,"screen");
         act("try_hr",offer,"interview");
+        db.update("UPDATE referral_case SET interview_ms=? WHERE id=?",System.currentTimeMillis()-1,offer);
+        act("try_hr",offer,"attended");
         act("try_hr",offer,"offer");
         long rejected=deliver("rejected","Gia Khan","Product manager");
         act("try_hr",rejected,"reject");

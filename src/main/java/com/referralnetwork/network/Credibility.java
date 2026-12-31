@@ -8,12 +8,14 @@ final class Credibility {
     // Expiry after an acceptance (e.g. awaiting candidate consent) is not a missed response.
     static final String CTE = """
         WITH facts AS (
-          SELECT r.id,r.candidate,r.referrer,r.second_referrer,r.second_shared_at,r.second_accepted_at,
+          SELECT r.candidate,r.referrer,r.second_referrer,r.second_shared_at,r.second_accepted_at,
             r.stage='expired' timed_out,
             (r.delivered_at IS NOT NULL AND r.stage IN ('hired','rejected')) decided,
             r.stage='hired' hired,
             MAX(e.operation IN ('shortlist','interview','offer','hire') AND e.actor=r.recipient) passed,
-            MAX(e.operation='attended' AND e.actor=r.recipient) interviewed,
+            (MAX(e.operation='attended' AND e.actor=r.recipient) OR
+              (MAX(e.operation='noShow' AND e.actor=r.recipient) AND
+               MAX(e.operation='offer' AND e.actor=r.recipient))) interviewed,
             MAX(e.operation IN ('accept','decline') AND e.actor=r.referrer) first_reply,
             MAX(e.operation IN ('accept','decline') AND e.actor=r.second_referrer) second_reply
           FROM referral_case r JOIN referral_event e ON e.referral_id=r.id
@@ -37,6 +39,8 @@ final class Credibility {
             +30*(replies+5*pr)/(requests+5),2) credibility
           FROM totals t CROSS JOIN rates
           WHERE n>=5 AND candidates>=3
+          -- Materialize once for the baseline and the indexed per-person join.
+          LIMIT 18446744073709551615
         ), baseline AS (
           SELECT COALESCE((SELECT AVG(credibility) FROM scores),20*ps+20*pi+10*ph+30*pr) neutral FROM rates
         )

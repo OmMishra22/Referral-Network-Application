@@ -1,3 +1,5 @@
+import {ConnectionMenu} from './ConnectionMenu'
+import {Outcomes} from './Outcomes'
 import {Priority} from './Priority'
 import {ReferrerInvite,ClaimInvite,type Draft} from './ReferrerInvite'
 import { CheckDetails, VerificationGuide } from './CheckDetails'
@@ -15,7 +17,7 @@ import { Discovery } from './Discovery'
 import Career from './Career'
 import { useRef, useEffect, useState, type ReactNode, type SubmitEvent } from 'react'
 import { UserRound, Inbox, LayoutGrid, ChartNoAxesColumn, UserRoundPlus, Send, RefreshCw, X, Check } from 'lucide-react'
-import { fictional, ApiError, request, post } from './api'
+import { takeGuidedCase, fictional, ApiError, request, post } from './api'
 import { Reports } from './ReportPanel'
 import './network.css'
 
@@ -61,10 +63,7 @@ function People({ data, command }: {data: Network; command: Command}) {
           {peer:c.peer,action,priority:action==='accept'?ratings[c.peer]:undefined}, action === 'accept' ? 'Connected.' : 'Request declined.')}>{action === 'accept' ? 'Accept' : 'Decline'}</button>)}</div>
         : c.status === 'sent' ? <button className="secondary" onClick={() =>
           command('/connections',{peer:c.peer,action:'cancel'},'Invitation cancelled.')}>Cancel invite</button>
-        : <button className="secondary danger" onClick={() => {
-          if (confirm('Remove your connection with @'+c.peer+'?'))
-            command('/connections',{peer:c.peer,action:'remove'},'Connection removed.')
-        }}>Remove connection</button>}
+        : <ConnectionMenu peer={c.peer} remove={()=>command('/connections',{peer:c.peer,action:'remove'},'Connection removed.')}/>}
     </li>)}</ul>
   </article>
 }
@@ -115,7 +114,7 @@ function Ask({data,command,draft,reset}: {data:Network;command:Command;draft?:Dr
         </span><span className="hint">Everyone authorized on this application can download the attached PDF. Later uploads won’t change this copy.</span></label>}
         <fieldset className="panel-note">
           <legend className="font-semibold">Sharing for this application</legend>
-          <p className="hint">Sending shares your name, username, role, note, job details, career profile and selected PDF with Referrer 1. Review your Profile before sending. Only HR receives your contact email. Your profile mobile stays private.</p>
+          <p className="hint">Sending shares your name, username, role, note, job details, career profile and selected PDF with Referrer 1. Review your Profile before sending. After a hiring decision, both participating referrers can still see your name, role, company, result and date. Only HR receives your contact email. Your profile mobile stays private.</p>
           <label className="choice-row"><input type="radio" name="consent" value="review" defaultChecked/>
             <span>Review each handoff<small className="block hint">Approve each recipient separately. A referrer may keep the next person’s identity private. You can decline the handoff.</small></span></label>
           <label className="choice-row"><input type="radio" name="consent" value="advance" disabled={!data.email}/>
@@ -165,7 +164,7 @@ function CaseCard({item:c, data,command,close,error,message,tools,peoplePager}: 
     ...(c.recipient ? [[c.recipientName || '@'+c.recipient, reviewing || ['rejected','closed','hired'].includes(c.stage) ? 'HR · received' : 'HR · no access']] : [])
   ]
   return <dialog className="case-dialog member-case" ref={dialog} aria-labelledby="case-heading" onCancel={close}>
-    <div className="grid gap-4">
+    <div className={'grid gap-4 '+(candidate && ['proposed','handoff'].includes(c.stage)?'decision-scroll':'')}>
     <div className="between flex-wrap gap-2">
       <p className="eyebrow">#{c.id} · {candidate ? 'My application' : referrer ? 'Referrer 1' : second ? 'Referrer 2' : 'Hiring'}</p>
       <button aria-label="Close case" onClick={close}><X size={20}/></button>
@@ -212,8 +211,8 @@ function CaseCard({item:c, data,command,close,error,message,tools,peoplePager}: 
       <p className="eyebrow">{reviewing||['hired','closed','rejected'].includes(c.stage)?'Sent to HR':'HR recipient'} · {data.companies.find(x => x.id === c.company)?.name}</p>
       <strong>{c.recipient==='[hr]'?'HR · identity private':c.recipientName+' (@'+c.recipient+')'}</strong>
       <p className="hint">{c.recipientHeadline}</p>
-      {candidate && <><p className="hint mt-2"><b>Labels only.</b> {fictional?'Fictional example · Company and workplace checks are simulated.':'Pilot role only · Company identity and hiring authority have not been independently verified.'}</p><VerificationGuide/></>}
       {c.vouch?<p className="mt-3 whitespace-pre-wrap"><b>Vouch from @{c.referrer}</b> · {c.vouch}</p>:<p className="hint">Vouch withheld to protect the private handoff.</p>}
+      {candidate && <><p className="hint mt-2"><b>Labels only.</b> {fictional?'Fictional example · Company and workplace checks are simulated.':'Pilot role only · Company identity and hiring authority have not been independently verified.'}</p><VerificationGuide/></>}
       {c.contactEmail && <p className="mt-3">Candidate email · <a className="success underline"
         href={'mailto:'+encodeURIComponent(c.contactEmail).replace('%40','@')}>{c.contactEmail}</a></p>}
       {candidate && c.stage === 'proposed' && <p className="mt-3">{data.email ?
@@ -222,7 +221,7 @@ function CaseCard({item:c, data,command,close,error,message,tools,peoplePager}: 
         'Add an email to your career details in Profile before approving.'}</p>}
     </div>}
     {c.stage==='interview' && c.interviewAt && <p className="panel-note">
-      {c.attendedAt?'Interview completed':'Interview'} · {new Date(c.interviewAt).toLocaleString()} ({Intl.DateTimeFormat().resolvedOptions().timeZone})
+      {c.attendedAt?'Interview completed':c.noShow?'No-show':'Interview'} · {new Date(c.interviewAt).toLocaleString()} ({Intl.DateTimeFormat().resolvedOptions().timeZone})
     </p>}
     {active && c.deadline && <div className="panel-note"><strong>Due {new Date(c.deadline).toLocaleString()}</strong><p>Reminders and holds don’t extend this deadline.</p></div>}
     {candidate && c.stage==='expired' && <p className="panel-note">The deadline passed before delivery to HR. Referrers can no longer open this case.</p>}
@@ -246,7 +245,7 @@ function CaseCard({item:c, data,command,close,error,message,tools,peoplePager}: 
             <small className="block hint">They’ll see the handoff, company and role. Leave names out of your vouch.</small></span>
         </label>}
         <button className="primary">{c.advance ? (delegating?'Send to Referrer 2':'Send to HR') : 'Ask candidate for approval'}</button>
-      </form> : <p className="panel-note">No matching connection on this page. Open Profile → Connections to connect with {delegating?'a professional':'an approved HR member at this company'}.</p>}
+      </form> : <p className="panel-note">No matching connection on this page. Open Connections to connect with {delegating?'a professional':'an approved HR member at this company'}.</p>}
     </>}
     {assigned && !held && reviewing && ['screening','shortlisted','interview'].includes(c.stage) &&
       <form className="grid gap-2" onSubmit={e=>{
@@ -259,19 +258,18 @@ function CaseCard({item:c, data,command,close,error,message,tools,peoplePager}: 
         <p className="hint">Visible to the candidate and current participants. No calendar invitation is sent.</p>
         <button className="secondary">{c.stage==='interview'?'Reschedule interview':'Schedule interview'}</button>
       </form>}
-    {candidate && c.stage==='handoff' && <div className="flex gap-2 flex-wrap">
-      {button('approveSecond','Approve Referrer 2')}{button('decline','Decline sharing',true)}
-    </div>}
     <div className="flex gap-2 flex-wrap">
       {candidate && c.stage === 'accepted' && !c.reminded && button('remind','Remind once')}
-      {candidate && c.stage === 'proposed' && <><button className="primary" disabled={!data.email}
-        onClick={() => act('approve',{email:data.email})}>Approve and send to HR</button>{button('decline','Decline sharing',true)}</>}
       {assigned && (held ? button('resume','Resume') : <>
         {['requested','invited'].includes(c.stage) && button('accept','Accept referral')}
         {c.stage==='delivered' && button('screen','Start screening')}
         {['delivered','screening'].includes(c.stage) && button('shortlist','Shortlist')}
-        {data.outcomes && c.stage==='interview' && !c.attendedAt && c.interviewAt && c.interviewAt<=Date.now() && button('attended','Confirm interview completed')}
-        {c.stage==='interview' && button('offer','Record offer')}
+        {c.stage==='interview' && (c.attendedAt || c.noShow ? <>
+          {button('offer','Record offer')}
+          {!!c.noShow && <p className="hint">An offer grants interview credit to the referrer. Attendance stays recorded as a no-show.</p>}
+        </> : c.interviewAt && c.interviewAt<=Date.now() ? <>
+          {button('attended','Attended')}{button('noShow','No-show')}
+        </> : <p className="hint">Record attendance after the interview starts to enable an offer.</p>)}
         {c.stage==='offer' && <button className="primary" onClick={()=>{
           if(confirm('Confirm hire and finish this case?'))act('hire')
         }}>Mark hired</button>}
@@ -284,8 +282,17 @@ function CaseCard({item:c, data,command,close,error,message,tools,peoplePager}: 
       }}>Withdraw</button>}
     </div>
     {tools}
-    <CaseHistory key={[c.id,c.stage,c.holdUntil,c.interviewAt,c.attendedAt,c.reminded].join('-')} id={c.id}/>
+    <CaseHistory key={[c.id,c.stage,c.holdUntil,c.interviewAt,c.attendedAt,c.noShow,c.reminded].join('-')} id={c.id}/>
     </div>
+    {candidate && ['handoff','proposed'].includes(c.stage) && <div className="consent-bar">
+      <small className="hint w-full">{c.stage==='proposed'
+        ? 'Share application, vouch, selected PDF and email with '+(c.recipient==='[hr]'?'private HR':c.recipientName)
+        : 'Share application, vouch and selected PDF with '+(c.second==='[referrer]'?'private Referrer 2':c.secondName)}</small>
+      <button className="primary" disabled={c.stage==='proposed' && !data.email}
+        onClick={async()=>{if(await (c.stage==='handoff'?act('approveSecond'):act('approve',{email:data.email})))close()}}>
+        {c.stage==='handoff'?'Approve Referrer 2':'Approve and send to HR'}</button>
+      {button('decline','Decline sharing',true)}
+    </div>}
   </dialog>
 }
 
@@ -293,7 +300,7 @@ function LiveInbox({data,command,refresh,error,message,clearNotice,peoplePager}:
   peoplePager:ReactNode;
   data:Network; command:Command; refresh:()=>void; error:string; message:string; clearNotice:()=>void
 }) {
-  const [active,setActive] = useState<number>()
+  const [active,setActive] = useState<number|undefined>(takeGuidedCase)
   const [query,setQuery] = useState('')
   const [filter,setFilter] = useState<Group|'All'>('All')
   const now=Date.now()
@@ -329,8 +336,8 @@ export default function MemberTabs({scope,csrf,children}:{scope:string;csrf:stri
   const [error,setError] = useState('')
   useEffect(() => {
     let current = true
-    const poll = () => setRefresh(x => x+1)
-    const timer = setTimeout(poll,30000)
+    const poll = () => {if(!document.hidden)setRefresh(x => x+1)}
+    const timer = setInterval(poll,30000)
     window.addEventListener('focus',poll)
     const path=`/network?page=${pages.page}&people=${pages.people}&jobs=${pages.jobs}`
     const name=tab==='Inbox' ? candidate.trim() : ''
@@ -342,7 +349,7 @@ export default function MemberTabs({scope,csrf,children}:{scope:string;csrf:stri
         if (current) {setData(undefined);setError('Could not refresh. Reload to check your session.')}
       })
     },name ? 200 : 0)
-    return () => {current=false;clearTimeout(load);clearTimeout(timer);window.removeEventListener('focus',poll)}
+    return () => {current=false;clearTimeout(load);clearInterval(timer);window.removeEventListener('focus',poll)}
   },[refresh,pages,tab,candidate,csrf,lane])
 
   useEffect(()=>{
@@ -402,11 +409,11 @@ export default function MemberTabs({scope,csrf,children}:{scope:string;csrf:stri
   const showInbox = pages.page>0 || pages.people>0 || tab === 'Inbox' || !!data?.outcomes && Object.values(data.outcomes).some(Boolean) || !!data?.cases.length || !!data?.connections.length
   return <>
     <div className="report-nav member-nav">
-      {['Workspace',...(showInbox ? ['Inbox'] : []),'Reports','Profile'].map(name =>
-        <button key={name} aria-pressed={tab===name || (name==='Profile' && tab==='Connections')} onClick={() => {
+      {['Workspace',...(showInbox ? ['Inbox'] : []),'Connections','Reports','Profile'].map(name =>
+        <button key={name} aria-pressed={tab===name} onClick={() => {
           if (name!=='Inbox') { setCandidate(''); setPages(p=>({...p,page:0})) }
           setTab(name);setMessage('');setError('');setRefresh(x => x+1)
-        }}>{name === 'Profile' ? <UserRound size={17}/> : name === 'Reports' ? <ChartNoAxesColumn size={18}/> : name === 'Inbox' ?
+        }}>{name==='Connections'?<UserRoundPlus size={17}/>:name === 'Profile' ? <UserRound size={17}/> : name === 'Reports' ? <ChartNoAxesColumn size={18}/> : name === 'Inbox' ?
           <Inbox size={17}/> : <LayoutGrid size={17}/>}{name}</button>)}
     </div>
     {tab === 'Reports' && <Reports scope={scope} hrToken={scope==="HR" && data?.outcomes?csrf:undefined}/>}
@@ -420,7 +427,7 @@ export default function MemberTabs({scope,csrf,children}:{scope:string;csrf:stri
             setLane(key);setPages(p=>({...p,page:0}));setCandidate('')
           }}>{label}</button>)}
       </div>}
-      {tab === 'Inbox' && <label className="mb-4 max-w-sm text-sm">Filter by candidate name
+      {tab === 'Inbox' && (scope==='HR'||lane==='first'||lane==='second') && <label className="mb-4 max-w-sm text-sm">Filter by candidate name
         <input type="search" placeholder="Search across all referral pages" maxLength={60} value={candidate}
           onChange={e => { setCandidate(e.target.value);setPages(p => ({...p,page:0})) }}/>
       </label>}
@@ -428,14 +435,7 @@ export default function MemberTabs({scope,csrf,children}:{scope:string;csrf:stri
         {data.cases.filter(c=>c.candidate===data.username && c.stage==='hired').map(c=>
           <p key={c.id} className="hired-alert mb-3" role="status"><strong>You’re hired!</strong> · {c.title} at {data.companies.find(x=>x.id===c.company)?.name}</p>)}
         {['all','first','second'].includes(lane) && data.outcomes && Object.values(data.outcomes).some(Boolean) &&
-          <section className="mb-5" aria-label="Referral outcomes">
-            <p className="hint mb-2">Your referrals · Both referrer roles, all time · Results only</p>
-            <div className="outcome-grid">
-              <article className="hired-alert"><strong>Hired</strong><b>{data.outcomes.hired}</b></article>
-              <article className="card"><strong>Rejected</strong><b>{data.outcomes.rejected}</b></article>
-              <article className="card"><strong>Closed</strong><b>{data.outcomes.closed}</b></article>
-            </div>
-          </section>}
+          <Outcomes counts={data.outcomes} csrf={csrf}/>}
       </>}
       {data && tab === 'Inbox' && pager('page','Referrals',data.cases.length)}
       {data && tab === 'Workspace' && scope !== 'HR' && pager('jobs','Vacancies',data.roles.length)}
@@ -443,7 +443,7 @@ export default function MemberTabs({scope,csrf,children}:{scope:string;csrf:stri
         <Recruitment csrf={csrf} refresh={refresh} save={command} clear={()=>{setMessage('');setError('')}}
           details={(item,close,tools)=><CaseCard key={item.id} item={item} data={data} command={command}
             close={close} tools={tools} error={error} message={message}/>}/>}
-      {!fictional && data && scope!=='HR' && <ClaimInvite claim={token=>command('/invitations',{action:'claim',token},'Invitation claimed. Watch Inbox for the referral.')}/>}
+      {!fictional && data && scope!=='HR' && <ClaimInvite csrf={csrf} claim={token=>command('/invitations',{action:'claim',token},'Invitation claimed. Watch Inbox for the referral.')}/>}
       {data && tab==='Workspace' && scope!=='HR' && <div className="grid md:grid-cols-2 items-start gap-5">
         <Ask key={draft?.id??0} data={data} command={command} draft={draft} reset={()=>review(undefined)}/>
         <article className="card block-panel">
@@ -472,7 +472,6 @@ export default function MemberTabs({scope,csrf,children}:{scope:string;csrf:stri
         </div>
       </div>}
       {data && tab==='Connections' && <>
-        <button className="success mb-4" onClick={()=>setTab('Profile')}>← Back to profile</button>
         <div className={scope==='HR'?'grid gap-4':'grid md:grid-cols-2 items-start gap-5'}>
           <div className="grid gap-3">
             {pager('people',scope==='HR'?'Invites and HR contacts':'Connections',data.connections.length)}
