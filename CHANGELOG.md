@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- P18 explains simulated verification in profiles, consent and HR ranking.
+  Adds a challenge checklist and reproducible offline packaging. Blocks
+  AWS deployment in source. No schema, permission or scoring change.
+
 - P17 adds private handoffs, hire alerts, summary-only outcomes, interview confirmation,
   HR delivery reports, priority filters and opt-in credibility. The fictional demo
   now uses the member React screens. Signed-in features require Flyway V16.

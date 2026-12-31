@@ -1,5 +1,9 @@
 # Optional EC2 release automation
 
+**Frozen by owner instruction D34.** Do not perform the activation steps
+below. A hard-coded false condition prevents any automatic deployment, including
+if repository variables change. This document is a design reference only.
+
 Disabled by default. Nothing in this checkout provisions AWS access. No keys
 or passwords go into Actions. Start with the [existing pilot](../../docs/deployment.md).
 The workflow updates the Java artifact only. System packages, the EC2 checkout,

@@ -1,5 +1,11 @@
 # Referral Network
 
+[Try the fictional demo](https://referral-network-application.vercel.app/#demo) · [Challenge checklist](docs/competition/challenge.md) · [What verification means](docs/verification.md)
+
+To run offline with Node 24, run `npm --prefix frontend ci` followed by
+`npm --prefix frontend run walkthrough`. Open `frontend/walkthrough.html`.
+For the full local Spring Boot and MySQL flow, use the [judge setup](docs/judge.md).
+
 [Windows commands](docs/windows-commands.txt) · [29 local practice accounts](docs/practice-accounts.txt) · [Competition records](docs/competition/evidence-pack.md)
 
 For fictional scenarios run `java scripts/Practice.java build` from the repository root with Docker Desktop, JDK 21 and Node 24. Wait for **Practice ready**. Open http://127.0.0.1:3016/login and read the generated account sheet at `%USERPROFILE%\.referral-network\practice-logins.txt`. This is a separate database from your regular member app.
@@ -13,7 +19,7 @@ For fictional scenarios run `java scripts/Practice.java build` from the reposito
 [Run the Windows / IntelliJ test with three accounts](docs/member-pilot.md).
 For the first admin, follow the [one-time setup](docs/member-pilot.md#update-an-existing-local-build).
 Sign in as `admin.owner` to review HR requests and delegate admin grants.
-Start ClamAV for PDF uploads and downloads with `docker compose up -d --wait clamav`. Back up MySQL before V15.
+Start ClamAV for PDF uploads and downloads with `docker compose up -d --wait clamav`. Back up local MySQL before applying migrations.
 Use `members,mailpit` for local test email, member notifications and referrals. Use fictional details only. The owner tested the private Vercel develop preview against Spring Boot and MySQL on AWS. Public production remains a fictional walkthrough. See the [AWS runbook](docs/deployment.md#aws-pilot).
 
 | What you can try | Where the data goes |

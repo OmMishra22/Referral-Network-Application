@@ -26,3 +26,14 @@ test('AWS release is opt-in and may only send a main SHA through the constrained
   assert.deepEqual(Object.keys(document.parameters),['Revision'])
   assert.match(source('ops/aws/deploy.sh'),/--single-transaction/)
 })
+
+test('AWS deployment stays blocked in source regardless of repository variables',()=>{
+  const flow=source('.github/workflows/aws-pilot.yml')
+  assert.match(flow,/deploy:\s+if: >-\s+false &&\s+vars\.AWS_PILOT_DEPLOY/)
+})
+
+test('competition release includes a runnable offline build, setup instructions and integrity manifest',()=>{
+  const workflow=source('.github/workflows/verify.yml')
+  assert.match(workflow,/python3 scripts\/challenge-release.py/)
+  assert.match(source('scripts/challenge-release.py'),/SHA256SUMS.txt/)
+})
