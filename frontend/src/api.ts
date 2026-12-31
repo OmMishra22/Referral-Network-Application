@@ -12,7 +12,20 @@ export class ApiError extends Error {
   }
 }
 
+// Fix the transport for the lifetime of this document, including in-flight UI work.
+export const fictional=import.meta.env.MODE==='walkthrough'||location.hash==='#demo'
+let actor='asha'
+let sample:ReturnType<typeof import('./fictional').simulation>|undefined
+export function selectSample(next:string){actor=next}
+
 export async function request(path: string, options?: RequestInit) {
+  if(fictional){
+    const who=actor
+    const {simulation}=await import('./fictional')
+    sample??=simulation()
+    const payload=typeof options?.body==='string'?JSON.parse(options.body):{}
+    return Response.json(sample(who,path,payload,options?.method))
+  }
   const response = await fetch('/api' + path, { cache: 'no-store', ...options })
   if (!response.ok) {
     const details = response.status===409 ? await response.json().catch(() => null) : null

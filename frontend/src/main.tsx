@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { FlaskConical, LogOut, Moon, Sun } from 'lucide-react'
-import { ApiError, logout, session, type Session } from './api'
+import { fictional as demo, ApiError, logout, session, type Session } from './api'
 import { NotificationBell } from './NotificationBell'
 import { MemberLogin } from './Members'
 import SignIn from './SignIn'
@@ -15,12 +15,12 @@ if(!standalone && invite){
   history.replaceState(null,'','/login#signup')
 }
 const Admin = lazy(()=>import('./Admin'))
-const Dashboard = lazy(() => import('./Dashboard'))
+const Dashboard = lazy(() => import('./Walkthrough'))
 
 function App() {
-  const [demo, setDemo] = useState(standalone || location.hash === '#demo')
+
   useEffect(() => {
-    const changed = () => setDemo(standalone || location.hash === '#demo')
+    const changed = () => { if(!standalone && demo!==(location.hash==='#demo'))location.reload() }
     window.addEventListener('hashchange', changed)
     return () => window.removeEventListener('hashchange', changed)
   }, [])

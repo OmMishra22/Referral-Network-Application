@@ -26,17 +26,20 @@ someone else or help connect them with HR. Referrer 1 and Referrer 2 are positio
 
 ## Try the dashboard
 
-Choose **Try the dashboard without signing in** on the sign-in screen. Switch
-sample perspectives, inspect upcoming deadlines and try the consent walkthrough.
-The cases are synthetic and stay in the browser tab. Reset restarts the scenarios.
-The signed-in workspace stores sample profiles and posted roles in MySQL separately.
+Open the [fictional walkthrough](https://referral-network-application.vercel.app/#demo)
+or append `#demo` to the local URL. It uses the same React inbox, hiring desk,
+connections and report components as the private app. Use **HR · @maya**
+to mark the QA offer hired. Switch to **Candidate · @asha** to see the
+highlighted result. Both **Referrer 1** and **Referrer 2** show aggregate
+outcomes for their own routes. Try **HR → Profile → Connections** to search
+by priority or discover fictional professionals.
 
-Choose **Professional → Candidate → Request from Ben** in the inbox. Follow
-**Continue as…** to accept as the referrer. Propose a direct HR contact or ask
-an intermediary to propose one. Approve the named route as the candidate. For
-a two-hop referral the intermediary must also accept before HR receives it.
-Try **Put on hold**, **Resume**, **Decline** or **Reject** at an assigned step.
-Reset to try the other branch. Sample platform invitations grant no access.
+This rehearsal simulates selected actions in memory. Scores are illustrative.
+The scenarios are independent examples, including simultaneous cases that
+would face capacity or company restrictions on the server. Reload to reset.
+Use practice accounts for actual policy, file, email, identity and invitation
+tests. P17 includes a masked HR handoff for `try_consent`, a private second
+referrer for `try_handoff` and scored `try_source` on fresh practice setups.
 
 Select **Reports** in the walkthrough or in either signed-in workspace. Pick
 Daily, Weekly or Monthly, change periods with the arrows and filter by task type.

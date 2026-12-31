@@ -9,7 +9,7 @@ const descriptions:Record<string,string>={
   decline:'Declined', reject:'Rejected application', withdraw:'Withdrew application',
   remind:'Sent reminder', hold:'Put on hold', resume:'Resumed review', screen:'Started screening',
   shortlist:'Shortlisted', interview:'Scheduled interview', offer:'Recorded offer',
-  hire:'Confirmed hire', close:'Closed case',
+  attended:'Confirmed interview completed', hire:'Confirmed hire', close:'Closed case',
 }
 export function CaseHistory({id}:{id:number}) {
   const [entries,setEntries]=useState<Entry[]>([])
@@ -32,7 +32,7 @@ export function CaseHistory({id}:{id:number}) {
       <strong>{descriptions[event.action] ?? event.action}</strong>
       {event.stage==='delivered' && event.action==='propose' && ' · Delivered with advance consent'}
       {event.interviewAt && <div>Interview · {new Date(event.interviewAt).toLocaleString()}</div>}
-      <div className="hint">{event.actor==='[system]'?'System':'@'+event.actor} · {new Date(event.at).toLocaleString()} · {stageLabels[event.stage]}</div>
+      <div className="hint">{event.actor==='[system]'?'System':event.actor==='[hr]'?'HR':event.actor==='[referrer]'?'Another referrer':'@'+event.actor} · {new Date(event.at).toLocaleString()} · {stageLabels[event.stage]}</div>
     </li>)}</ol>
     {more && entries.length>0 && <button className="secondary" onClick={()=>{setMore(false);setBefore(entries.at(-1)?.id)}}>Earlier activity</button>}
   </section>

@@ -2,14 +2,14 @@
 
 | Stage | Model | Effort | Selection evidence |
 |---|---|---|---|
-| P0 · requirements and stack comparison | Unavailable | Unavailable | Prior session settings absent from handover |
-| P1 · repository recovery | GPT-6 (Codex) | Unavailable | Session default. No manual comparison or switch recorded |
-| P2 · Option A and HR posting | GPT-6 (Codex) | Unavailable | Session default. Used execution and browser checks to verify compatibility. |
-| P3 · React migration | GPT-6 (Codex) | Unavailable | Session default. Verified generated UI with Chromium and API behavior with MySQL tests. |
-| P4 · Action dashboard | GPT-6 (Codex) | Unavailable | Session default. Used automated browser checks alongside the interactive development session. |
-| P5 · Completion reports | GPT-6 (Codex) | Unavailable | Session default. Checked aggregation with Java and Node tests and reconciled filtered CSV totals in Chromium. |
-| P6 · Routing and CI | GPT-6 (Codex) | Unavailable | Session default. Used decision tests, a browser rehearsal and hosted builds. |
-| P7 · Pilot | GPT-6 (Codex) | Unavailable | Session default. Verified separate installations, MySQL account boundaries and browser signup. |
+| P0 · requirements and stack comparison | GPT-6 | Light | Prior session settings absent from handover |
+| P1 · repository recovery | GPT-6 (Codex) | Medium | Session default. No manual comparison or switch recorded |
+| P2 · Option A and HR posting | GPT-6 (Codex) | High | Session default. Used execution and browser checks to verify compatibility. |
+| P3 · React migration | GPT-6 (Codex) | High | Session default. Verified generated UI with Chromium and API behavior with MySQL tests. |
+| P4 · Action dashboard | GPT-6 (Codex) | High | Session default. Used automated browser checks alongside the interactive development session. |
+| P5 · Completion reports | GPT-6 (Codex) | High | Session default. Checked aggregation with Java and Node tests and reconciled filtered CSV totals in Chromium. |
+| P6 · Routing and CI | GPT-6 (Codex) | High | Session default. Used decision tests, a browser rehearsal and hosted builds. |
+| P7 · Pilot | GPT-6 (Codex) | High | Session default. Verified separate installations, MySQL account boundaries and browser signup. |
 | P8 · Private deployment and onboarding | GPT-6 (Codex) | Medium | Source — owner confirmed Medium in the Codex UI on 2026-12-28. Runtime identifies GPT-6. Cross-service access and identity changes need separate deployment and authorization tests. Validation — checked GitHub deployment metadata, frontend build and two isolated browser sessions. |
 | P9 · Member referrals | GPT-6 (Codex) | Medium | Source — last owner-confirmed UI selection in this session. Permission and recovery risks call for focused database tests and a multi-session browser exercise. Validation — 22 Java tests, 19 frontend tests, a three-session mobile flow and concurrent HTTP submissions. |
 | P10 · HR approvals and Inbox | GPT-6 (Codex) | Medium | Source — last owner-confirmed setting in this session. Role isolation and event delivery need negative access tests and browser checks. Validation — 24 Java and 22 frontend tests, packaged Chromium flows, private proxy and Mailpit checks. |
@@ -19,6 +19,7 @@
 | P14 · Referral trust | GPT-6 (Codex) | Medium | Source — last owner-confirmed UI selection. Cross-role disclosure and inbox routing need targeted tests. Validation — 44 Java and 26 frontend tests passed, plus protected proxy, Chromium and local scanner checks. |
 | P15 · Pilot and deadlines | GPT-6 (Codex) | Medium | Source — last owner-confirmed UI selection. Validate concurrent expiry and distinguish owner evidence from local checks. Validation — 47 Java and 26 frontend tests passed, plus local proxy and isolated restore checks. |
 | P16 · Local scenarios and operations | GPT-6 (Codex) | Medium | Source — last owner-confirmed UI selection. Check database isolation, rollback and repeatable local setup. Validation — 48 Java tests, 28 frontend tests, 29 logins and four simulated deployment paths passed. |
+| P17 · Referral outcomes, discovery and reporting | GPT-6 (Codex) | High | Source — owner changed Medium to High for design accuracy. Check privacy boundaries, event denominators and shared demo behavior. Validation — 50 Java and 31 Node tests, all 29 practice logins and Chromium checks at 360 and 1250 px passed. |
 
 For later entries record the visible model and effort, task risk, alternatives, why the
 selection fit, any switch and its observed impact. Use the [activity log](codex-usage.md)

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- P17 adds private handoffs, hire alerts, summary-only outcomes, interview confirmation,
+  HR delivery reports, priority filters and opt-in credibility. The fictional demo
+  now uses the member React screens. Signed-in features require Flyway V16.
+
 - Added isolated local practice scenarios, Windows update and backup commands, a competition snapshot exporter and opt-in AWS release automation.
 - Added automatic deadline warnings, candidate expiry notices and case history. Documented the private AWS pilot, host checks and isolated restore rehearsal.
 - Added confirmed referrer invitations, priority controls in HR connections, upcoming interview tasks, result-only notices, MySQL attempt limits and ClamAV checks.

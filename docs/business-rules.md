@@ -178,15 +178,14 @@ referrer.
 
 HR receives referral cases only through accepted connections.
 
-The HR queue is ordered according to the applicable private referrer
-priority.
+The HR queue uses the private rank defined in D32.
 
 Confirmed in D23 (private HR ordering):
 
 - Direct referral uses the first referrer's priority.
 - Two-hop referral uses the final referrer's priority because this
   person is connected to HR.
-- Higher priority appears first.
+- D32 replaces priority-only sorting with private blended ranking.
 - Default to 3. For ties use newest delivery first, then highest case ID.
 
 Priority must never be available to other users.
@@ -219,11 +218,10 @@ D21 also permits advance consent to a bounded route before names are known.
 
 - Who receives the information.
 - Which company receives the information.
-- Which HR representative receives the information.
-- Which intermediary is involved, if applicable.
+- The HR representative and optional second referrer, by role when hidden under D30.
 - What information each recipient receives.
 - Which version of the application is being shared.
-- Which vouch is being shared.
+- The vouch, withheld where it may identify a hidden participant.
 
 Changing who receives the information requires new consent.
 
@@ -358,7 +356,7 @@ that link. The five slots span distinct open requests. A second submission
 for the same candidate, referrer, company and normalized title is blocked.
 Only a company reservation conflict uses “Already in process”.
 
-Consent includes the exact career email for the named HR recipient.
+Consent includes the exact career email for the selected HR recipient, who may be hidden under D30.
 An address change before submission requires a new review. A later edit
 does not update HR's copy. Withdrawal revokes future access and clears the
 copy. This does not recall downloaded files or messages sent outside the app.
@@ -393,3 +391,41 @@ warning, record expiry at the deadline and notify the candidate once.
 No HR review deadline is introduced. Holds still require a manual decision
 unless an independent referral deadline expires. This covers submitted
 referrals. A signup invitation does not itself create a referral.
+
+## P17 definitions · D30–D33 supersede conflicting earlier examples
+
+- For consent, show a private recipient as Another referrer or HR. The
+  candidate can accept or decline the specific handoff, or grant bounded
+  advance consent that explicitly covers hidden identities. The authenticated
+  recipient remains fixed on the server. The two visibility choices are independent.
+- HR reports include non-withdrawn cases delivered to this HR user at their
+  authorized company in the selected local calendar interval. The counts
+  reflect progress through now. Reviewed means screening, advancing or making
+  a decision. A hold or follow-up by itself is insufficient. Shortlisted
+  requires that specific action. Interviewed requires a completed interview
+  confirmed by HR after its scheduled start. Repeat interviews count once.
+  Offers alone do not imply attendance. Hire conversion is hires divided by
+  received. Average elapsed time uses recorded hire and delivery timestamps.
+  A missing denominator displays a dash. No historical attendance is invented.
+- A decision for credibility is a delivered hire or rejection. Administrative
+  closes, withdrawals, declines and open cases do not determine hiring rates.
+  Count both referrers on accepted two-hop routes. Screening success means a
+  shortlist or progression to interview, offer or hire. Attendance uses
+  the explicit confirmation event. Reliability considers each initial request
+  actually shared with that referrer. Acceptance or decline before the
+  deadline earns credit. A timeout without an answer is a miss. Pending and
+  withdrawn unanswered requests are excluded. A later handoff timeout does
+  not erase a timely answer.
+- Use aggregate participation rates as priors. For each rate use
+  (successes + 5 × prior) / (observations + 5). Sum 20 × screening,
+  20 × attendance, 10 × hires and 30 × reliability. Both 10-point verification
+  components remain zero until trustworthy verification exists. Current
+  maximum 80. No individual score until opted in and 5 decisions from 3
+  distinct candidates. No scores for candidates or referrers to retrieve.
+- HR rank equals 17.5 × (priority − 1) + 0.3 × credibility, rounded to two
+  decimals. Ties use newest delivery then ID. New and opted-out entries use
+  mean eligible credibility, falling back to weighted platform rates if
+  there are no eligible scores. Empty platform rates start at zero.
+  Unconnected discovery excludes pending invitations and opted-out members.
+  Only the owner sees rank and priority. Ordering never determines access,
+  consent, rejection or any automatic hiring decision.

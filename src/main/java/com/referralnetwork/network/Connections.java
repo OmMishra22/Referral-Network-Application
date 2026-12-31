@@ -27,6 +27,17 @@ class Connections {
         this.completions = completions;
     }
 
+    record Preference(Boolean enabled) {}
+
+    @PostMapping("/api/me/discovery")
+    void preference(Principal actor,@RequestBody Preference preference) {
+        Referrals.require(preference.enabled!=null,HttpStatus.BAD_REQUEST);
+        Referrals.require(db.update("""
+            UPDATE sample_profile SET discoverable=? WHERE username=?
+              AND NOT EXISTS(SELECT 1 FROM demo_hr_membership WHERE username=?)
+            """,preference.enabled,actor.getName(),actor.getName())==1,HttpStatus.FORBIDDEN);
+    }
+
     record Contact(String peer, String name, String headline, Long company, String status, Integer priority) {}
     record Change(String peer, String action, Integer priority) {}
     record Pair(String a, String b) {
