@@ -11,7 +11,7 @@ const routes = new Map([
   ['me/career',['GET','POST']],
   ['companies/2/roles', ['GET','POST']], ['connections',['GET','POST']], ['network',['GET','POST']],
   ['hr/report',['POST']], ['hr/sources',['POST']], ['hr/queue',['POST']], ['hr/priority',['POST']], ['hr/follow-up',['POST']],
-  ['referrals/history',['GET']], ['referrals',['POST']], ['referrals/act',['POST']],
+  ['referrals/outcomes',['POST']], ['referrals/history',['GET']], ['referrals',['POST']], ['referrals/act',['POST']],
   ['authorize/google', ['GET']], ['google/callback', ['GET']],
 ])
 

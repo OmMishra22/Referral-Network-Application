@@ -131,3 +131,17 @@ a.secondary { border-radius: 10px; text-decoration: none; font-weight: 600; }
   .sample-roles .success {grid-column:span 2;min-height:26px}
 }
 @media print {.walkthrough > section:first-child {display:none}}
+.sample-switch {padding:10px 14px;margin-bottom:16px;display:grid;grid-template-columns:minmax(260px,1fr) auto;gap:6px 20px;align-items:center}
+.sample-switch .search-select {flex:1;min-width:0}
+.sample-switch .search-select input {height:38px;font-size:14px}
+.sample-switch nav {display:flex;align-items:center;justify-content:space-between;gap:4px}
+.sample-switch nav button {font-size:13px;display:flex;align-items:center;gap:5px;padding:6px;color:var(--sub)}
+.sample-switch nav b {background:var(--tint);border-radius:50%;width:21px;line-height:21px;color:var(--accent)}
+.sample-switch nav button:is(:hover,[aria-pressed=true]) {background:var(--tint);color:var(--accent)}
+.sample-switch nav button[aria-pressed=true] b {background:#104e40;color:white}
+.sample-switch small {grid-column:1/-1;font-size:12px}
+@media(max-width:760px){
+ .sample-switch {grid-template-columns:minmax(0,1fr);padding:8px 10px}
+ .sample-switch nav button {font-size:12px;padding:4px 0;gap:3px}
+ .walkthrough .workspace>h1,.walkthrough .workspace>.eyebrow {display:none}
+}

@@ -39,7 +39,7 @@ export function InboxBoard({rows,now,query,setQuery,filter,setFilter,clear,setAc
           <p className="flex items-center gap-2"><Sparkles size={16}/>Up next
             {first?.attentionAt && <span>{deadline(first.attentionAt, now)}</span>}</p>
           <h2>{first?.detail ?? 'You’re all caught up'}</h2>
-          <div>{first ? [first.candidate,first.role,first.company].filter(Boolean).join(' · ') : 'No pending decisions in this view.'}</div>
+          <div>{first ? [first.own?null:first.candidate,first.role,first.company].filter(Boolean).join(' · ') : 'No pending decisions in this view.'}</div>
           {first && <button onClick={() => setActive(first.id)}>Open request <ArrowRight size={17}/></button>}
         </div>
       </article>
@@ -69,10 +69,10 @@ export function InboxBoard({rows,now,query,setQuery,filter,setFilter,clear,setAc
           {(['All', ...groups] as const).map(group => <button key={group} aria-pressed={filter === group}
             onClick={() => setFilter(group)}>{group === 'All' ? 'All' : groupLabel[group]}</button>)}
         </div>
-        {results.map(row => <button className={row.status==='Hired'?'case-row hired-alert':'case-row'} key={row.id} onClick={() => setActive(row.id)}>
+        {results.map(row => <button className={row.own && row.status==='Hired'?'case-row hired-alert':'case-row'} key={row.id} onClick={() => setActive(row.id)}>
           <Logo item={row}/>
-          <span className="identity"><strong>{row.candidate || row.role}</strong>
-            <small>{row.candidate && row.role + ' · '}{row.company}</small></span>
+          <span className="identity"><strong>{row.own?row.role:row.candidate || row.role}</strong>
+            <small>{!row.own && row.candidate && row.role + ' · '}{row.company}</small></span>
           <span className={'pill ' + row.group}>{row.detail}</span>
           <ChevronRight size={16}/>
         </button>)}
@@ -85,7 +85,7 @@ export function InboxBoard({rows,now,query,setQuery,filter,setFilter,clear,setAc
           {upcoming.map(row => <button key={row.id} onClick={() => setActive(row.id)}>
             <span className="day">{new Date(row.attentionAt!).toLocaleString('en', {month:'short'})}
               <b>{new Date(row.attentionAt!).getDate()}</b></span>
-            <span className="identity"><strong>{row.company}</strong>
+            <span className="identity"><strong>{row.role}</strong><small>{row.company}</small>
               <small>{row.held ? 'Hold ends' : row.status} · {new Date(row.attentionAt!).toLocaleTimeString('en',{hour:'numeric',minute:'2-digit'})}</small></span>
             <ArrowUpRight size={16}/>
           </button>)}

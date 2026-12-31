@@ -26,7 +26,7 @@ class Invitations {
 
     @PostMapping("/api/invitations")
     @Transactional(isolation=Isolation.READ_COMMITTED)
-    String change(Principal actor,@RequestBody Input input) {
+    Object change(Principal actor,@RequestBody Input input) {
         String me=actor.getName();
         long now=System.currentTimeMillis();
         switch(String.valueOf(input.action)) {
@@ -44,6 +44,18 @@ class Invitations {
                 return token;
             }
             case "cancel" -> require(db.update("DELETE FROM referrer_invite WHERE owner_name=? AND id=?",me,input.id)==1,CONFLICT);
+            case "preview" -> {
+                require(input.token!=null && input.token.matches("[a-f0-9-]{36}"),BAD_REQUEST);
+                var rows=db.queryForList("""
+                    SELECT p.display_name AS name,c.name AS company,i.title AS role
+                    FROM referrer_invite i JOIN company c ON c.id=i.company_id
+                    JOIN sample_profile p ON p.username=i.owner_name
+                    WHERE i.token_hash=UNHEX(SHA2(?,256)) AND i.expires_ms>? AND i.owner_name<>?
+                      AND i.claimant IS NULL
+                    """,input.token,now,me);
+                require(rows.size()==1,CONFLICT);
+                return rows.getFirst();
+            }
             case "claim" -> {
                 require(input.token!=null && input.token.matches("[a-f0-9-]{36}"),BAD_REQUEST);
                 var owners=db.queryForList("""

@@ -25,8 +25,10 @@ class Referrals {
     private final Connections edges;
     private final Completions completions;
     private final Notices notices;
+    private final ScoreSnapshot scores;
 
-    Referrals(JdbcTemplate db, Connections edges, Completions completions, Notices notices) {
+    Referrals(JdbcTemplate db, Connections edges, Completions completions, Notices notices,ScoreSnapshot scores) {
+        this.scores=scores;
         this.notices=notices;
         this.db=db;
         this.edges=edges;
@@ -66,17 +68,25 @@ class Referrals {
         return Map.of("code",error.getMessage());
     }
 
+    // The newest scheduling event starts a new attendance decision. Ignore holds and resumes.
+    private static final String NO_SHOW = """
+        COALESCE((SELECT ev.operation='noShow' FROM referral_event ev
+          WHERE ev.referral_id=r.id AND ev.operation IN ('interview','noShow','attended')
+          ORDER BY ev.id DESC LIMIT 1),0)
+        """;
+
     static final String CASE_FIELDS = """
             SELECT id,candidate,candidate_name AS candidateName,referrer,job_id AS job,
               company_id AS company,title,link,note,recipient,recipient_name AS recipientName,
               second_referrer AS second,second_name AS secondName,second_headline AS secondHeadline,
               advance_consent AS advance,career_snapshot AS career,
               IF(candidate=? AND advance_consent,shared_email,NULL) AS approvedEmail,
+              IF(r.stage='interview',%s,0) AS noShow,
               interview_ms AS interviewAt,attended_ms AS attendedAt,allow_hidden AS allowHidden,recipient_headline AS recipientHeadline,vouch,deadline,hold_until AS holdUntil,reminded,
               IF(recipient=? AND delivered_at IS NOT NULL,shared_email,NULL) AS contactEmail,
               (candidate=? OR recipient=? OR career_snapshot IS NOT NULL) AND EXISTS(SELECT 1 FROM referral_resume d WHERE d.referral_id=r.id) AS attached,
               IF(deadline<=?,'expired',stage) AS stage
-            """;
+            """.formatted(NO_SHOW);
 
     @RequestMapping(value="/api/network",method={RequestMethod.GET,RequestMethod.POST})
     Map<String,Object> network(Principal actor, @RequestParam(defaultValue="0") int page,
@@ -211,6 +221,23 @@ class Referrals {
         require(email!=null && !email.isBlank() &&
             db.queryForList("SELECT email FROM career_profile WHERE username=? FOR SHARE",
                 String.class,me).contains(email),HttpStatus.PRECONDITION_FAILED);
+    }
+
+    record OutcomeQuery(@NotNull @Pattern(regexp="hired|rejected|closed") String stage, Integer page) {}
+
+    // This projection grants no access to the case, history, contact data or documents.
+    @PostMapping("/api/referrals/outcomes")
+    Map<String,Object> outcomes(Principal actor,@Valid @RequestBody OutcomeQuery input) {
+        var rows=db.queryForList("""
+            SELECT r.candidate_name AS name,r.title AS role,c.name AS company,
+              (SELECT e.occurred_ms FROM referral_event e WHERE e.referral_id=r.id AND e.stage=r.stage
+               ORDER BY e.id DESC LIMIT 1) AS at
+            FROM referral_case r JOIN company c ON c.id=r.company_id
+            WHERE r.stage=? AND r.withdrawn_at IS NULL AND r.delivered_at IS NOT NULL
+              AND (r.referrer=? OR (r.second_referrer=? AND r.second_accepted_at IS NOT NULL))
+            ORDER BY at DESC,r.id DESC LIMIT 11 OFFSET ?
+            """,input.stage,actor.getName(),actor.getName(),offset(input.page==null?0:input.page));
+        return Map.of("items",rows.stream().limit(10).toList(),"more",rows.size()>10);
     }
 
     @PostMapping("/api/referrals")
@@ -395,12 +422,14 @@ class Referrals {
                     confirmEmail(me,input.email);
                     deliver(c,c.recipient,input.email,now);
                 }
-                case "attended" -> {
+                case "attended","noShow" -> {
                     require(hr && assigned,HttpStatus.FORBIDDEN);
-                    require(db.update("""
-                        UPDATE referral_case SET attended_ms=? WHERE id=? AND stage='interview'
-                          AND interview_ms<=? AND attended_ms IS NULL
-                        """,now,c.id,now)==1,HttpStatus.CONFLICT);
+                    require(c.stage.equals("interview") && Boolean.TRUE.equals(db.queryForObject("""
+                        SELECT interview_ms<=? AND attended_ms IS NULL AND NOT (%s)
+                        FROM referral_case r WHERE r.id=?
+                        """.formatted(NO_SHOW),Boolean.class,now,c.id)),HttpStatus.CONFLICT);
+                    if(input.action.equals("attended"))
+                        db.update("UPDATE referral_case SET attended_ms=? WHERE id=?",now,c.id);
                 }
                 case "screen","shortlist","interview","offer","hire","close","reject" -> {
                     require(hr && assigned,HttpStatus.FORBIDDEN);
@@ -413,7 +442,12 @@ class Referrals {
                             db.update("UPDATE referral_case SET interview_ms=?,attended_ms=NULL WHERE id=?",input.at,c.id);
                             yield next;
                         }
-                        case "offer" -> from(c,"offer","interview");
+                        case "offer" -> {
+                            require(Boolean.TRUE.equals(db.queryForObject("""
+                                SELECT attended_ms IS NOT NULL OR (%s) FROM referral_case r WHERE r.id=?
+                                """.formatted(NO_SHOW),Boolean.class,c.id)),HttpStatus.CONFLICT);
+                            yield from(c,"offer","interview");
+                        }
                         case "hire" -> from(c,"hired","offer");
                         case "close" -> from(c,"closed","shortlisted","interview","offer");
                         default -> "rejected";
@@ -441,7 +475,13 @@ class Referrals {
             }
         }
         recordEvent(c.id,me,input.action);
-        completions.record(actor,Completions.Task.REFERRAL);
+        if(List.of("accept","decline","hire","reject").contains(input.action))scores.changed();
+        completions.record(actor,switch(input.action){
+            case "screen" -> Completions.Task.SCREEN;
+            case "attended" -> Completions.Task.ATTENDED;
+            case "noShow" -> Completions.Task.NO_SHOW;
+            default -> Completions.Task.REFERRAL;
+        });
     }
 
     private static String from(Case c,String next,String... allowed) {

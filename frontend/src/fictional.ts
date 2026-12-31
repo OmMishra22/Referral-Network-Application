@@ -2,7 +2,7 @@
 import type { Referral } from './memberInbox'
 type EventRow={id:number;action:string;at:number;actor:string;stage:string;interviewAt?:number}
 type Row=Referral & {hideSecond?:boolean;hideHr?:boolean;receivedAt?:number;followUp?:number;events:EventRow[]}
-type Input={discover?:boolean;page?:number;hide?:boolean;id?:number;peer?:string;recipient?:string;referrer?:string;action?:string;priority?:number;
+type Input={stage?:string;discover?:boolean;page?:number;hide?:boolean;id?:number;peer?:string;recipient?:string;referrer?:string;action?:string;priority?:number;
   title?:string;job?:number;advance?:boolean;note?:string;at?:number;vouch?:string;search?:string;
   lane?:string;candidate?:string;filter?:string;start?:number;end?:number}
 const people:Record<string,string>={asha:'Asha Patel',ben:'Ben Taylor',noor:'Noor Ali',maya:'Maya Shah',
@@ -79,7 +79,7 @@ export function simulation(){
   seed('asha','QA engineer','offer')
   seed('jon','Backend engineer','hired',true)
   seed('dev','UI designer','rejected')
-  for(const who of ['ben','noor'])notice(who,'HIRED','A referral resulted in a hire')
+  for(const who of ['ben','noor'])notice(who,'REFERRAL_HIRED','A referral resulted in a hire')
   notice('asha','INTERVIEW','Interview scheduled. Check Upcoming in your inbox.')
   return (me:string,url:string,b:Input={},method='GET')=>{
     const [path,params]=url.split('?')
@@ -138,6 +138,11 @@ export function simulation(){
         return {}
       }
       case '/me/completions':return cases.flatMap(r=>r.events.filter(e=>e.actor===me).map(e=>({at:e.at,type:e.action})))
+      case '/referrals/outcomes':{
+        if(hr||!['hired','rejected','closed'].includes(b.stage??''))throw Error('Invalid outcome')
+        return paged(cases.filter(r=>r.receivedAt && mine(r) && r.stage===b.stage)
+          .map(r=>({name:r.candidateName,company,role:r.title,at:r.events[0].at})).sort((a,b)=>b.at-a.at))
+      }
       case '/referrals/history':{
         const row=visible.find(r=>r.id===Number(q.get('referral')))
         return row?.events.filter(e=>!q.has("before")||e.id<Number(q.get("before"))).slice(0,11).map(e=>({...e,actor:mask(row,e.actor)}))??[]
@@ -194,10 +199,14 @@ export function simulation(){
         if(action==='delegate'){r.hideSecond=b.hide;r.second=b.recipient;r.secondName=people[b.recipient!]}
         if(action==='propose'){r.hideHr=b.hide;r.recipient=b.recipient!;r.recipientName=people[b.recipient!]}
         if(b.vouch)r.vouch=b.vouch
-        if(action==='interview'){r.interviewAt=b.at;r.attendedAt=undefined}
-        if(action==='attended'){
-          if(!r.interviewAt||r.interviewAt>Date.now()||r.attendedAt)throw Error('Check interview time')
-          r.attendedAt=Date.now()
+        if(['interview','attended','noShow','offer','hire'].includes(action)&&!hr)throw Error('HR only')
+        if(action==='offer' && (r.stage!=='interview'||(!r.attendedAt&&!r.noShow)))throw Error('Record attendance')
+        if(action==='hire' && r.stage!=='offer')throw Error('Offer required')
+        if(action==='interview'){r.interviewAt=b.at;r.attendedAt=undefined;r.noShow=false}
+        if(action==='attended'||action==='noShow'){
+          if(r.stage!=='interview'||!r.interviewAt||r.interviewAt>Date.now()||r.attendedAt||r.noShow)throw Error('Check interview time')
+          if(action==='attended')r.attendedAt=Date.now()
+          else r.noShow=true
         }
         if(action==='remind')r.reminded=true
         if(action==='withdraw')for(const who of [r.referrer,r.stage!=='handoff'?r.second:null,r.receivedAt?r.recipient:null])if(who)notice(who,'WITHDRAWN','A referral was withdrawn')
@@ -206,9 +215,9 @@ export function simulation(){
         event(r,me,action,next[action]||r.stage)
         if(!next[action])r.deadline=deadline
         if(['hired','rejected','closed'].includes(r.stage)){
-          for(const who of [r.referrer,r.second])if(who)notice(who,r.stage.toUpperCase(),'Referral outcome · '+r.stage)
+          for(const who of [r.referrer,r.second])if(who)notice(who,r.stage==='hired'?'REFERRAL_HIRED':r.stage.toUpperCase(),r.stage==='hired'?'A referral resulted in a hire':'Referral outcome · '+r.stage)
         }
-        if(me!==r.candidate)notice(r.candidate,action==='hire'?'HIRED':'UPDATE',action==='hire'?'You’re hired!':action==='interview'?'Interview scheduled. Check Upcoming in your inbox.':'Your referral has an update')
+        if(me!==r.candidate)notice(r.candidate,action==='hire'?'HIRED':'UPDATE',action==='hire'?"You're hired!":action==='interview'?'Interview scheduled. Check Upcoming in your inbox.':'Your referral has an update')
         if(r.receivedAt&&!hr)notice('maya','DELIVERY','New HR delivery')
         if(r.stage==='invited')notice('noor','SECOND','Review a referral')
         return {}

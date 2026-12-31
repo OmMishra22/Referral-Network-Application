@@ -372,7 +372,7 @@ A null deadline alone grants no access.
 
 ## Confirmed invitations and outcomes (D24)
 
-An invitation alone confers no access. The invited professional claims once
+A valid invitation previews only sender name, target company and requested role. The invited professional claims once
 in seven days. The owner verifies the accepted connection and submits the
 referral under existing capacity, disclosure and consent checks. The candidate
 sees future interviews in Needs you. Referrers receive a result-only notice
@@ -412,8 +412,8 @@ referrals. A signup invitation does not itself create a referral.
 - A decision for credibility is a delivered hire or rejection. Administrative
   closes, withdrawals, declines and open cases do not determine hiring rates.
   Count both referrers on accepted two-hop routes. Screening success means a
-  shortlist or progression to interview, offer or hire. Attendance uses
-  the explicit confirmation event. Reliability considers each initial request
+  shortlist or progression to interview, offer or hire. Interview credit uses confirmed attendance or a no-show followed by an
+  offer. No-show alone earns no credit. HR attendance totals use only confirmed attendance. Reliability considers each initial request
   actually shared with that referrer. Acceptance or decline before the
   deadline earns credit. A timeout without an answer is a miss. Pending and
   withdrawn unanswered requests are excluded. A later handoff timeout does
@@ -422,13 +422,13 @@ referrals. A signup invitation does not itself create a referral.
   (successes + 5 × prior) / (observations + 5). Sum 20 × screening,
   20 × attendance, 10 × hires and 30 × reliability. Both 10-point verification
   components remain zero until trustworthy verification exists. Current
-  maximum 80. No individual score until opted in and 5 decisions from 3
+  maximum 80. No individual score until 5 decisions from 3
   distinct candidates. No scores for candidates or referrers to retrieve.
 - HR rank equals 17.5 × (priority − 1) + 0.3 × credibility, rounded to two
-  decimals. Ties use newest delivery then ID. New and opted-out entries use
+  decimals. Ties use newest delivery then ID. New entries use
   mean eligible credibility, falling back to weighted platform rates if
   there are no eligible scores. Empty platform rates start at zero.
-  Unconnected discovery excludes pending invitations and opted-out members.
+  Unconnected discovery excludes pending invitations and existing connections.
   Only the owner sees rank and priority. Ordering never determines access,
   consent, rejection or any automatic hiring decision.
 

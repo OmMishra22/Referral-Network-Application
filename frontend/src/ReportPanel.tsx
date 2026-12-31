@@ -7,7 +7,14 @@ import { completions, fictional } from './api'
 import { period, periods, summarize, type Period, type Task } from './reports'
 import './reports.css'
 
-const colors = ['#0a8668', '#f3ad50', '#8d7bd6', '#409bb8', '#e77e77', '#81965c']
+const colors = ['#0a8668','#f3ad50','#8d7bd6','#409bb8','#e77e77','#81965c','#bb569a','#1664a5','#c86e22','#64883c']
+const color=(i:number)=>colors[i]??'hsl('+((i*137.508)%360)+' 58% 45%)'
+const labels:Record<string,string>={
+  screen:'Screening started',attended:'Interview completed',noShow:'Interview no-show',interview:'Interview scheduled',
+  approve:'HR handoff approved',approveSecond:'Second referrer approved',propose:'HR proposed',delegate:'Second referrer proposed',
+  request:'Referral requested',accept:'Referral accepted',shortlist:'Candidate shortlisted',offer:'Offer made',
+  hire:'Hired',reject:'Rejected',close:'Closed',decline:'Declined',withdraw:'Withdrawn',hold:'On hold',resume:'Resumed',remind:'Reminder sent'
+}
 const dateText = (n: number) => new Date(n).toLocaleDateString('en', {
   day: 'numeric', month: 'short', year: 'numeric',
 })
@@ -65,7 +72,8 @@ export function Reports({ sample, scope, matchingCases, hrToken }: {
     return () => { cancelled = true }
   }, [simulated, key, previousStart, end])
 
-  const data = sample ?? (response?.key === key ? response.tasks : undefined)
+  const data = (sample ?? (response?.key === key ? response.tasks : undefined))
+    ?.map(task=>({...task,type:labels[task.type]??task.type}))
   const options = Array.from(new Set([...(data ?? []).map(row => row.type), type].filter(Boolean))).sort()
   const { total, previous, counts, types, peak } = summarize(data ?? [], range, type)
   const maximum = Math.max(1, ...counts)
@@ -79,7 +87,7 @@ export function Reports({ sample, scope, matchingCases, hrToken }: {
   const segments = chartTypes.map(([, count], i) => {
     const from = offset
     offset += count / sliceTotal * 100
-    return colors[i % colors.length] + ' ' + from + '% ' + offset + '%'
+    return color(i) + ' ' + from + '% ' + offset + '%'
   })
 
   function navigate(time?: number) {
@@ -178,7 +186,7 @@ export function Reports({ sample, scope, matchingCases, hrToken }: {
               </div>
               {chartTypes.map(([name, count], i) => <button key={name} className="type-row"
                 onClick={() => choose(type === name ? '' : name)} aria-pressed={type === name}>
-                <i style={{background: colors[i % colors.length]}}/>{name}
+                <i style={{background: color(i)}}/>{name}
                 <small>{Math.round(count / sliceTotal * 100)}%</small><strong>{count}</strong>
               </button>)}
             </> : <p className="muted mt-6">{simulated ? 'Try another period or task type.' :

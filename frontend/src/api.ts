@@ -16,7 +16,9 @@ export class ApiError extends Error {
 export const fictional=import.meta.env.MODE==='walkthrough'||location.hash==='#demo'
 let actor='asha'
 let sample:ReturnType<typeof import('./fictional').simulation>|undefined
-export function selectSample(next:string){actor=next}
+let guidedCase=0
+export function takeGuidedCase(){const id=guidedCase;guidedCase=0;return id||undefined}
+export function selectSample(next:string,id=0){actor=next;guidedCase=id}
 
 export async function request(path: string, options?: RequestInit) {
   if(fictional){

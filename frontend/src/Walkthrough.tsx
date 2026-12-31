@@ -1,24 +1,39 @@
 import {useState} from 'react'
+import {RotateCcw} from 'lucide-react'
 import {Hiring,Professional} from './Workspace'
 import {NotificationBell} from './NotificationBell'
 import {selectSample} from './api'
+import {SearchSelect} from './SearchSelect'
 
 const roles={asha:'Candidate',ben:'Referrer 1',noor:'Referrer 2',maya:'HR'}
+const steps=[
+  {actor:'asha',id:2,label:'Approve consent',tip:'Product designer · Review the private HR handoff.'},
+  {actor:'ben',id:1,label:'Vouch',tip:'Frontend engineer · Accept the request, choose HR and write a vouch.'},
+  {actor:'maya',id:7,label:'Hire',tip:'QA engineer · Mark hired, then switch to Candidate to see the alert.'}
+]
+
 export default function Walkthrough(){
-  const [person,setPerson]=useState('asha')
+  const [view,setView]=useState({actor:'asha',id:0,revision:0})
+  const step=steps.find(s=>s.id===view.id)
+  function show(actor:string,id=0){
+    selectSample(actor,id)
+    setView({actor,id,revision:view.revision+1})
+  }
   return <div className="walkthrough">
-    <section className="card block-panel mb-5">
-      <div className="between gap-2">
-        <p className="eyebrow">Fictional cases · Changes last until reload</p>
-        <NotificationBell key={person} csrf="fictional"/>
+    <section className="card sample-switch">
+      <div className="flex items-center gap-2">
+        <SearchSelect value={view.actor} aria-label="Demo role" onPick={actor=>show(actor)}>
+          {Object.entries(roles).map(([key,label])=><option key={key} value={key}>{label} · @{key}</option>)}
+        </SearchSelect>
+        <button className="theme" aria-label="Reset cases" onClick={()=>location.reload()}><RotateCcw size={17}/></button>
+        <NotificationBell key={view.actor} csrf="fictional"/>
       </div>
-      <p className="hint my-2">Switch people to follow a request. Try Inbox for consent or HR for the hiring desk. Scores are illustrative. Use fictional details only.</p>
-      <div className="sample-roles">{Object.entries(roles).map(([key,label])=>
-        <button className="secondary" key={key} aria-pressed={person===key} onClick={()=>{
-          selectSample(key);setPerson(key)
-        }}>{label} · @{key}</button>)}
-        <button className="success" onClick={()=>location.reload()}>Reset cases</button></div>
+      <nav aria-label="Guided demo with separate fictional cases">{steps.map((s,i)=>
+        <button key={s.id} aria-label={'Step '+(i+1)+': '+s.label} aria-pressed={step===s} onClick={()=>show(s.actor,s.id)}>
+          <b>{i+1}</b>{s.label}
+        </button>)}</nav>
+      <small className="hint">{step?.tip??'Separate examples · Sample scores · Reload to reset'}</small>
     </section>
-    {person==='maya'?<Hiring csrf="fictional" company={1} members/>:<Professional key={person} csrf="fictional" members/>}
+    {view.actor==='maya'?<Hiring key={view.revision} csrf="fictional" company={1} members/>:<Professional key={view.revision} csrf="fictional" members/>}
   </div>
 }

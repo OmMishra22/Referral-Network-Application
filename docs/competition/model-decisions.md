@@ -22,6 +22,7 @@
 | P17 · Referral outcomes, discovery and reporting | GPT-6 (Codex) | High | Source — owner changed Medium to High for design accuracy. Check privacy boundaries, event denominators and shared demo behavior. Validation — 50 Java and 31 Node tests, all 29 practice logins and Chromium checks at 360 and 1250 px passed. |
 | P18 · Challenge audit and verification | GPT-6 (Codex) | High | Source — last owner-confirmed selection at P17. Check lifecycle evidence, trust claims, deployment isolation and release reproducibility. Validation — 35 frontend tests, 50 Java tests, TypeScript and Vite build, offline release and two Chromium widths passed. |
 | P19 · Compact network | GPT-6 (Codex) | Medium | Source — owner switched from High for UI refinements. Protect HR priorities and paging boundaries. Validation — 52 Java and 36 frontend tests, local scale fixture and two browser widths passed. |
+| P20 · Performance, access and demo | GPT-6 (Codex) | High | Source — owner confirmed High for this message, changed from Medium at P19. Mixed performance, privacy and usability work. Validation — 54 Java tests, 37 frontend tests and two browser widths passed. See the HTTP comparison. |
 
 For later entries record the visible model and effort, task risk, alternatives, why the
 selection fit, any switch and its observed impact. Use the [activity log](codex-usage.md)

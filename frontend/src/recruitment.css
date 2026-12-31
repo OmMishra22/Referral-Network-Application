@@ -30,3 +30,8 @@
   .work-counts button:first-child { grid-column:1/-1; display:flex; justify-content:space-between; }
   .work-list { padding:16px; }
 }
+.work-row {position:relative;align-items:center}
+.work-row .person {text-align:left;display:block;overflow-wrap:anywhere}
+.work-row .person::after {content:"";position:absolute;inset:0}
+.rank-info {position:relative;z-index:1;font-size:13px;margin-top:5px}
+.rank-info summary {cursor:pointer;color:var(--accent);font-weight:600}

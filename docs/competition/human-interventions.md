@@ -204,3 +204,13 @@ The owner identified excess scrolling, redundant HR directories and inconsistent
 name matching. They chose ten visible results, one numeric priority field,
 priority at invitation and acceptance, universal discovery and explicit HR
 access to previously private eligible scores. They switched effort to Medium.
+
+## P20 · Owner corrections before submission
+
+The owner confirmed a switch from Medium to High and asked for effort
+tracking at every change. They identified the candidate alert, long approval
+scroll, redundant names and missing context in invitations and outcomes.
+They authorized the four-field referrer list and three-field signed-in link
+preview, including a forwarding warning. They allowed an offer after a
+no-show with interview credit. HR attendance remains factual. They approved
+30-second score reuse with local invalidation and live private priorities.

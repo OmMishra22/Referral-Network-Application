@@ -17,30 +17,38 @@ import org.springframework.web.server.ResponseStatusException;
 class Recruitment {
     private final JdbcTemplate db;
 
-    Recruitment(JdbcTemplate db) { this.db=db; }
+    private final ScoreSnapshot scores;
+    Recruitment(JdbcTemplate db,ScoreSnapshot scores) { this.db=db; this.scores=scores; }
 
     record SourceFilter(@Size(max=60) String search,@Min(1) @Max(5) Integer priority,Integer page,Boolean discover) {}
 
     @PostMapping("/sources")
+    @Transactional(readOnly=true)
     Map<String,Object> sources(Principal actor,@Valid @RequestBody SourceFilter input) {
         String me=actor.getName();
         String search=input.search==null?"":input.search.strip();
         int offset=Referrals.offset(input.page==null?0:input.page);
+        var snapshot=scores.current();
         if(Boolean.TRUE.equals(input.discover)){
-            var members=db.queryForList(Credibility.CTE+"""
-                SELECT p.username peer,p.display_name name,sc.credibility,h.company_id company
-                FROM sample_profile p LEFT JOIN demo_hr_membership h ON h.username=p.username LEFT JOIN scores sc ON sc.who=p.username CROSS JOIN baseline
-                WHERE p.username NOT IN (?,?,?)
-                  AND EXISTS (SELECT 1 FROM demo_hr_membership WHERE username=?)
-                  AND NOT EXISTS (SELECT 1 FROM member_connection c
-                    WHERE c.member_a=LEAST(?,p.username) AND c.member_b=GREATEST(?,p.username)
-                    AND (c.accepted OR c.expires_ms>?))
-                  AND LOCATE(?,CONCAT_WS(' @',p.display_name,p.username))>0
-                ORDER BY COALESCE(sc.credibility,neutral) DESC,p.username LIMIT 11 OFFSET ?
-                """,me,"professional","hr",me,me,me,System.currentTimeMillis(),search,offset);
+            var members=db.queryForList(ScoreSnapshot.CTE+"""
+                SELECT ranked.peer,ranked.name,ranked.credibility,h.company_id company
+                FROM (
+                  SELECT p.username peer,p.display_name name,sc.credibility,COALESCE(sc.credibility,neutral) ordering
+                  FROM sample_profile p LEFT JOIN scores sc ON sc.who=p.username CROSS JOIN baseline
+                  WHERE p.username NOT IN (?, 'professional', 'hr')
+                    AND EXISTS (SELECT 1 FROM demo_hr_membership WHERE username=?)
+                    AND LOCATE(?,CONCAT_WS(' @',p.display_name,p.username))>0
+                    AND p.username NOT IN (
+                      SELECT IF(c.member_a=?,c.member_b,c.member_a) FROM member_connection c
+                      WHERE (c.member_a=? OR c.member_b=?) AND (c.accepted OR c.expires_ms>?)
+                    )
+                  ORDER BY ordering DESC,p.username LIMIT 11 OFFSET ?
+                ) ranked LEFT JOIN demo_hr_membership h ON h.username=ranked.peer
+                ORDER BY ranked.ordering DESC,ranked.peer
+                """,snapshot.pairs(),snapshot.neutral(),me,me,search,me,me,me,System.currentTimeMillis(),offset);
             return Map.of("items",members.stream().limit(10).toList(),"more",members.size()>10);
         }
-        var rows=db.queryForList(Credibility.CTE+"""
+        var rows=db.queryForList(ScoreSnapshot.CTE+"""
             SELECT p.username AS peer,p.display_name AS name,COALESCE(pr.priority,3) AS priority,
               sc.credibility,%s
             FROM member_connection c JOIN sample_profile p ON p.username=IF(c.member_a=?,c.member_b,c.member_a)
@@ -52,7 +60,7 @@ class Recruitment {
               AND (? IS NULL OR COALESCE(pr.priority,3)=?)
               AND LOCATE(?,CONCAT_WS(' @',p.display_name,p.username))>0
             ORDER BY rankScore DESC,p.username LIMIT 11 OFFSET ?
-            """.formatted(Credibility.rank("pr.priority")),me,me,me,me,me,input.priority,input.priority,search,offset);
+            """.formatted(Credibility.rank("pr.priority")),snapshot.pairs(),snapshot.neutral(),me,me,me,me,me,input.priority,input.priority,search,offset);
         return Map.of("items",rows.stream().limit(10).toList(),"more",rows.size()>10);
     }
 
@@ -109,6 +117,7 @@ class Recruitment {
             default -> throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         };
         String matching=SCOPE+" AND LOCATE(?,CONCAT_WS(' ',candidate_name,title,referrer,second_referrer))>0 ";
+        var snapshot=scores.current();
         var totals=db.queryForMap("""
             SELECT COUNT(*) AS total,COUNT(IF(follow_up_ms<?,1,NULL)) AS due,
               COUNT(IF(stage='interview' AND interview_ms>=? AND interview_ms<?,1,NULL)) AS today,
@@ -116,7 +125,7 @@ class Recruitment {
             FROM referral_case r
             """+matching,end,start,end,me,search);
         // Join priority only for this authenticated HR owner. Sort before pagination.
-        var items=db.queryForList(Credibility.CTE+Referrals.CASE_FIELDS+"""
+        var items=db.queryForList(ScoreSnapshot.CTE+Referrals.CASE_FIELDS+"""
             ,COALESCE(second_referrer,referrer) AS finalReferrer,sc.credibility,%s,
              COALESCE(p.priority,3) AS priority,follow_up_ms AS followUp,delivered_at AS receivedAt
             FROM referral_case r LEFT JOIN hr_referrer_priority p
@@ -124,7 +133,7 @@ class Recruitment {
             LEFT JOIN scores sc ON sc.who=COALESCE(r.second_referrer,r.referrer) CROSS JOIN baseline
             """.formatted(Credibility.rank("p.priority"))+matching+filter+"""
              ORDER BY rankScore DESC,delivered_at DESC,r.id DESC LIMIT 11 OFFSET ?
-            """,me,me,me,me,now,me,search,Referrals.offset(query.page==null?0:query.page));
+            """,snapshot.pairs(),snapshot.neutral(),me,me,me,me,now,me,search,Referrals.offset(query.page==null?0:query.page));
         return Map.of("totals",totals,"items",items.stream().limit(10).toList(),"more",items.size()>10);
     }
 

@@ -106,3 +106,8 @@ reproducible. Separate owner reports, local simulations, CI and live work.
 Never archive secrets, raw environment dumps, real personal data, private
 reasoning or invented historical settings. After a release, export a
 sanitized snapshot with scripts/competition-pack.py for the owner.
+
+The owner changes effort frequently. For each new checkpoint, use the
+current visible setting or the owner's confirmation for that turn. Do not
+carry forward an earlier effort as if it were observed again. Keep a separate
+entry for any change within the checkpoint.

@@ -382,10 +382,18 @@ class NetworkIT {
             }
         }
         for (String key : new String[]{"ben_test","dan_test"}) {
-            if ("reject".equals(outcome)||"close".equals(outcome))
+            if ("reject".equals(outcome)||"close".equals(outcome)) {
+                String stage="reject".equals(outcome)?"rejected":"closed";
+                send(key,"referrals/outcomes","{\"stage\":\""+stage+"\"}")
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.items[0].length()").value(4))
+                    .andExpect(jsonPath("$.items[0].name").value("alice_test"))
+                    .andExpect(jsonPath("$.items[0].company").isString())
+                    .andExpect(jsonPath("$.items[0].role").value("QA"))
+                    .andExpect(jsonPath("$.items[0].at").isNumber());
                 mvc.perform(get("/api/notifications").with(user(key).roles("PROFESSIONAL")))
                     .andExpect(jsonPath("$.items[0].title").value("reject".equals(outcome)?"A referral was rejected":"A referral was closed"))
                     .andExpect(jsonPath("$.items[0].caseId").doesNotExist());
+            }
             mvc.perform(get(file).with(user(key).roles("PROFESSIONAL"))).andExpect(status().isNotFound());
             mvc.perform(get("/api/network").with(user(key).roles("PROFESSIONAL")))
                 .andExpect(jsonPath("$.cases").isEmpty());
@@ -440,7 +448,9 @@ class NetworkIT {
         history("alice_test",id).andExpect(jsonPath("$").isEmpty());
     }
 
-    @Test void recruitmentTransitionsAndHistory() throws Exception {
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings={"attended","noShow"})
+    void recruitmentTransitionsAndHistory(String decision) throws Exception {
         for (String key : new String[]{"alice_test","ben_test","cam_test","eve_test"})
             db.update("INSERT INTO sample_profile(username,display_name) VALUES (?,?)",key,key);
         db.update("INSERT INTO demo_hr_membership VALUES ('cam_test',1),('eve_test',1)");
@@ -461,25 +471,36 @@ class NetworkIT {
         send("cam_test","referrals/act","""
             {"id":%d,"action":"interview","at":%d}
             """.formatted(id,System.currentTimeMillis()+86400000)).andExpect(status().isOk());
+        action("cam_test",id,"offer").andExpect(status().isConflict());
+        action("cam_test",id,"noShow").andExpect(status().isConflict());
         action("cam_test",id,"attended").andExpect(status().isConflict());
         db.update("UPDATE referral_case SET interview_ms=1 WHERE id=?",id);
         action("alice_test",id,"attended").andExpect(status().isForbidden());
-        action("cam_test",id,"attended").andExpect(status().isOk());
+        action("cam_test",id,decision).andExpect(status().isOk());
+        action("cam_test",id,"noShow").andExpect(status().isConflict());
         action("cam_test",id,"attended").andExpect(status().isConflict());
         action("cam_test",id,"offer").andExpect(status().isOk());
         action("cam_test",id,"hire").andExpect(status().isOk());
         history("ben_test",id).andExpect(status().isNotFound());
         mvc.perform(get("/api/notifications").with(user("ben_test").roles("PROFESSIONAL")))
+            .andExpect(jsonPath("$.items[0].kind").value("REFERRAL_HIRED"))
             .andExpect(jsonPath("$.items[0].title").value("A referral resulted in a hire"));
         mvc.perform(get("/api/notifications").with(user("alice_test").roles("PROFESSIONAL")))
-            .andExpect(jsonPath("$.items[0].kind").value("HIRED"));
+            .andExpect(jsonPath("$.items[0].kind").value("HIRED"))
+            .andExpect(jsonPath("$.items[0].title").value("You're hired!"));
+        String query="{\"stage\":\"hired\"}";
+        send("ben_test","referrals/outcomes",query).andExpect(jsonPath("$.items[0].length()").value(4))
+            .andExpect(jsonPath("$.items[0].name").value("alice_test")).andExpect(jsonPath("$.items[0].role").value("QA"))
+            .andExpect(jsonPath("$.items[0].company").isString()).andExpect(jsonPath("$.items[0].at").isNumber());
+        send("alice_test","referrals/outcomes",query).andExpect(jsonPath("$.items").isEmpty());
+        send("ben_test","referrals/outcomes","{\"stage\":\"withdrawn\"}").andExpect(status().isBadRequest());
         send("ben_test","network","{}").andExpect(jsonPath("$.outcomes.hired").value(1))
             .andExpect(jsonPath("$.outcomes.length()").value(3)).andExpect(jsonPath("$.cases").isEmpty());
         send("alice_test","hr/report","{}").andExpect(status().isForbidden());
         String range="{\"start\":1,\"end\":"+ (System.currentTimeMillis()+1000)+"}";
         hiring("cam_test","report",range).andExpect(jsonPath("$.received").value(1))
             .andExpect(jsonPath("$.reviewed").value(1)).andExpect(jsonPath("$.hired").value(1))
-            .andExpect(jsonPath("$.interviewed").value(1)).andExpect(jsonPath("$.averageMs").isNumber());
+            .andExpect(jsonPath("$.interviewed").value(decision.equals("attended")?1:0)).andExpect(jsonPath("$.averageMs").isNumber());
         hiring("eve_test","report",range).andExpect(jsonPath("$.received").value(0));
         history("alice_test",id).andExpect(jsonPath("$[0].stage").value("hired"))
             .andExpect(jsonPath("$[0].actor").value("cam_test")).andExpect(jsonPath("$[0].at").isNumber())
@@ -580,7 +601,13 @@ class NetworkIT {
         String token=send("alice_test","invitations","{\"action\":\"create\",\"company\":1,\"title\":\"QA\"}")
             .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         String claim="{\"action\":\"claim\",\"token\":\""+token+"\"}";
+        String preview=claim.replace("claim","preview");
+        send("ben_test","invitations",preview).andExpect(jsonPath("$.length()").value(3))
+            .andExpect(jsonPath("$.name").value("alice_test")).andExpect(jsonPath("$.company").isString())
+            .andExpect(jsonPath("$.role").value("QA"));
+        send("alice_test","invitations",preview).andExpect(status().isConflict());
         send("ben_test","invitations",claim).andExpect(status().isOk());
+        send("eve_test","invitations",preview).andExpect(status().isConflict());
         send("eve_test","invitations",claim).andExpect(status().isConflict());
         send("ben_test","network","{}").andExpect(jsonPath("$.cases").isEmpty()).andExpect(jsonPath("$.invitations").isEmpty());
         long id=db.queryForObject("SELECT MAX(id) FROM referrer_invite WHERE owner_name='alice_test'",Long.class);

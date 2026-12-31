@@ -335,7 +335,7 @@ This does not conceal membership outside the case. Warn at submission and
 approval. Never infer permission for hidden forwarding from a legacy advance
 consent. An explicit handoff can still be declined. No extra recipient.
 
-## D31 · Outcomes and interview evidence
+## D31 · Outcomes and interview evidence (amended by D37)
 
 The owner requested a highlighted hire, summary-only outcomes and HR reporting.
 Keep result notices anonymous for both referrers. The owner chose a separate
@@ -387,3 +387,30 @@ before a future pilot rollout. Names and usernames support literal substring
 search, including spaces. HR can set its own 1–5 priority on send, acceptance
 or after connecting to a professional. Only the owner sees it. Keep ten rows
 per page, rank and filter first, and keep primary actions visible.
+
+## D37 · Decisions, disclosure and attendance
+
+The owner replaces counts-only outcome access in D31. Both participating
+referrers can list candidate display name, requested role, company and
+decision date for delivered hires, rejections and closures, including older
+decisions. No additional identity, document, note or case access follows.
+The bell remains generic for referrers. Candidates alone receive the
+highlighted hire alert. Show a missing date as unavailable.
+
+D24 invitation links reveal only sender display name, target company and
+requested role to a signed-in professional before claim. Warn the sender
+that forwarded links have the same preview. Keep candidate confirmation.
+
+After the scheduled start the assigned HR must record Attended or No-show
+before offering. Rescheduling resets the requirement. The owner permits an
+offer after either choice. On decided cases a no-show followed by an offer
+earns interview credit once for both eligible referrers. HR attendance
+figures include only actual attendance. No backfill or invented attendance.
+
+## D38 · Bounded score reuse
+
+The owner approved one in-memory snapshot per Java process containing only
+eligible username/score pairs and the neutral average. Refresh on demand
+after 30 seconds or after a relevant local transaction commits. Compute
+permissions, live connections, private priorities, rank and filtering on
+every request. No database migration, distributed cache or AWS rollout.

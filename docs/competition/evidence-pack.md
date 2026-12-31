@@ -291,3 +291,55 @@ passed with 36 tests. Chromium ran the fictional invitation and acceptance
 at 360 and 1250 pixels with no external requests. The shared UI uses
 ten visible entries per page. Small bounded lists such as active referral
 invites page locally. Reports aggregate the entire period. AWS is frozen.
+
+## P20 · 31 December 2026
+
+The owner requested concurrent HR measurements, a targeted security review
+and a shorter judge walkthrough. See D37 and D38, the capability ledger
+and the model record for the choices and owner-confirmed High setting.
+
+### Reproducing the comparison
+
+Build the earlier develop revision `d117b4e` and save its JAR outside the
+checkout. Build this checkpoint and follow [the local prerequisites](../testing.md).
+The comparison used the same disposable MySQL database for both JARs.
+
+```bash
+bash scripts/load/compare.sh ../before20.jar target/referral-network-0.1.0-SNAPSHOT.jar
+```
+
+| Search | Sessions | Before p50 / p95 (ms) | P20 p50 / p95 (ms) |
+| --- | ---: | ---: | ---: |
+| Connected | 1 | 68.4 / 85.6 | 29.6 / 52.0 |
+| Discovery | 1 | 112.1 / 166.5 | 49.2 / 79.7 |
+| Connected | 4 | 123.7 / 223.3 | 62.0 / 91.5 |
+| Discovery | 4 | 138.6 / 179.4 | 67.7 / 89.7 |
+
+The fixture added 10,000 fictional profiles, 500 connections, 4,500
+decisions and 9,000 events. Each cell uses 40 warm HTTP requests over
+loopback, 320 measured in total. Sessions shared one HR identity. The
+client checked the ten returned entries and priority field visibility.
+An early snapshot trial improved connected search but discovery regressed
+during a concurrent build. We changed the discovery exclusion query and
+retested both builds in sequence. Scores expire within 30 seconds and
+local score changes invalidate after commit. Permissions, connections and
+private priorities remain live. These figures cover a single first-page
+query on synthetic data. Cold loads, deeper pages, write traffic, multiple
+servers and internet latency need separate measurements.
+
+### Checks and scope
+
+- Maven `-Dtest=*Test,*IT clean verify` passed 54 tests with zero skips.
+  `python3 scripts/ci-evidence.py` confirmed the local practice seeder
+  was absent from the JAR. See [the review](../security.md) for boundaries.
+  Tests covered outcome field limits for both referrers, access after
+  closure, invite preview, offer gating, interview credit and score refresh.
+- `npm --prefix frontend test` passed 37 tests. The production build and
+  walkthrough bundle built successfully. Playwright in Chromium exercised
+  the self-contained walkthrough at 360 and 1250 px with reduced motion,
+  including the fixed approval action on scroll, three staged examples,
+  report colors, Match rank, role-specific notices, outcomes and connections.
+  The walkthrough made no network requests.
+- No schema change, AWS operation or live member relay check. The local
+  security review covers the changed paths. A production audit, mobile
+  Lighthouse and sustained mixed-load testing remain open.
