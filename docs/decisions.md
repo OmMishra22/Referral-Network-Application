@@ -376,3 +376,14 @@ simulator with stored results. Show dated fictional examples only in the
 public walkthrough. Pilot membership, mailbox tests and career claims do
 not establish employer authority. No new data, eligibility gates or
 credibility points. Keep the [launch design](verification.md) provisional.
+
+## D36 · One directory and private priority
+
+P19 supersedes the discovery opt-in from P17. The owner expressly authorized
+showing HR all eligible scores, including previously private ones. Keep the
+five decisions and three candidates threshold, neutral fallback and zero
+verification points. The legacy column remains unused. Notify members
+before a future pilot rollout. Names and usernames support literal substring
+search, including spaces. HR can set its own 1–5 priority on send, acceptance
+or after connecting to a professional. Only the owner sees it. Keep ten rows
+per page, rank and filter first, and keep primary actions visible.

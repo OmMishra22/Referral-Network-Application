@@ -51,7 +51,7 @@ class Referrals {
 
     static int offset(int page) {
         require(page >= 0 && page <= 100000, HttpStatus.BAD_REQUEST);
-        return page*50;
+        return page*10;
     }
 
     record Filter(@Size(max=60) String candidate, @Pattern(regexp="all|candidate|first|second") String lane) {}
@@ -97,7 +97,7 @@ class Referrals {
                OR (recipient=? AND delivered_at IS NOT NULL AND EXISTS
                (SELECT 1 FROM demo_hr_membership h WHERE h.username=r.recipient AND h.company_id=r.company_id)))))
             ORDER BY CASE WHEN candidate=? AND stage='interview' AND interview_ms>?
-              THEN interview_ms ELSE 9223372036854775807 END, id DESC LIMIT 50 OFFSET ?
+              THEN interview_ms ELSE 9223372036854775807 END, id DESC LIMIT 11 OFFSET ?
             """.formatted(CASE_FIELDS,Stages.ACTIVE_SQL),me,me,me,me,now,me,me,lane,lane,me,lane,me,lane,me,name,me,now,me,me,me,me,now,offset(page));
         for(var row:cases) {
             boolean hideSecond="hide".equals(row.remove("hideSecond"));
@@ -122,7 +122,12 @@ class Referrals {
             FROM referral_case WHERE delivered_at IS NOT NULL AND withdrawn_at IS NULL
               AND (referrer=? OR (second_referrer=? AND second_accepted_at IS NOT NULL))
             """,me,me);
-        return Map.of("discoverable",!db.queryForList("SELECT 1 FROM sample_profile WHERE username=? AND discoverable",me).isEmpty(),
+        var contacts=edges.contacts(me,offset(people));
+        var roles=db.queryForList("""
+            SELECT id,company_id AS company,title FROM job_role WHERE is_open
+            ORDER BY id DESC LIMIT 11 OFFSET ?
+            """,offset(jobs));
+        return Map.of("more",Map.of("people",contacts.size()>10,"jobs",roles.size()>10,"page",cases.size()>10),
             "outcomes",outcomes,"invitations",db.queryForList("""
             SELECT i.id,i.title,i.company_id AS company,i.claimant,i.expires_ms AS expires,
               p.display_name AS name,COALESCE(c.accepted,0) AS connected
@@ -132,12 +137,9 @@ class Referrals {
             WHERE i.owner_name=? AND i.expires_ms>? ORDER BY i.id DESC LIMIT 50
             """,me,now),"email",db.queryForList("SELECT email FROM career_profile WHERE username=?",String.class,me)
                 .stream().findFirst().orElse(""),"resume",db.queryForList("SELECT revision FROM member_resume WHERE username=?",String.class,me)
-                .stream().findFirst().orElse(""),"username",me,"connections",edges.contacts(me,offset(people)),"cases",cases,
+                .stream().findFirst().orElse(""),"username",me,"connections",contacts.stream().limit(10).toList(),"cases",cases.stream().limit(10).toList(),
             "companies",db.queryForList("SELECT id,name FROM company ORDER BY id LIMIT 50"),
-            "roles",db.queryForList("""
-                SELECT id,company_id AS company,title FROM job_role WHERE is_open
-                ORDER BY id DESC LIMIT 50 OFFSET ?
-                """,offset(jobs)));
+            "roles",roles.stream().limit(10).toList());
     }
 
     private void lockPeople(String candidate,String referrer,String second) {
@@ -471,7 +473,7 @@ class Referrals {
                 ((r.stage IN %s AND (r.referrer=? OR (r.second_referrer=? AND r.second_shared_at IS NOT NULL)))
                  OR (r.recipient=? AND r.delivered_at IS NOT NULL AND EXISTS
                     (SELECT 1 FROM demo_hr_membership h WHERE h.username=r.recipient AND h.company_id=r.company_id)))))
-            ORDER BY e.id DESC LIMIT 20
+            ORDER BY e.id DESC LIMIT 11
             """.formatted(Stages.ACTIVE_SQL),me,me,before==null?Long.MAX_VALUE:before,referral,me,System.currentTimeMillis(),me,me,me);
         require(!rows.isEmpty(),HttpStatus.NOT_FOUND);
         return rows.getFirst().get("id")==null ? List.of() : rows;

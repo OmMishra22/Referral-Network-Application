@@ -17,9 +17,7 @@
 .work-row .score { background:var(--tint); color:var(--accent); padding:3px 9px; border-radius:6px; }
 .empty-work { color:var(--sub); text-align:center; display:grid; justify-items:center; gap:7px; padding:30px 0; }
 .private-tools { padding:14px; border-radius:14px; }
-.private-tools h3,.priority-scale { display:flex; align-items:center; gap:8px; }
-.priority-scale button { flex:1; background:var(--paper); border:1px solid var(--stroke); padding:9px; }
-.priority-scale button[aria-pressed=true] { color:var(--paper); background:var(--ink); }
+.private-tools h3 { display:flex; align-items:center; gap:8px; }
 .member-case input[type=datetime-local] { min-width:0; max-width:100%; background:var(--paper); }
 @media(max-width:850px){
   .work-counts { grid-template-columns:repeat(3,1fr); }

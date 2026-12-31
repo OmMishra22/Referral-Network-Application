@@ -303,3 +303,10 @@ enforced it in the deployment job. Implemented the owner's labels-only
 choice in shared React screens. Checked keyboard operation, sample dates
 and recipient masking. See the [ledger](capability-ledger.md), [model
 selection](model-decisions.md) and [local results](evidence-pack.md).
+
+## P19 · Compact connections
+
+Inspected SQL, role boundaries and fictional data paths. Added test coverage
+for partial names, invite priority, disclosure and paging. Measured ranked
+search and isolated score aggregation. Checked the synthetic workflow with
+Chromium. See D36 and the P19 benchmark in the evidence pack.

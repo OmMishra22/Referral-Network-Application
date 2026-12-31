@@ -1,5 +1,9 @@
 # Resume here
 
+## P19 · Compact connections
+
+See D36 for universal HR discovery, search and private priority. Rebuild both client and Java locally. AWS remains frozen on older code. See the [benchmark](competition/evidence-pack.md) before changing scoring infrastructure.
+
 The owner confirmed private sign-in on the [AWS pilot](deployment.md#aws-pilot). The public site remains a walkthrough. The [React decision](decisions.md) supersedes the original Thymeleaf choice.
 The frontend is under `frontend/` and Spring Boot serves the compiled build. See the [local runbook](../README.md)
 and [verification record](competition/codex-usage.md).

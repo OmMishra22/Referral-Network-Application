@@ -1,6 +1,6 @@
 package com.referralnetwork.network;
 
-/** Shared only by HR queries. Compute from events so opting out takes effect on the next read. */
+/** Shared only by HR queries. Each eligible participant contributes to the baseline. */
 final class Credibility {
     private Credibility() {}
 
@@ -35,8 +35,8 @@ final class Credibility {
         ), scores AS (
           SELECT t.who,ROUND((20*(s+5*ps)+20*(i+5*pi)+10*(h+5*ph))/(n+5)
             +30*(replies+5*pr)/(requests+5),2) credibility
-          FROM totals t JOIN sample_profile prof ON prof.username=t.who CROSS JOIN rates
-          WHERE prof.discoverable AND n>=5 AND candidates>=3
+          FROM totals t CROSS JOIN rates
+          WHERE n>=5 AND candidates>=3
         ), baseline AS (
           SELECT COALESCE((SELECT AVG(credibility) FROM scores),20*ps+20*pi+10*ph+30*pr) neutral FROM rates
         )

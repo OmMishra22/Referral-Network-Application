@@ -1,3 +1,4 @@
+import {Priority} from './Priority'
 import {useEffect, useState, type ReactNode} from 'react'
 import {ArrowUpRight, CalendarClock, ChevronRight, Clock3, ListChecks, LockKeyhole, Search, Send, Users} from 'lucide-react'
 import {post} from './api'
@@ -23,9 +24,8 @@ function PrivateTools({item,save}:{item:Item;save:Save}) {
   return <section className="private-tools">
     <h3><LockKeyhole size={16}/> Only you can see these settings</h3>
     <p className="hint my-2">Priority for all referrals from @{item.finalReferrer} · 5 is highest</p>
-    <div className="priority-scale">{[1,2,3,4,5].map(priority=>
-      <button key={priority} aria-label={'Priority '+priority} aria-pressed={item.priority===priority}
-        onClick={()=>save('/hr/priority',{id:item.id,priority},'Referrer priority saved.')}>{priority}</button>)}</div>
+    <Priority key={item.finalReferrer+item.priority} peer={item.finalReferrer} value={item.priority}
+      save={priority=>save('/hr/priority',{id:item.id,priority},'Referrer priority saved.')}/>
     <form className="mt-3" onSubmit={e=>{
       e.preventDefault()
       save('/hr/follow-up',{id:item.id,at:new Date(at).getTime()},'Private follow-up scheduled.')

@@ -7,6 +7,8 @@ type Props={csrf:string;companies:{id:number;name:string}[];drafts:Draft[];revie
   refresh:()=>void;connections:()=>void}
 
 export function ReferrerInvite({csrf,companies,drafts,review,refresh,connections}:Props) {
+  const [index,setIndex]=useState(0)
+  const page=Math.min(index,Math.max(0,Math.ceil(drafts.length/10)-1))
   const [link,setLink]=useState('')
   const [busy,setBusy]=useState(false)
   const [error,setError]=useState('')
@@ -34,7 +36,7 @@ export function ReferrerInvite({csrf,companies,drafts,review,refresh,connections
     finally {setBusy(false)}
   }
   return <fieldset disabled={busy} className="mt-5 grid gap-3 min-w-0">
-    <h3>Invite referrer</h3>
+    <details open={!!link}><summary className="cursor-pointer font-semibold">Invite referrer</summary>
     <p className="hint">One use · 7 days. Share the link privately. Check the account before sending. No application details travel with the link.</p>
     <form onSubmit={create} className="grid gap-3">
       <label>Target company<SearchSelect name="company" required defaultValue="">
@@ -44,8 +46,9 @@ export function ReferrerInvite({csrf,companies,drafts,review,refresh,connections
       <button className="secondary">Create invitation link</button>
     </form>
     {link && <label>Copy this link now<input aria-label="Referrer invitation" readOnly value={link} onFocus={e=>e.target.select()}/></label>}
+    </details>
     {error && <p role="alert">{error}</p>}
-    {drafts.map(d=><article className="panel-note grid gap-2" key={d.id}>
+    {drafts.slice(page*10,page*10+10).map(d=><article className="panel-note grid gap-2" key={d.id}>
       <b>{d.title} · {companies.find(c=>c.id===d.company)?.name}</b>
       <small>Expires {new Date(d.expires).toLocaleString()}</small>
       {d.claimant ? <><strong>{d.name} (@{d.claimant})</strong>
@@ -53,6 +56,10 @@ export function ReferrerInvite({csrf,companies,drafts,review,refresh,connections
           : <button className="secondary" onClick={connections}>Verify connection</button>}</> : 'Waiting for a referrer'}
       <button className="danger" onClick={()=>cancel(d.id)}>Cancel referral invite</button>
     </article>)}
+    {drafts.length>10 && <div className="between">
+      <button disabled={!page} onClick={()=>setIndex(page-1)}>Previous</button>
+      <button disabled={page*10+10>=drafts.length} onClick={()=>setIndex(page+1)}>Next</button>
+    </div>}
   </fieldset>
 }
 

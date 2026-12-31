@@ -197,3 +197,10 @@ AWS changes and supplied four market references. They chose labels with an
 explanation of real verification over simulating stored checks. This kept
 the existing rules intact. The year follows the Git timeline. Exact cutoff
 and independent rights review remain open.
+
+## P19 · The owner reviewed the connection experience
+
+The owner identified excess scrolling, redundant HR directories and inconsistent
+name matching. They chose ten visible results, one numeric priority field,
+priority at invitation and acceptance, universal discovery and explicit HR
+access to previously private eligible scores. They switched effort to Medium.

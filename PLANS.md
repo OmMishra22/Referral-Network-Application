@@ -1,5 +1,7 @@
 # Referral Network delivery plan
 
+P19 measured HR discovery on 10,000 profiles. Next compare query plans and test concurrent HTTP reads with realistic connection density. Keep AWS frozen.
+
 Milestone 1 passed local packaging and isolation checks. Milestone 2 is underway. The [checkpoint](docs/progress.md) identifies what exists.
 The [owner decisions](docs/decisions.md) govern the [full policy](docs/business-rules.md).
 The original 25-day estimate assumed 54–71 hours. Rebase it on the confirmed deadline

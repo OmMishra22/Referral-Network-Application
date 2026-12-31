@@ -14,7 +14,7 @@ admin.practice  Approve or decline try_pending. Test delegating admin grants.
 
 CONNECTIONS AND ACCESS
 try_fresh       Candidate for a new request. Connected to try_first. Pending invite to try_hr.
-try_guest       Unconnected user. Opted in as New. Try discovery or claim a referrer invite.
+try_guest       Unconnected user. Appears as New. Try Find people or claim a referrer invite.
 try_other       Second HR at Maple Studio. Should not see try_hr's cases or priority.
 try_pending     Professional requesting HR access at Cedar Works.
 
@@ -47,7 +47,7 @@ try_withdrawn   Candidate withdrew. Other participants lost access.
 try_expired     Deadline passed. Background worker adds the expiry event.
 
 On a fresh P17 practice database, try_hr can open Profile > Connections to
-compare try_source (scored) with private profiles and Discover > try_guest (New).
+compare try_source (scored) with other professionals and Find people > try_guest (New).
 Try_other can discover try_source without access to the other HR user's priority.
 Older databases keep existing cases. Use the fresh command for these examples.
 

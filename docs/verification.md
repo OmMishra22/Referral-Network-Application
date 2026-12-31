@@ -23,7 +23,7 @@ access rules, identity providers or score bonuses are introduced here.
 | Email | A separate test code for an example.test mailbox | The test code can be displayed locally. No proof of work email, career email, employment or identity. |
 | Candidate | Can request a referral without a government ID | No voluntary identity verification provider is connected |
 | Referrer | Accepted connection, first-hand vouch and consent rules | No production work-email requirement yet |
-| Credibility | Smoothed hiring outcomes and on-time answers, visible under the opt-in rules | No work-email or employer points. A confirmed email alone cannot indicate referral quality. |
+| Credibility | Smoothed hiring outcomes and on-time answers, visible only to HR for eligible professionals | No work-email or employer points. A confirmed email alone cannot indicate referral quality. |
 
 ## Comparison supplied by the owner
 

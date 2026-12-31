@@ -122,7 +122,7 @@ class PracticeAccounts implements ApplicationRunner {
         db.update("UPDATE referral_case SET interview_ms=? WHERE id=?",System.currentTimeMillis()-1,hired);
         for(String action:new String[]{"attended","offer","hire"}) act("try_hr",hired,action);
         // Let the same professional exercise both sides of the workflow. Five decided
-        // referrals from distinct candidates make one opt-in score observable in practice.
+        // referrals from distinct candidates make one eligible score observable in practice.
         for(String applicant:new String[]{"try_first","try_second","try_route"}) {
             link(applicant,"try_source");
             referrals.request(()->applicant,new Referrals.Request("try_source",1,null,"Technical lead","","",
@@ -133,8 +133,6 @@ class PracticeAccounts implements ApplicationRunner {
             act("try_hr",historical,"shortlist");
             act("try_hr",historical,"reject");
         }
-        edges.preference(()->"try_source",new Connections.Preference(true));
-        edges.preference(()->"try_guest",new Connections.Preference(true));
         long closed=deliver("closed","Ira Sen","Content designer");
         act("try_hr",closed,"shortlist");
         act("try_hr",closed,"close");
