@@ -8,13 +8,13 @@ All names, email addresses, jobs and activity are fictional.
 
 START HERE
 try_first       Inbox. Accept Neha's request, write a vouch or review the hold.
-try_consent     Inbox > Needs you. Inspect the HR recipient and approve or decline.
+try_consent     Inbox > Needs you. Inspect a hidden HR handoff and approve or decline.
 try_hr          Hiring desk. Priority, interview, overdue follow-up, offer and hold.
 admin.practice  Approve or decline try_pending. Test delegating admin grants.
 
 CONNECTIONS AND ACCESS
 try_fresh       Candidate for a new request. Connected to try_first. Pending invite to try_hr.
-try_guest       Unconnected user. Try discovery or claim a referrer invite.
+try_guest       Unconnected user. Opted in as New. Try discovery or claim a referrer invite.
 try_other       Second HR at Maple Studio. Should not see try_hr's cases or priority.
 try_pending     Professional requesting HR access at Cedar Works.
 
@@ -25,7 +25,7 @@ try_hold        Initial review on a 24-hour hold with try_first.
 try_consent     HR consent pending on a named direct request (also listed above).
 
 TWO REFERRERS
-try_handoff     Approve or refuse sharing with try_second.
+try_handoff     Approve or refuse a hidden second referrer.
 try_route       First referrer for the two-hop examples. Check progress.
 try_two         Candidate who gave advance consent. Awaiting try_second.
 try_second      Accept the cloud role, then propose try_hr.
@@ -33,7 +33,7 @@ try_choose      Candidate awaiting HR selection by try_second.
 try_routed      Candidate already delivered via try_route and try_second, priority 5.
 
 HR AND OUTCOMES
-try_source      Referrer with five active cases. Test capacity and result-only notices.
+try_source      Referrer with five active cases. Test capacity, credibility and result-only notices.
 try_queue       Delivered to try_hr, now on hold.
 try_screen      Screening started.
 try_shortlist   Shortlisted, ready for an interview.
@@ -45,6 +45,11 @@ try_closed      Closed after shortlist.
 try_declined    Referrer declined. Referrer no longer sees this case.
 try_withdrawn   Candidate withdrew. Other participants lost access.
 try_expired     Deadline passed. Background worker adds the expiry event.
+
+On a fresh P17 practice database, try_hr can open Profile > Connections to
+compare try_source (scored) with private profiles and Discover > try_guest (New).
+Try_other can discover try_source without access to the other HR user's priority.
+Older databases keep existing cases. Use the fresh command for these examples.
 
 Use separate browser profiles, or sign out between roles. For a PDF test,
 start the local scanner, upload a fictional PDF as try_fresh, and attach it

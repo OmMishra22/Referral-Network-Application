@@ -69,7 +69,7 @@ export function InboxBoard({rows,now,query,setQuery,filter,setFilter,clear,setAc
           {(['All', ...groups] as const).map(group => <button key={group} aria-pressed={filter === group}
             onClick={() => setFilter(group)}>{group === 'All' ? 'All' : groupLabel[group]}</button>)}
         </div>
-        {results.map(row => <button className="case-row" key={row.id} onClick={() => setActive(row.id)}>
+        {results.map(row => <button className={row.status==='Hired'?'case-row hired-alert':'case-row'} key={row.id} onClick={() => setActive(row.id)}>
           <Logo item={row}/>
           <span className="identity"><strong>{row.candidate || row.role}</strong>
             <small>{row.candidate && row.role + ' · '}{row.company}</small></span>

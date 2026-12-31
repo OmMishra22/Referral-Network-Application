@@ -118,3 +118,16 @@ a.secondary { border-radius: 10px; text-decoration: none; font-weight: 600; }
 .case-dialog :is(input, textarea) { display: block; margin-top: 6px; font-weight: 400; }
 .case-dialog textarea { padding: 12px; border: 1px solid var(--stroke); border-radius: 10px; width: 100%; }
 .between { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.walkthrough {width:min(100%,1080px);min-width:0}
+.walkthrough .workspace {max-width:none}
+.sample-roles {display:flex;flex-wrap:wrap;gap:8px}
+.sample-roles button {font-size:14px;flex:1 1 auto}
+.sample-roles button[aria-pressed=true]{background:#104e40;color:white}
+.walkthrough > section:first-child > .between {flex-wrap:nowrap}
+@media(max-width:520px){
+  .walkthrough > section:first-child {padding:14px}
+  .sample-roles {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sample-roles button {padding:7px 2px;font-size:12px;line-height:1.25;min-height:38px}
+  .sample-roles .success {grid-column:span 2;min-height:26px}
+}
+@media print {.walkthrough > section:first-child {display:none}}

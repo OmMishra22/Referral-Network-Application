@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { Bell, CheckCheck, ChevronRight } from 'lucide-react'
-import { request, post } from './api'
+import { fictional, request, post } from './api'
 import './bell.css'
 
 const delivery = {
   SENT:'Sent to Mailpit',PENDING:'Mailpit queued',FAILED:'Mailpit failed · check SMTP port 1025',
   OFF:'Mailpit off at event time',SKIPPED:'Mail skipped · use @example.test in Profile'
 }
-type Notice = {id:number;title:string;destination:'Workspace'|'Inbox'|'Connections'|'Profile';seen:boolean;at:number;delivery:keyof typeof delivery}
+type Notice = {kind:string;id:number;title:string;destination:'Workspace'|'Inbox'|'Connections'|'Profile';seen:boolean;at:number;delivery:keyof typeof delivery}
 
 export function NotificationBell({csrf}:{csrf:string}) {
   const root=useRef<HTMLDivElement>(null)
@@ -57,9 +57,9 @@ export function NotificationBell({csrf}:{csrf:string}) {
       <div className="between"><h2>Notifications</h2><span className="badge">{unread} unread</span></div>
       {error && <p role="alert">{error}</p>}
       {!error && data?.items.length===0 && <p className="hint"><CheckCheck size={18}/>No updates on this page</p>}
-      {data?.items.map(n=><button className="notice" key={n.id} onClick={()=>follow(n)}>
+      {data?.items.map(n=><button className={n.kind==="HIRED"?"notice hired-alert":"notice"} key={n.id} onClick={()=>follow(n)}>
         <i aria-label={n.seen?'Read':'Unread'} className={n.seen?'':'unread'}/>
-        <span>{n.title}<small>{new Date(n.at).toLocaleString()} · {n.destination}</small><small>{delivery[n.delivery]}</small></span>
+        <span>{n.title}<small>{new Date(n.at).toLocaleString()} · {n.destination}</small>{!fictional && <small>{delivery[n.delivery]}</small>}</span>
         <ChevronRight size={15}/>
       </button>)}
       {(page>0 || data?.items.length===10) && <div className="between">

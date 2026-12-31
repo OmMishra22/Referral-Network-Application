@@ -19,6 +19,68 @@ class Recruitment {
 
     Recruitment(JdbcTemplate db) { this.db=db; }
 
+    record SourceFilter(@Size(max=60) String search,@Min(1) @Max(5) Integer priority,Integer page,Boolean discover) {}
+
+    @PostMapping("/sources")
+    Map<String,Object> sources(Principal actor,@Valid @RequestBody SourceFilter input) {
+        String me=actor.getName();
+        String search=input.search==null?"":input.search.strip();
+        int offset=Referrals.offset(input.page==null?0:input.page);
+        if(Boolean.TRUE.equals(input.discover)){
+            var members=db.queryForList(Credibility.CTE+"""
+                SELECT p.username peer,p.display_name name,sc.credibility
+                FROM sample_profile p LEFT JOIN scores sc ON sc.who=p.username CROSS JOIN baseline
+                WHERE p.discoverable AND p.username NOT IN (?,?,?)
+                  AND EXISTS (SELECT 1 FROM demo_hr_membership WHERE username=?)
+                  AND NOT EXISTS (SELECT 1 FROM demo_hr_membership WHERE username=p.username)
+                  AND NOT EXISTS (SELECT 1 FROM member_connection c
+                    WHERE c.member_a=LEAST(?,p.username) AND c.member_b=GREATEST(?,p.username)
+                    AND (c.accepted OR c.expires_ms>?))
+                  AND LOCATE(?,CONCAT_WS(' @',p.display_name,p.username))>0
+                ORDER BY COALESCE(sc.credibility,neutral) DESC,p.username LIMIT 51 OFFSET ?
+                """,me,"professional","hr",me,me,me,System.currentTimeMillis(),search,offset);
+            return Map.of("items",members.stream().limit(50).toList(),"more",members.size()>50);
+        }
+        var rows=db.queryForList(Credibility.CTE+"""
+            SELECT p.username AS peer,p.display_name AS name,COALESCE(pr.priority,3) AS priority,
+              p.discoverable,sc.credibility,%s
+            FROM member_connection c JOIN sample_profile p ON p.username=IF(c.member_a=?,c.member_b,c.member_a)
+            LEFT JOIN hr_referrer_priority pr ON pr.owner_name=? AND pr.source_username=p.username
+            LEFT JOIN scores sc ON sc.who=p.username CROSS JOIN baseline
+            WHERE (c.member_a=? OR c.member_b=?) AND c.accepted
+              AND EXISTS (SELECT 1 FROM demo_hr_membership WHERE username=?)
+              AND NOT EXISTS (SELECT 1 FROM demo_hr_membership WHERE username=p.username)
+              AND (? IS NULL OR COALESCE(pr.priority,3)=?)
+              AND LOCATE(?,CONCAT_WS(' @',p.display_name,p.username))>0
+            ORDER BY rankScore DESC,p.username LIMIT 51 OFFSET ?
+            """.formatted(Credibility.rank("pr.priority")),me,me,me,me,me,input.priority,input.priority,search,offset);
+        return Map.of("items",rows.stream().limit(50).toList(),"more",rows.size()>50);
+    }
+
+    record Period(@Positive long start,@Positive long end) {}
+
+    // Count each delivery once, including applications that have since left the desk.
+    @PostMapping("/report")
+    Map<String,Object> report(Principal actor,@Valid @RequestBody Period range) {
+        Referrals.require(range.start<range.end,HttpStatus.BAD_REQUEST);
+        return db.queryForMap("""
+            SELECT COUNT(*) AS received,COUNT(reviewed) AS reviewed,COUNT(shortlisted) AS shortlisted,
+              COUNT(interviewed) AS interviewed,COUNT(IF(stage='hired',1,NULL)) AS hired,
+              COUNT(IF(stage='rejected',1,NULL)) AS rejected,AVG(hire_time) AS averageMs
+            FROM (
+              SELECT r.id,r.stage,
+                MAX(IF(e.operation IN ('screen','shortlist','interview','offer','hire','reject','close'),1,NULL)) reviewed,
+                MAX(IF(e.operation='shortlist',1,NULL)) shortlisted,
+                MAX(IF(e.operation='attended',1,NULL)) interviewed,
+                MIN(IF(e.operation='hire' AND e.occurred_ms>=r.delivered_at,e.occurred_ms-r.delivered_at,NULL)) hire_time
+              FROM referral_case r LEFT JOIN referral_event e ON e.referral_id=r.id AND e.actor=r.recipient
+              WHERE r.recipient=? AND r.delivered_at>=? AND r.delivered_at<? AND r.withdrawn_at IS NULL
+                AND EXISTS (SELECT 1 FROM demo_hr_membership h WHERE h.username=r.recipient AND h.company_id=r.company_id)
+              GROUP BY r.id,r.stage
+            ) cohort
+            """,actor.getName(),range.start,range.end);
+    }
+
     record Query(@Size(max=100) String search, String filter, Integer page,
                  @Positive Long start, @Positive Long end) {}
     record Priority(@Positive long id,@Min(1) @Max(5) int priority) {}
@@ -55,13 +117,14 @@ class Recruitment {
             FROM referral_case r
             """+matching,end,start,end,me,search);
         // Join priority only for this authenticated HR owner. Sort before pagination.
-        var items=db.queryForList(Referrals.CASE_FIELDS+"""
-            ,COALESCE(second_referrer,referrer) AS finalReferrer,
+        var items=db.queryForList(Credibility.CTE+Referrals.CASE_FIELDS+"""
+            ,COALESCE(second_referrer,referrer) AS finalReferrer,sc.credibility,%s,
              COALESCE(p.priority,3) AS priority,follow_up_ms AS followUp,delivered_at AS receivedAt
             FROM referral_case r LEFT JOIN hr_referrer_priority p
               ON p.owner_name=r.recipient AND p.source_username=COALESCE(r.second_referrer,r.referrer)
-            """+matching+filter+"""
-             ORDER BY COALESCE(p.priority,3) DESC,delivered_at DESC,r.id DESC LIMIT 51 OFFSET ?
+            LEFT JOIN scores sc ON sc.who=COALESCE(r.second_referrer,r.referrer) CROSS JOIN baseline
+            """.formatted(Credibility.rank("p.priority"))+matching+filter+"""
+             ORDER BY rankScore DESC,delivered_at DESC,r.id DESC LIMIT 51 OFFSET ?
             """,me,me,me,me,now,me,search,Referrals.offset(query.page==null?0:query.page));
         return Map.of("totals",totals,"items",items.stream().limit(50).toList(),"more",items.size()>50);
     }

@@ -4,7 +4,7 @@ export type Referral = {
   id: number; company: number; title: string; note: string; link: string; job: number | null
   candidate: string; referrer: string; recipient: string | null
   second?: string; secondName?:string; secondHeadline?:string; career?:string|null
-  interviewAt?:number; advance?:boolean; approvedEmail?:string
+  interviewAt?:number; attendedAt?:number; allowHidden?:boolean; advance?:boolean; approvedEmail?:string
   contactEmail?: string; candidateName: string; recipientName: string; recipientHeadline: string
   vouch: string; stage: string; deadline: number | null; reminded: boolean
   holdUntil: number | null; attached: boolean
@@ -45,11 +45,11 @@ export function memberRows(items:Referral[],companies:{id:number;name:string}[],
       routing: c.second===me && 'Choose HR',
       requested: reviewer && 'Review request', accepted: reviewer && 'Write a vouch',
       proposed: owner && 'Review consent', delivered: hr && 'Review application',
-      screening: hr && 'Screen candidate', interview: meeting ? 'Attend interview' : hr && 'Review interview', offer: hr && 'Review offer',
+      screening: hr && 'Screen candidate', interview: meeting ? 'Attend interview' : hr ? c.attendedAt?'Decide next step':'Review interview' : false, offer: hr && 'Review offer',
       shortlisted: hr && 'Review shortlist',
     }
     const action = commands[c.stage]
-    const status = stageLabels[c.stage]
+    const status = c.stage==='interview' && c.attendedAt?'Interview completed':stageLabels[c.stage]
     const detail = meeting ? 'Attend interview' : held ? 'On hold' : action && c.holdUntil ? 'Hold expired · decide now'
       : action || (c.stage === 'accepted' ? 'Waiting for vouch' : c.stage === 'proposed' ? 'Waiting for consent' : status)
     const attentionAt = meeting ?? (closed ? null : held ? Math.min(c.holdUntil!,c.deadline ?? Infinity) : c.deadline)

@@ -97,3 +97,11 @@ Keep practice data isolated. Link each release to decisions, owner input,
 capabilities, sourced model settings and verification. AWS OIDC automation
 is opt-in. Next validate cloud recovery and address professional referral
 outcomes without exposing private HR data.
+
+## P17 · Referral outcomes and HR discovery
+
+Acceptance covers private results, per-hop identity controls, real attendance
+evidence, delivery-period conversion, priority search and ranked opt-in
+discovery. Compare shared demo screens to actual member tests. Next benchmark
+ranking on realistic history, validate low-volume bias and rehearse V16
+rollout and recovery before opening access.

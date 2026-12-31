@@ -79,10 +79,10 @@ class DeadlinesIT {
             VALUES ('timer_first','timer_owner','timer_owner',true,?)
             """,now+day);
         deadlines.process(now);
-        referrals.act(()->"timer_first",new Referrals.Action(id,"accept",null,null,null,null));
+        referrals.act(()->"timer_first",new Referrals.Action(id,"accept",null,null,null,null,false));
         long due=db.queryForObject("SELECT deadline FROM referral_case WHERE id=?",Long.class,id);
         deadlines.process(due-day);
-        referrals.act(()->"timer_owner",new Referrals.Action(id,"remind",null,null,null,null));
+        referrals.act(()->"timer_owner",new Referrals.Action(id,"remind",null,null,null,null,false));
         deadlines.process(due-1);
         assertEquals(2,count(id,"timer_first","DEADLINE"));
         assertEquals(1,count(id,"timer_first","REMINDER"));

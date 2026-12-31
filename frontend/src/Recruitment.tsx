@@ -4,7 +4,7 @@ import {post} from './api'
 import {stageLabels, type Referral} from './memberInbox'
 import './recruitment.css'
 
-type Item=Referral & {finalReferrer:string; priority:number; receivedAt:number; followUp:number|null}
+type Item=Referral & {rankScore?:number;credibility?:number;finalReferrer:string; priority:number; receivedAt:number; followUp:number|null}
 type Queue={items:Item[]; totals:{total:number;due:number;today:number;offers:number;held:number};more:boolean}
 type Save=(path:string,body:object,message:string)=>Promise<boolean>
 const cards=[
@@ -84,7 +84,7 @@ export function Recruitment({csrf,refresh,save,details,clear}:{csrf:string;refre
       </button>)}</div>
     <div className="card work-list" aria-busy={loading}>
       <div className="between gap-3 flex-wrap"><h3>Recruitment queue</h3>
-        <span className="hint flex items-center gap-1"><LockKeyhole size={14}/>Private priority · newest first on ties</span></div>
+        <span className="hint flex items-center gap-1"><LockKeyhole size={14}/>Private rank · 70% priority + 30% credibility · newest first on ties</span></div>
       <div className="lanes my-4">{['all',...steps].map(step=>
         <button key={step} aria-pressed={filter===step} onClick={()=>choose(step)}>
           {step==='all'?'All stages':step==='delivered'?'New':stageLabels[step]}</button>)}</div>
@@ -94,7 +94,7 @@ export function Recruitment({csrf,refresh,save,details,clear}:{csrf:string;refre
         const held=row.holdUntil && row.holdUntil>now
         return <button className="work-row" key={row.id} onClick={()=>{clear();setSelected(row.id)}}>
           <span className="person"><b>{row.candidateName}</b><small>{row.title} · #{row.id}</small></span>
-          <span><b className="score">P{row.priority}</b><small>@{row.finalReferrer}</small></span>
+          <span><b className="score">P{row.priority}</b><small>@{row.finalReferrer}</small>{row.rankScore!=null && <small>Rank {row.rankScore} · {row.credibility==null?'Neutral baseline':'Credibility '+row.credibility}</small>}</span>
           <span><b>{stageLabels[row.stage]}</b><small>{row.holdUntil ? held?'Held until '+when(row.holdUntil):'Hold ended · review' :
             row.stage==='interview' && row.interviewAt?when(row.interviewAt):'Received '+when(row.receivedAt)}</small></span>
           <span className={row.followUp && row.followUp<now?'danger':''}>{row.followUp ? 'Follow up' : 'Set follow-up'}

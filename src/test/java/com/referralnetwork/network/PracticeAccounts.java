@@ -86,13 +86,13 @@ class PracticeAccounts implements ApplicationRunner {
         act("try_first",waiting,"accept");
         long consent=request("consent","Zoya Rao","Java developer","try_first",false);
         act("try_first",consent,"accept");
-        act("try_first",consent,"propose");
+        referrals.act(()->"try_first",new Referrals.Action(consent,"propose","try_hr","We worked together.",null,null,true));
         long hold=request("hold","Ken Li","UX designer","try_first",false);
         act("try_first",hold,"hold");
 
         long hop=request("handoff","Noah Lee","Data engineer","try_route",false);
         act("try_route",hop,"accept");
-        act("try_route",hop,"delegate");
+        referrals.act(()->"try_route",new Referrals.Action(hop,"delegate","try_second","We built a dashboard together.",null,null,true));
         long second=request("two","Isha Patel","Cloud engineer","try_route",true);
         act("try_route",second,"accept");
         act("try_route",second,"delegate");
@@ -118,7 +118,23 @@ class PracticeAccounts implements ApplicationRunner {
         long rejected=deliver("rejected","Gia Khan","Product manager");
         act("try_hr",rejected,"reject");
         long hired=deliver("hired","Omar Ali","UI engineer");
-        for(String action:new String[]{"screen","interview","offer","hire"}) act("try_hr",hired,action);
+        for(String action:new String[]{"screen","interview"}) act("try_hr",hired,action);
+        db.update("UPDATE referral_case SET interview_ms=? WHERE id=?",System.currentTimeMillis()-1,hired);
+        for(String action:new String[]{"attended","offer","hire"}) act("try_hr",hired,action);
+        // Let the same professional exercise both sides of the workflow. Five decided
+        // referrals from distinct candidates make one opt-in score observable in practice.
+        for(String applicant:new String[]{"try_first","try_second","try_route"}) {
+            link(applicant,"try_source");
+            referrals.request(()->applicant,new Referrals.Request("try_source",1,null,"Technical lead","","",
+                null,true,true,null,applicant+"@example.test",true));
+            long historical=db.queryForObject("SELECT MAX(id) FROM referral_case WHERE candidate=?",Long.class,applicant);
+            act("try_source",historical,"accept");
+            act("try_source",historical,"propose");
+            act("try_hr",historical,"shortlist");
+            act("try_hr",historical,"reject");
+        }
+        edges.preference(()->"try_source",new Connections.Preference(true));
+        edges.preference(()->"try_guest",new Connections.Preference(true));
         long closed=deliver("closed","Ira Sen","Content designer");
         act("try_hr",closed,"shortlist");
         act("try_hr",closed,"close");
@@ -153,7 +169,7 @@ class PracticeAccounts implements ApplicationRunner {
         member(user,name,title);
         link(user,source);
         referrals.request(()->user,new Referrals.Request(source,1,null,title,"","Fictional application for local testing",
-            null,true,advance,null,advance?user+"@example.test":null));
+            null,true,advance,null,advance?user+"@example.test":null,true));
         return db.queryForObject("SELECT id FROM referral_case WHERE candidate=?",Long.class,user);
     }
 
@@ -172,6 +188,6 @@ class PracticeAccounts implements ApplicationRunner {
         };
         Long time=action.equals("interview") ? System.currentTimeMillis()+Duration.ofHours(2).toMillis() : null;
         referrals.act(()->who,new Referrals.Action(id,action,target,
-            target==null?null:"We worked together on a reporting project.",null,time));
+            target==null?null:"We worked together on a reporting project.",null,time,false));
     }
 }

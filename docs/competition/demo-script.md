@@ -79,3 +79,13 @@ URL.
 All demonstration data must be clearly marked as synthetic.
 
 Prepare both a fresh-start demo and useful checkpoints.
+
+## P17 · One-minute fictional outcome rehearsal
+
+Open the [walkthrough](https://referral-network-application.vercel.app/#demo).
+Show the candidate's masked consent review. Switch to HR and confirm the QA
+offer as hired. Switch back to see the highlighted alert and open the bell.
+Show the referrer's summary with no closed case details. In HR Reports compare
+received, reviewed and hires. Under Profile → Connections, filter priority
+5 then open Discover. Explain that scores here are illustrative. Use the
+separate practice database to verify the computed scores.

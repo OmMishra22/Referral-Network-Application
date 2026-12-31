@@ -94,7 +94,7 @@ export function MemberLogin({ csrf, google }: { csrf: string; google: boolean })
           {hr && <label>Company<SearchSelect name="company"><option value="1">Maple Studio</option><option value="2">Cedar Works</option></SearchSelect></label>}
           <p className="hint">Use an @example.test email for local Mailpit delivery.</p>
           <p className="hint">{hr ? 'You start as a professional until the owner approves your company membership.' :
-            'Professionals can request referrals and refer others.'} Mobile stays private. Sharing your email with a named HR recipient requires your approval.</p>
+            'Professionals can request referrals and refer others.'} Mobile stays private. Sharing your email with an approved HR recipient requires your approval.</p>
         </div>}
         <label className="block mt-4" htmlFor="member-name">Username</label>
         <div className="password relative mt-2">
