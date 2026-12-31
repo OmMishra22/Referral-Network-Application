@@ -1,5 +1,9 @@
 # Private pilot and release plan
 
+**Standing freeze under D34.** No AWS uploads, deployments, writes or
+private relay calls. Keep the workflow blocked. The AWS sections below are
+historical and for reference only.
+
 ## AWS pilot
 
 On 30 December 2026 the owner reported working registration, login and

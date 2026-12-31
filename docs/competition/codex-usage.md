@@ -293,3 +293,13 @@ React screens and server rules and exercised synthetic requests, MySQL and
 Chromium. [Decision log](../decisions.md) · [Capabilities](capability-ledger.md)
 · [Verification](evidence-pack.md). The earlier model history edit from main
 was merged before adding P17. No inferred historical effort levels.
+
+## P18 · Challenge review and verification explanations
+
+Compared the owner-supplied text with repository history, tests and CI.
+Mapped all eight stages to artifacts and added a CI packaging check for a
+standalone fictional release. Recorded the AWS freeze in instructions and
+enforced it in the deployment job. Implemented the owner's labels-only
+choice in shared React screens. Checked keyboard operation, sample dates
+and recipient masking. See the [ledger](capability-ledger.md), [model
+selection](model-decisions.md) and [local results](evidence-pack.md).

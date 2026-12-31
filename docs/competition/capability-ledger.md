@@ -42,3 +42,27 @@ its use. Use the GitHub history for exact revisions and timestamps.
 - **Failure and fix** Missing notice kind and source search failed first. Optional discovery required a nullable request field. Existing history changed the platform prior, so compare against measured rates instead of assuming an empty platform. A browser check expected the wrong example rank. Verified 70.5 for priority 4 and credibility 60.
 - **Validation** [P17 checks](evidence-pack.md). No real personal data. Public network inspection blocked. No native Windows run.
 - **Trace** feature/referral-signals, V16, CredibilityIT, NetworkIT, fictional.test.mjs, Walkthrough, Sources and HiringReport. The export links commits, PRs and available Actions runs.
+
+## P18 · Submission review and verification labels
+
+- **Objective** Compare the project with the supplied challenge text, keep
+  AWS untouched and explain proposed trust checks in the product.
+- **Owner** Supplied the market comparison, workshop timing, handover
+  confirmation, challenge wording, AWS freeze and labels-only choice.
+- **Decisions** D34 and D35. Package a standalone fictional release to remove
+  the need for judge access to member services. Use explanations instead of
+  adding a provider, database records or scoring changes.
+- **Capabilities** Repository audit, owner clarification, test-first changes,
+  workflow review, React implementation, browser testing and evidence export.
+- **Tools and plugins** Codex workspace tools and interactive clarification,
+  Git and GitHub CLI, curl, Python, Chromium with Playwright, Docker Compose,
+  MySQL, ClamAV, Maven, Node, TypeScript and Vite. GitHub Actions and Vercel
+  are repository integrations. No AWS session or live verification provider.
+- **Failure and fix** Tests initially found no release builder, hard freeze
+  or verification module. Added all three and reran. The network denied
+  access to the four market links. Kept claims attributed and provisional.
+- **Validation** 50 Java and 35 frontend tests passed. Local browser checks
+  covered mobile and desktop, keyboard expansion, private consent, dated
+  examples and simulated API failure. The release contains synthetic data.
+- **Trace** [Checklist](challenge.md), [D34 and D35](../decisions.md),
+  [guide](../verification.md) and the merge and CI index in the exported pack.

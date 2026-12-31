@@ -129,7 +129,7 @@ export default function Admin({csrf}:{csrf:string}) {
     <fieldset disabled={busy} className="min-w-0">
       {current==='requests' && <article className="card block-panel">
         <h2>HR access requests</h2>
-        <p className="muted mt-2">Check the applicant and company before approving. Access starts at the next sign-in.</p>
+        <p className="muted mt-2">This grants pilot HR access at the next sign-in. Review the applicant and company. This action does not verify company registration, mailbox control or employer authorization.</p>
         {!data.requests.length && <p className="admin-empty"><ShieldCheck/>No pending requests here.</p>}
         <ul className="mt-5">{data.requests.map(r=><li className="between py-5" key={r.username}>
           <div><strong>{r.name}</strong> <span className="hint">@{r.username}</span><p>{r.company}</p></div>

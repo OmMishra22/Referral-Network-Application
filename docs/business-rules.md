@@ -255,7 +255,9 @@ For the competition:
 
 For a real startup:
 
-The company and HR verification process is still undecided.
+D35 approves labels and explanations only. The [proposed checks](verification.md)
+remain undecided for real deployment. No sample label confers privileges
+or credibility points.
 
 Do not claim that a real verification infrastructure exists.
 

@@ -20,7 +20,7 @@ sha = run("git","rev-parse","HEAD").decode().strip()
 base = "https://github.com/"+repo
 files = ["README.md","PLANS.md","AGENTS.md","CHANGELOG.md","CONTRIBUTING.md",
          "docs/decisions.md","docs/progress.md","docs/business-rules.md","docs/testing.md",
-         "docs/deployment.md","docs/security.md","docs/windows-commands.txt","docs/practice-accounts.txt",
+         "docs/deployment.md","docs/security.md","docs/judge.md","docs/verification.md","docs/windows-commands.txt","docs/practice-accounts.txt",
          "ops/aws/README.md",".github/workflows/verify.yml",".github/workflows/aws-pilot.yml"]
 files.extend(run("git","ls-tree","-r","--name-only",sha,"docs/competition").decode().splitlines())
 files = [name for name in files if Path(name).suffix in {".md",".txt",".yml"}]
@@ -31,7 +31,7 @@ runs = json.loads(run("gh","run","list","--repo",repo,"--limit","500",
 history = run("git","log",sha,"--format=%H %cI").decode().splitlines()
 included = {line.split()[0] for line in history}
 index = ["# Referral Network competition snapshot", "", f"[Source at {sha}]({base}/tree/{sha})",
-         "", "Start with [the evidence pack](docs/competition/evidence-pack.md).",
+         "", "Start with [the challenge checklist](docs/competition/challenge.md) and [the evidence pack](docs/competition/evidence-pack.md).",
          "Private infrastructure, individual test credentials and raw logs are excluded.",
          "GitHub links reflect results available at export. Use the source link for files outside this snapshot.",
          "", "## Merged changes in this history", ""]

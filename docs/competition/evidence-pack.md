@@ -2,22 +2,21 @@
 
 [Capability ledger](capability-ledger.md) · [Owner decisions](../decisions.md) · [Release history](../../CHANGELOG.md)
 
-The owner supplied the following rubric and deliverables. Verify the
-[contest rules](https://www.geeksforgeeks.org/build-with-codex-access-code),
-original-idea eligibility, allowed start date, deadline, rights and publication
-permissions before submission. The PDF is planning material.
+Start with the [eight challenge stages and submission checks](challenge.md).
+The owner provided the One-Month Challenge instructions at P18. The earlier
+planning document suggested the following weights. The supplied challenge
+text does not assign these points. Do not use them as an official grade.
 
 | Criterion | Points | Evidence to inspect |
 |---|---:|---|
 | Lifecycle coverage and depth | 30 | [Plan](../../PLANS.md), [progress](../progress.md), [verification](../testing.md) |
 | Codex capability use and fit | 25 | [Activity log](codex-usage.md) |
 | Model and reasoning-effort discipline | 20 | [Model records](model-decisions.md) |
-| Working result and engineering craft | 15 | [Release checklist](../deployment.md), [demo rehearsal](demo-script.md), runtime proof pending |
+| Working result and engineering craft | 15 | [Release checklist](../deployment.md), [demo rehearsal](demo-script.md), [runnable release](challenge.md) |
 | Problem worth solving and originality | 10 | [Product](../../README.md), [owner interventions](human-interventions.md) |
 
 Submission needs a public repository with genuine history and AGENTS.md, this pack
-with stage and model evidence, and a working URL or runnable release. Public access,
-the working result and submission are unverified.
+with stage and model evidence, and a working URL or runnable release. The repository is public. See the checklist for release evidence, eligibility and remaining limits. Submission is separate.
 
 ## Evidence protocol
 
@@ -237,3 +236,29 @@ profile access, HR denial and logout checks. These checks do not exercise EC2.
 - A fresh practice database accepted all 29 logins. The seeded HR report counted 12 deliveries, 10 reviews, 5 shortlists, 1 confirmed interview, 1 hire and 4 rejections. Inspected masked HR and second-referrer responses. Synthetic time to hire is not a performance measurement.
 - Chromium blocked file navigation. Loaded the generated HTML into an isolated test page at 360 and 1250 px with reduced motion. Verified consent, Escape, summaries, rank, priority search, discovery, reports and no member requests. At 360 px confirmed the offer, candidate hire banner and bell, result increment and removal from the referrer's case list.
 - Direct HTTPS checks of the production domain returned a workspace proxy 403. Use the GitHub deployment status separately. No live AWS change, verification provider, load test, representative fairness study or public availability claim.
+
+## P18 · Local checks on 31 December 2026
+
+See the [challenge mapping](challenge.md) for evidence and eligibility
+limits. The owner confirmed workshop and handover timing. No submission
+or live employer verification is claimed.
+
+- `npm --prefix frontend test` passed 35 tests. Both `npm --prefix frontend run build`
+  and `npm --prefix frontend run walkthrough` completed.
+- Maven `-Dtest=*Test,*IT clean verify` passed 50 tests against local services
+  without skips. `python3 scripts/ci-evidence.py` confirmed the practice
+  account seeder was absent from the release JAR.
+- `python3 scripts/challenge-release.py ../walkthrough.zip` packages a
+  self-contained example. Local Chromium tested the extracted HTML in memory
+  at 360 and 1250 pixels with reduced motion. Keyboard disclosure, masked
+  consent, HR and candidate profiles and discovery passed. No external
+  request was observed. The local Vite build used no API on #demo and
+  recovered after one simulated session 503 at root.
+- A limited pattern scan of 62 baseline commits and 573 file objects found
+  no matches for selected key formats, credential URLs, long literal
+  secrets, PAN/GST formats or sensitive file types. This cannot establish
+  authorship, rights or absence of sensitive information.
+- HTTP 403 responses prevented independent validation of the four market
+  sources. [Research notes](../verification.md) distinguish owner findings
+  and proposed checks. AWS deployment is blocked in source. No private
+  endpoint was used for these checks.

@@ -1,4 +1,5 @@
 import {ReferrerInvite,ClaimInvite,type Draft} from './ReferrerInvite'
+import { CheckDetails, VerificationGuide } from './CheckDetails'
 import { Sources } from './Sources'
 import { Recruitment } from './Recruitment'
 import { CaseHistory } from './CaseHistory'
@@ -216,6 +217,7 @@ function CaseCard({item:c, data,command,close,error,message,tools}: {
       <p className="eyebrow">{reviewing||['hired','closed','rejected'].includes(c.stage)?'Sent to HR':'HR recipient'} · {data.companies.find(x => x.id === c.company)?.name}</p>
       <strong>{c.recipient==='[hr]'?'HR · identity private':c.recipientName+' (@'+c.recipient+')'}</strong>
       <p className="hint">{c.recipientHeadline}</p>
+      {candidate && <><p className="hint mt-2"><b>Labels only.</b> {fictional?'Fictional example · Company and workplace checks are simulated.':'Pilot role only · Company identity and hiring authority have not been independently verified.'}</p><VerificationGuide/></>}
       {c.vouch?<p className="mt-3 whitespace-pre-wrap"><b>Vouch from @{c.referrer}</b> · {c.vouch}</p>:<p className="hint">Vouch withheld to protect the private handoff.</p>}
       {c.contactEmail && <p className="mt-3">Candidate email · <a className="success underline"
         href={'mailto:'+encodeURIComponent(c.contactEmail).replace('%40','@')}>{c.contactEmail}</a></p>}
@@ -471,6 +473,7 @@ export default function MemberTabs({scope,csrf,children}:{scope:string;csrf:stri
           {!fictional && <Documents csrf={csrf} data={data} refresh={() => setRefresh(x => x+1)}/>}
         </div>
         <div className="grid gap-5">
+          <CheckDetails hr={scope==='HR'}/>
           {fictional?<p className="hint">Profile edits, private documents, recovery and external invitations require a member account.</p>:<><Career csrf={csrf} hr={scope === "HR"}/>
           <TestEmail csrf={csrf}/></>}
         </div>
