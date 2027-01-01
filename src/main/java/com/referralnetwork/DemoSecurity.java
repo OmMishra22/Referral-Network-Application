@@ -64,10 +64,11 @@ class DemoSecurity {
 
     @Bean
     SecurityFilterChain demo(HttpSecurity http, JdbcClient db, ObjectProvider<GoogleAccounts> identities, ObjectProvider<com.referralnetwork.identity.Attempts> attempts,
-                             @Value("${PILOT_PUBLIC_ORIGIN:}") String origin) throws Exception {
+                             @Value("${PILOT_PUBLIC_ORIGIN:}") String origin, org.springframework.core.env.Environment environment) throws Exception {
         attempts.ifAvailable(a->http.addFilterBefore(a.filter(),org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter.class));
         GoogleAccounts google = identities.getIfAvailable();
-        if (google != null) {
+        boolean judge = environment.matchesProfiles("members & judge & !hosted");
+        if (google != null && !judge) {
             http.oauth2Login(oauth -> oauth.loginPage("/login")
                 .authorizationEndpoint(endpoint -> endpoint.baseUri("/api/authorize"))
                 .redirectionEndpoint(endpoint -> endpoint.baseUri("/api/google/callback"))
@@ -98,7 +99,13 @@ class DemoSecurity {
             }
             chain.doFilter(request,response);
         },org.springframework.security.web.access.intercept.AuthorizationFilter.class);
-        return http.authorizeHttpRequests(auth -> auth
+        if (!judge) http.formLogin(login -> login.loginPage("/login").loginProcessingUrl("/api/login")
+                .successHandler((req,res,actor) -> res.setStatus(204))
+                .failureHandler((req,res,error) -> res.setStatus(401)));
+        return http.authorizeHttpRequests(auth -> {
+                    if (judge) auth.requestMatchers(HttpMethod.POST,"/api/judge/login").permitAll()
+                        .requestMatchers("/api/register","/api/recover","/api/login").denyAll();
+                    auth
                         .requestMatchers(HttpMethod.GET, "/", "/login", "/index.html", "/assets/**",
                                 "/health", "/api/session").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/register", "/api/recover").permitAll()
@@ -111,7 +118,7 @@ class DemoSecurity {
                         .requestMatchers("/error").permitAll()
                         .requestMatchers("/api/me/profile", "/api/me/completions", "/api/me/email", "/api/me/email/confirm").hasAnyRole("PROFESSIONAL","HR")
                         .requestMatchers("/companies/*/roles", "/api/companies/*/roles").hasRole("HR")
-                        .anyRequest().denyAll())
+                        .anyRequest().denyAll(); })
                 .requestCache(cache -> cache.disable())
                 .exceptionHandling(errors -> errors.authenticationEntryPoint((request, response, error) -> {
                     if (request.getRequestURI().startsWith("/companies/")) {
@@ -120,9 +127,6 @@ class DemoSecurity {
                         response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
                     }
                 }))
-                .formLogin(login -> login.loginPage("/login").loginProcessingUrl("/api/login")
-                        .successHandler((req, res, actor) -> res.setStatus(HttpServletResponse.SC_NO_CONTENT))
-                        .failureHandler((req, res, error) -> res.setStatus(HttpServletResponse.SC_UNAUTHORIZED)))
                 .logout(logout -> logout.logoutUrl("/api/logout")
                         .logoutSuccessHandler((req, res, actor) -> res.setStatus(HttpServletResponse.SC_NO_CONTENT)))
                 .build();

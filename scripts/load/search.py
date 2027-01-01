@@ -12,7 +12,10 @@ def client():
         with opener.open(Request('http://127.0.0.1:3015/api/'+path,body,headers),timeout=15) as r:
             return json.loads(r.read() or b'{}')
     token=call('session')['csrf']
-    call('login',urlencode(dict(username='judge_hr',password=os.environ['JUDGE_PASSWORD'])).encode(),token,True)
+    if call('session').get('judge'):
+        call('judge/login',json.dumps(dict(account='judge_hr')).encode(),token)
+    else:
+        call('login',urlencode(dict(username='judge_hr',password=os.environ['JUDGE_PASSWORD'])).encode(),token,True)
     token=call('session')['csrf']
     def measure(discover):
         data=json.dumps(dict(search='tic mem',discover=discover)).encode()

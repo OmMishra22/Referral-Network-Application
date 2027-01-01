@@ -1,6 +1,6 @@
 # Original 25-day schedule
 
-Relative estimates only. The official deadline is unverified. Each exit test remains pending.
+Relative estimates only. The official deadline is unverified. The [M2 and M3 acceptance record](competition/m2-m3.md) tracks the completed local pilot exit tests.
 
 ## Milestone 1 — days 1–5
 PROJECT FOUNDATION AND RUNNABLE DEPLOYMENT

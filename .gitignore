@@ -9,3 +9,5 @@
 
 /walkthrough/
 /.vercel/
+
+__pycache__/

@@ -110,3 +110,12 @@ its use. Use the GitHub history for exact revisions and timestamps.
 - **Trace** [Rehearsal](demo-script.md), [load test](../testing.md),
   [review](../security.md), NetworkIT, ScoreSnapshotTest, CredibilityIT
   and merged changes in the snapshot index.
+
+## M2 and M3 release evidence
+
+Used Codex shell commands, GitHub CLI, Maven, Docker Compose, Chromium with
+Playwright, real ClamAV and Mailpit. Clarified the terms requirement with
+the owner. The first browser timing check read the trust chain before the
+dialog had rendered. Waiting for the first participant made the check
+observe the visible UI. The judge startup check waits for the seeded users
+and application readiness. See the [acceptance map](m2-m3.md).

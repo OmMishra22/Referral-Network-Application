@@ -33,6 +33,10 @@ class NetworkIT {
         send(b,"connections","{\"peer\":\""+a+"\",\"action\":\"accept\"}").andExpect(status().isOk());
     }
 
+    @Test void memberPilotDeniesJudgeSelection() throws Exception {
+        send("alice_test","judge/login","{\"account\":\"judge_hr\"}").andExpect(status().isForbidden());
+    }
+
     @Test void recipientControlsAcceptance() throws Exception {
         for (String key : new String[]{"alice_test","ben_test"})
             db.update("INSERT INTO sample_profile(username,display_name) VALUES (?,?)",key,key);
@@ -64,6 +68,8 @@ class NetworkIT {
             {"referrer":"ben_test","company":1,"title":"Developer","note":"Available in July","revision":"%s"}
             """.formatted(revision);
         send("alice_test","referrals",request).andExpect(status().isForbidden());
+        send("alice_test","referrals",request.replace("ben_test","alice_test"))
+            .andExpect(status().isForbidden());
         connect("alice_test","ben_test");
         send("alice_test","referrals",request).andExpect(status().isOk());
         long id = db.queryForObject("SELECT MAX(id) FROM referral_case WHERE candidate='alice_test'",Long.class);
@@ -87,6 +93,12 @@ class NetworkIT {
         db.update("UPDATE career_profile SET email='alice@example.test' WHERE username='alice_test'");
         connection("ben_test","cam_test","remove").andExpect(status().is(422));
         connection("alice_test","ben_test","remove").andExpect(status().is(422));
+        db.update("UPDATE demo_hr_membership SET company_id=2 WHERE username='cam_test'");
+        action("alice_test",id,"approve").andExpect(status().isForbidden());
+        db.update("DELETE FROM demo_hr_membership WHERE username='cam_test'");
+        action("alice_test",id,"approve").andExpect(status().isForbidden());
+        mvc.perform(get(document).with(user("cam_test").roles("HR"))).andExpect(status().isNotFound());
+        db.update("INSERT INTO demo_hr_membership VALUES ('cam_test',1)");
         action("alice_test",id,"approve").andExpect(status().isOk());
         db.update("UPDATE career_profile SET email='later@example.test' WHERE username='alice_test'");
         mvc.perform(get("/api/network").with(user("ben_test").roles("PROFESSIONAL")))

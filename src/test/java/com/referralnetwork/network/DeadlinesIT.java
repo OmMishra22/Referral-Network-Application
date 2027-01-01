@@ -53,6 +53,18 @@ class DeadlinesIT {
         });
     }
 
+    @Test void eachTimedStageExpiresExactlyAtItsDeadline() {
+        for (String state : new String[]{"requested","accepted","handoff","invited","routing","proposed"}) {
+            long id=create(state,now);
+            deadlines.process(now-1);
+            assertEquals(state,stage(id));
+            deadlines.process(now);
+            assertEquals("expired",stage(id));
+            deadlines.process(now+1);
+            assertEquals(1,count(id,"timer_owner","EXPIRED"));
+        }
+    }
+
     @Test void overdueSkipsWarningAndDoesNotExpireUndatedOrEndedCases() {
         long id=create("requested",now);
         long held=create("delivered",null);

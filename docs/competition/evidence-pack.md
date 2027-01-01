@@ -369,3 +369,6 @@ be measured.
 
 This follow-up records GPT-6 Astra with owner-confirmed Light effort.
 The implementation and benchmark used the preceding High-effort checkpoint.
+
+The [M2 and M3 acceptance map](m2-m3.md) links the 33 exit criteria to
+the authenticated judge rehearsal, MySQL tests and local service checks.
