@@ -63,6 +63,19 @@ def run():
     if submitted==409:
         c.act(loser,'approve',email=email)
     assert [row['id'] for row in hr.call('network')['cases']] == [loser]
+    peers=[r,second]
+    reciprocal=[]
+    for who,to in [(r,second),(second,r)]:
+        who.call('referrals',dict(referrer=to.name,company=1,title='Reciprocal review'))
+        case=next(row['id'] for row in to.call('network')['cases']
+                  if row['candidate']==who.name and row['title']=='Reciprocal review')
+        to.act(case,'accept')
+        to.act(case,'propose',recipient=hr.name,vouch='We built the release together.')
+        reciprocal.append(case)
+    def approve(index):
+        who=peers[index]
+        return status(lambda:who.act(reciprocal[index],'approve',email=who.name+'@example.test'))
+    assert sorted(race([lambda:approve(0),lambda:approve(1)]))==[200,409]
     print('Duplicate requests, five slots, cross-role delivery, reciprocal denial and withdrawal race passed.')
 
 

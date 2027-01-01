@@ -1,84 +1,21 @@
-# Four-minute rehearsal plan
+# Four-minute judge rehearsal
 
-Rehearse with the [isolated judge setup](../judge.md). The separate [practice accounts](../practice-accounts.txt) include an admin and are for local owner testing only. No final recording is claimed.
+Open the [local judge app](../judge.md) in four browser profiles and select
+Candidate, Referrer 1, Referrer 2 and HR. The fresh database contains these
+four fictional accounts, their connections and one open Backend engineer role.
 
-## 0:00–0:45
+| Time | What to show |
+| --- | --- |
+| 0:00–0:45 | As the candidate choose Ben Taylor and the Backend engineer vacancy. Select review at each handoff and send. |
+| 0:45–1:30 | As Ben open Inbox, accept, select Maya Shah and vouch for the candidate’s work. Request approval. |
+| 1:30–2:10 | As the candidate review the destination, vouch, material and contact email. Approve. |
+| 2:10–2:55 | As HR open the case, show the referral path, start screening and shortlist. As the candidate withdraw to release the reservation. |
+| 2:55–4:00 | As the same candidate submit again with advance consent. Ben accepts, vouches and selects Noor as Referrer 2. Noor accepts and forwards to Maya. Show the four participants on the HR referral path. Withdraw to end the rehearsal. |
 
-Candidate selects an open role at a verified sample company.
-
-Candidate invites someone who knows their work.
-
-Show the invitation link, deadline and clear next action.
-
-## 0:45–1:30
-
-Switch to the invited referrer.
-
-Accept the invitation.
-
-Describe a shared project.
-
-Explain the candidate's contribution.
-
-Write a first-hand recommendation.
-
-Show the first accepted link of the trust chain.
-
-## 1:30–2:10
-
-Show that HR does not have access to the candidate before consent.
-
-Switch to the candidate.
-
-Preview what each recipient will see.
-
-Approve the disclosure.
-
-Show the referral reach HR.
-
-## 2:10–2:55
-
-Switch to HR.
-
-Show the short referral queue.
-
-Open the referral.
-
-Show the trust chain and first-hand vouch.
-
-Begin review.
-
-Shortlist the candidate.
-
-Switch back and demonstrate timeline updates.
-
-## 2:55–3:20
-
-Attempt a second completed referral for the same candidate and
-company.
-
-Show the protected duplicate response:
-
-"Already in process"
-
-## 3:20–4:00
-
-Withdraw the first case and confirm HR loses access. With the same candidate, open a new request for Backend engineer. Accept as Referrer 1 and delegate to Referrer 2. For the short rehearsal choose advance consent when creating this second request. The four judge accounts start with accepted connections and one open role.
-
-Switch to Referrer 2.
-
-Accept the request.
-
-Forward to the connected HR member and show the completed trust chain.
-
-Demonstrate candidate withdrawal.
-
-Verify HR access is removed, including access through an old detail
-URL.
-
-All demonstration data must be clearly marked as synthetic.
-
-Prepare both a fresh-start demo and useful checkpoints.
+Refresh the relevant browser when switching roles. The automated rehearsal
+performs these actions in separate Chromium sessions. Companion API checks
+verify the old PDF and history links after withdrawal. The isolated database
+resets when its container stops.
 
 ## P20 · One-minute fictional rehearsal
 
