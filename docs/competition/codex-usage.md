@@ -319,3 +319,11 @@ Rehearsed the three guide examples and measured the position of the consent
 action before and after scrolling. Compared authenticated local HTTP reads
 using the prior and revised JARs. Linked the checks to D37–D38. See
 [results](evidence-pack.md) and [security review](../security.md).
+
+### P20 documentation follow-up
+
+Owner requested a concise, compelling account of the measured latency gains
+and confirmed GPT-6 Astra with Light effort. Added exact p95 reductions,
+the caching and query changes, live authorization safeguards and existing
+regression evidence. Used shell and Git for documentation only. No new
+benchmark, application change or AWS operation.

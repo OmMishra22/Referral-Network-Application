@@ -343,3 +343,29 @@ servers and internet latency need separate measurements.
 - No schema change, AWS operation or live member relay check. The local
   security review covers the changed paths. A production audit, mobile
   Lighthouse and sustained mixed-load testing remain open.
+
+### Measured impact — faster HR search with preserved workflow safeguards
+
+P20 cut the slowest measured HR searches by roughly half. Under four
+concurrent sessions, connected-professional search p95 fell from **223.3 ms
+to 91.5 ms**, a **59.0% reduction** and **131.8 ms saved per p95 request**.
+Discovery p95 fell from **179.4 ms to 89.7 ms**, a **50.0% reduction**.
+Both finished below 100 ms in this local warm benchmark.
+
+The improvement came from reusing eligible credibility scores and the neutral
+average for up to 30 seconds, plus reducing work in the discovery query.
+Repeated searches avoid recalculating the same referral history. Local
+decisions invalidate the snapshot after commit. Permissions, membership,
+connections and private HR priorities are checked live for every search.
+
+The optimization preserved the existing consent and referral rules. P20's
+**54 Java tests and 37 frontend tests passed**, including score refresh,
+outcome disclosure limits and access after closure. Browser checks covered
+the referral walkthrough at mobile and desktop widths. These checks provide
+regression evidence for the tested paths. The benchmark measures server
+responses on synthetic local data, with no claim of equivalent production
+latency or complete UI speedup. Cold refreshes and mixed writes remain to
+be measured.
+
+This follow-up records GPT-6 Astra with owner-confirmed Light effort.
+The implementation and benchmark used the preceding High-effort checkpoint.
