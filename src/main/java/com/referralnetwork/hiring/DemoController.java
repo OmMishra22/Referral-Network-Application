@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.*;
 
 @Controller
 class DemoController {
-    record SessionInfo(String persona, String csrf, long companyId, boolean members, boolean google) {}
+    record SessionInfo(String persona, String csrf, long companyId, boolean members, boolean google, boolean judge) {}
     record RoleList(String company, List<String> titles) {}
     record NewRole(@NotBlank @Size(max = 100) String title) {}
 
@@ -54,7 +54,7 @@ class DemoController {
             isHr(actor) ? "hr" : "professional";
         long company = "hr".equals(persona) ? db.sql("SELECT company_id FROM demo_hr_membership WHERE username=?")
                 .param(actor.getName()).query(Long.class).optional().orElse(0L) : 0;
-        return new SessionInfo(persona, token.getToken(), company, environment.matchesProfiles("members"), environment.matchesProfiles("members & google"));
+        return new SessionInfo(persona, token.getToken(), company, environment.matchesProfiles("members"), environment.matchesProfiles("members & google"), environment.matchesProfiles("members & judge & !hosted"));
     }
 
     @GetMapping("/health")

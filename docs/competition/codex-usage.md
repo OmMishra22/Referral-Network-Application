@@ -327,3 +327,10 @@ and confirmed GPT-6 Astra with Light effort. Added exact p95 reductions,
 the caching and query changes, live authorization safeguards and existing
 regression evidence. Used shell and Git for documentation only. No new
 benchmark, application change or AWS operation.
+
+## M2 and M3 release rehearsal
+
+The owner identified missing acceptance evidence and requested passwordless
+judge access. Codex built the main release in a fresh checkout, exercised
+the local services, added focused regressions and rehearsed the updated
+judge build. See the [criterion-by-criterion results](m2-m3.md).

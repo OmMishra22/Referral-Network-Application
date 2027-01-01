@@ -214,3 +214,8 @@ They authorized the four-field referrer list and three-field signed-in link
 preview, including a forwarding warning. They allowed an offer after a
 no-show with interview credit. HR attendance remains factual. They approved
 30-second score reuse with local invalidation and live private priorities.
+
+For the M2 and M3 rehearsal, the owner audited the exit criteria, identified
+the missing second candidate in the rehearsal script, chose approved HR
+membership for fictional cases and requested one-click judge sign-in. The
+owner selected GPT-6.2 Astra with Medium effort.

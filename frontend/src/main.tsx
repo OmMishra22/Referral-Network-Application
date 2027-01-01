@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { FlaskConical, LogOut, Moon, Sun } from 'lucide-react'
-import { fictional as demo, ApiError, logout, session, type Session } from './api'
+import { fictional as demo, ApiError, post, logout, session, type Session } from './api'
 import { NotificationBell } from './NotificationBell'
 import { MemberLogin } from './Members'
 import SignIn from './SignIn'
@@ -105,6 +105,13 @@ function App() {
         : user.persona === 'admin' ? <Suspense fallback={<p>Loading administration…</p>}><Admin csrf={user.csrf}/></Suspense>
         : user.persona === 'hr' ? <Hiring csrf={user.csrf} members={user.members} company={user.companyId}/>
         : user.persona === 'professional' ? <Professional csrf={user.csrf} members={user.members}/>
+        : user.judge ? <section className="card block-panel grid gap-3"><h1>Choose a judge demo account</h1>
+          {Object.entries({candidate:'Candidate · Asha Patel',first:'Referrer 1 · Ben Taylor',second:'Referrer 2 · Noor Ali',hr:'HR · Maya Shah'}).map(([id,label])=>
+            <button key={id} className="secondary" disabled={busy} onClick={async()=>{
+              setBusy(true)
+              try {await post('/judge/login',user.csrf,JSON.stringify({account:'judge_'+id}));location.replace('/')}
+              catch {setError('Unable to open the judge account. Reload to retry.');setBusy(false)}
+            }}>{label}</button>)}</section>
         : user.members ? <MemberLogin google={user.google} csrf={user.csrf}/>
         : <SignIn csrf={user.csrf}/>}
     </main>

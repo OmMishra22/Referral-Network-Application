@@ -26,6 +26,8 @@
 
 | Documentation follow-up to P20 | GPT-6 Astra | Light | Runtime confirms gpt-6-astra. Owner confirmed Light for this message, switching from High. Limited to summarizing existing measurements and recording model discipline. Documentation validation only, no new performance run. |
 
+| M2 and M3 release checks | GPT-6.2 Astra | Medium | Source — owner selection for this checkpoint. Validate the release against authenticated journeys, MySQL and local services. |
+
 For later entries record the visible model and effort, task risk, alternatives, why the
 selection fit, any switch and its observed impact. Use the [activity log](codex-usage.md)
 for results. Preserve only visible settings and concise decision summaries.
