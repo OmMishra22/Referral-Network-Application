@@ -4,7 +4,7 @@ P20 adds guided examples, controlled outcome reads, attendance decisions and bou
 
 P19 measured HR discovery on 10,000 profiles. Next compare query plans and test concurrent HTTP reads with realistic connection density. Keep AWS frozen.
 
-Milestone 1 passed local packaging and isolation checks. Milestone 2 is underway. The [checkpoint](docs/progress.md) identifies what exists.
+Milestone 1 passed local packaging and isolation checks. Milestones 2 and 3 are complete for the fictional local pilot. All 16 direct-referral and 17 Tier 1 exit criteria are mapped in the [acceptance evidence](docs/competition/m2-m3.md). The [checkpoint](docs/progress.md) identifies what exists.
 The [owner decisions](docs/decisions.md) govern the [full policy](docs/business-rules.md).
 The original 25-day estimate assumed 54–71 hours. Rebase it on the confirmed deadline
 without consuming the final three days. See [scope by tier](docs/scope.md) and
