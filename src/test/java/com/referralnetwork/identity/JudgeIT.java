@@ -16,7 +16,7 @@ class JudgeIT {
 
     @Test void neverSeedTheNormalPilot() {
         assertThrows(IllegalStateException.class, () ->
-            new JudgeAccounts(db,encoder,java.util.UUID.randomUUID().toString()).run(null));
+            new JudgeAccounts(db,encoder).run(null));
         assertEquals(0,db.queryForObject("SELECT COUNT(*) FROM member_account WHERE username='judge_candidate'",Integer.class));
     }
 }

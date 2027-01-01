@@ -63,13 +63,13 @@ Show the protected duplicate response:
 
 ## 3:20–4:00
 
-Use a prepared second candidate's two-hop scenario.
+Withdraw the first case and confirm HR loses access. With the same candidate, open a new request for Backend engineer. Accept as Referrer 1 and delegate to Referrer 2. For the short rehearsal choose advance consent when creating this second request. The four judge accounts start with accepted connections and one open role.
 
-Switch to the intermediary.
+Switch to Referrer 2.
 
 Accept the request.
 
-Show the trust chain completing.
+Forward to the connected HR member and show the completed trust chain.
 
 Demonstrate candidate withdrawal.
 

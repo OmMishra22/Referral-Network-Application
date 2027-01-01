@@ -1,5 +1,5 @@
 export type Persona = 'hr' | 'professional'
-export type Session = { companyId: number; google: boolean; members: boolean; persona: Persona | 'admin' | null; csrf: string }
+export type Session = { companyId: number; judge?: boolean; google: boolean; members: boolean; persona: Persona | 'admin' | null; csrf: string }
 export type Listing = { company: string; titles: string[] }
 
 export class ApiError extends Error {

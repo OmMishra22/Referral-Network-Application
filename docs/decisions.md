@@ -414,3 +414,12 @@ eligible username/score pairs and the neutral average. Refresh on demand
 after 30 seconds or after a relevant local transaction commits. Compute
 permissions, live connections, private priorities, rank and filtering on
 every request. No database migration, distributed cache or AWS rollout.
+
+## Synthetic judge access and HR eligibility
+
+For M2 the owner accepts approved company membership as the HR eligibility
+check on fictional applications. Delivery rechecks the assigned company.
+Applicable terms acknowledgement and company verification require a separate
+launch implementation before real onboarding. A judge opens one of four
+seeded accounts by selecting its role. This runs on the disposable local
+judge database under the members and judge profiles. Hosted mode excludes it.
