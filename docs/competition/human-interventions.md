@@ -219,3 +219,7 @@ For the M2 and M3 rehearsal, the owner audited the exit criteria, identified
 the missing second candidate in the rehearsal script, chose approved HR
 membership for fictional cases and requested one-click judge sign-in. The
 owner selected GPT-6.2 Astra with Medium effort.
+
+The owner requested two or three staged releases, supplied the input-border contrast
+measurements and specified that HR should see an earned score for a judge
+referrer. The owner confirmed High effort for the first batch.

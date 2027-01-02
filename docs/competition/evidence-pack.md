@@ -372,3 +372,13 @@ The implementation and benchmark used the preceding High-effort checkpoint.
 
 The [M2 and M3 acceptance map](m2-m3.md) links the 33 exit criteria to
 the authenticated judge rehearsal, MySQL tests and local service checks.
+
+## Judge history and mobile queue
+
+On 2 January 2027 a fresh disposable MySQL judge setup displayed
+“Credibility 52” in the HR Connections screen. The four-account Chromium
+rehearsal took 17.7 seconds after sign-in. At 360 px the approval label fit
+on one line, the queue displayed “Priority 3” and the Open cases count
+aligned with the count below. The 37 frontend tests passed. The React
+production build and Java package built successfully. Reproduce the
+browser checks using the [judge release rehearsal](../judge.md).

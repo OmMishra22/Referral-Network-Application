@@ -47,6 +47,11 @@ with sync_playwright() as driver:
         page.get_by_role('button',name='Profile',exact=True).first.wait_for()
         pages.append(page)
     c,r,s,h=pages
+    h.set_viewport_size({'width':360,'height':740})
+    c.set_viewport_size({'width':360,'height':740})
+    button(h,'Connections')
+    h.get_by_text('Credibility 52 · Rank',exact=False).first.wait_for()
+    print('Judge HR sees computed credibility 52 on the connected list')
     start=monotonic()
     for two in [False,True]:
         send(c,two)
@@ -61,9 +66,14 @@ with sync_playwright() as driver:
         else:
             forward(r,'Maya Shah','Ask candidate for approval',True)
             inbox(c)
+            approval=c.get_by_role('button',name='Approve and send to HR')
+            assert approval.evaluate('el => getComputedStyle(el).whiteSpace === "nowrap" && el.scrollWidth <= el.clientWidth')
             button(c,'Approve and send to HR')
         h.reload()
         button(h,'Workspace')
+        h.get_by_text('Priority 3',exact=True).first.wait_for()
+        counts=h.locator('.work-counts button b')
+        assert abs(counts.nth(0).bounding_box()['x']-counts.nth(1).bounding_box()['x'])<1
         h.locator('.work-row .person').first.click()
         h.locator("dialog .path li").first.wait_for()
         assert h.locator('dialog .path li').count()==(4 if two else 3)

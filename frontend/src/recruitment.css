@@ -6,7 +6,7 @@
 .work-counts { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin:20px 0; }
 .work-counts button { display:grid; grid-template-columns:1fr auto; gap:13px; padding:18px; border:1px solid var(--stroke); background:var(--paper); text-align:left; color:var(--sub); border-radius:17px; }
 .work-counts button span { display:flex; grid-column:1/-1; align-items:center; gap:7px; }
-.work-counts b { font-size:30px; line-height:1; color:var(--ink); }
+.work-counts b { justify-self:start; align-self:end; font-variant-numeric:tabular-nums; font-size:30px; line-height:1; color:var(--ink); }
 .work-counts button[aria-pressed=true] { background:#104e40; color:#e0f6ec; }
 .work-counts button[aria-pressed=true] b { color:#dbffa9; }
 .work-list { padding:24px; }
@@ -27,7 +27,7 @@
 @media(max-width:560px){
   .work-counts { grid-template-columns:repeat(2,1fr); gap:8px; }
   .work-counts button { font-size:12px; padding:12px; gap:8px; }
-  .work-counts button:first-child { grid-column:1/-1; display:flex; justify-content:space-between; }
+  .work-counts button:first-child { grid-column:1/-1; }
   .work-list { padding:16px; }
 }
 .work-row {position:relative;align-items:center}
