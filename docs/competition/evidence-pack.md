@@ -382,3 +382,14 @@ on one line, the queue displayed “Priority 3” and the Open cases count
 aligned with the count below. The 37 frontend tests passed. The React
 production build and Java package built successfully. Reproduce the
 browser checks using the [judge release rehearsal](../judge.md).
+
+### Public walkthrough score correction
+
+The owner reported that clearing browser cache did not produce the judge
+score at the Vercel URL. Chromium opened the previous Vite production build
+at the local equivalent of `/#demo` and displayed “Credibility 60 · Rank
+70.5” for Ben. The public walkthrough has separate fictional data. Its
+corrected build displayed “Credibility 52 · Rank 68.1” in HR → Connections
+at 390 px, with zero API requests. All 38 frontend tests passed, including
+a check that the HR queue and Connections agree. Direct inspection of the
+public hostname was blocked by the environment's HTTP proxy (403).

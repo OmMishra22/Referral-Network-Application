@@ -17,9 +17,12 @@ export function simulation(){
   const now=Date.now()
   const links=new Map(['asha:ben','ben:noor','ben:maya','maya:noor'].map(key=>[key,'accepted']))
   // Illustrative prior performance only. Live credibility is computed by Spring from MySQL.
-  const examples:Record<string,number>={ben:60,noor:40,nia:74}
+  // Ben's starting value mirrors the five decided cases in JudgeAccounts.seedDecisions.
+  const examples:Record<string,number>={ben:52,noor:40,nia:74}
+  const sampleScores=Object.values(examples)
+  const neutral=sampleScores.reduce((sum,value)=>sum+value,0)/sampleScores.length
   const score=(who:string)=>examples[who]
-  const rank=(who:string)=>17.5*((priorities[who]??3)-1)+.3*(score(who)??58)
+  const rank=(who:string)=>Number((17.5*((priorities[who]??3)-1)+.3*(score(who)??neutral)).toFixed(2))
   const priorities:Record<string,number>={ben:4,noor:5}
   const titles=['Frontend engineer','Product designer','Data analyst']
   const cases:Row[]=[]
@@ -159,7 +162,7 @@ export function simulation(){
         return {}
       case '/hr/sources':
         if(b.discover)return paged(Object.keys(people).filter(x=>x!==me&&!links.has(pair(me,x))&&matches(people[x]+' @'+x,b.search))
-          .map(peer=>({peer,name:people[peer],credibility:score(peer)})).sort((a,b)=>(b.credibility??58)-(a.credibility??58)||a.peer.localeCompare(b.peer)))
+          .map(peer=>({peer,name:people[peer],credibility:score(peer)})).sort((a,b)=>(b.credibility??neutral)-(a.credibility??neutral)||a.peer.localeCompare(b.peer)))
         return paged(contacts.filter(c=>c.status==='accepted'&&(!b.priority||b.priority===c.priority)&&matches(c.name+' @'+c.peer,b.search))
           .map(c=>({...c,credibility:score(c.peer),rankScore:rank(c.peer)})).sort((a,b)=>b.rankScore-a.rankScore))
       case '/hr/report':{

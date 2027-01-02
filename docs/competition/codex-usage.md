@@ -341,3 +341,9 @@ The owner supplied the improvements and requested staged delivery. Codex
 grouped them into three batches, inspected the eligibility query and built
 a fictional history for one referrer in the isolated judge database. The
 browser rehearsal checks the HR connection list and mobile referral controls.
+
+The owner found a discrepancy between the local judge result and the Vercel
+walkthrough and supplied four mobile screen designs for Batch 3. With
+owner-confirmed High effort, Codex traced the two data sources, corrected
+the fictional fixture, exercised the production React build in Chromium and
+recorded the design references in PLANS.md.

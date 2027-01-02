@@ -33,3 +33,7 @@ Judge history and UI polish · GPT-6.2 Astra · High. The owner confirmed the ef
 For later entries record the visible model and effort, task risk, alternatives, why the
 selection fit, any switch and its observed impact. Use the [activity log](codex-usage.md)
 for results. Preserve only visible settings and concise decision summaries.
+
+Public walkthrough score correction · GPT-6.2 Astra · High, confirmed by the
+owner for this follow-up. Trace the deployed build's data source and test
+the HR view through the production frontend entry point.

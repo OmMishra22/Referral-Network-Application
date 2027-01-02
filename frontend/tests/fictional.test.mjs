@@ -47,7 +47,18 @@ test('private recipients are masked in candidate history and cards, all professi
   assert.doesNotMatch(JSON.stringify(card),/maya|Maya Shah/)
   assert.doesNotMatch(JSON.stringify(run('asha','/referrals/history?referral=6',{})),/noor/)
   const scores=run('maya','/hr/sources',{}).items
-  assert.deepEqual(scores.map(s=>s.rankScore),[82,70.5])
+  assert.deepEqual(scores.map(s=>s.rankScore),[82,68.1])
+})
+
+test('public walkthrough starts Ben at the judge credibility in HR connections and the queue',()=>{
+  const run=simulation()
+  const ben=run('maya','/hr/sources',{search:'Ben Taylor'}).items[0]
+  assert.equal(ben.peer,'ben')
+  assert.equal(ben.credibility,52)
+  assert.equal(ben.rankScore,68.1)
+  const queued=run('maya','/hr/queue',{}).items.find(row=>row.finalReferrer==='ben')
+  assert.equal(queued.credibility,ben.credibility)
+  assert.equal(queued.rankScore,ben.rankScore)
 })
 
 test('HR sets private priority while inviting and accepting',()=>{
