@@ -96,7 +96,7 @@ export function Recruitment({csrf,refresh,save,details,clear}:{csrf:string;refre
         const held=row.holdUntil && row.holdUntil>now
         return <div className="work-row" key={row.id}>
           <button className="person" onClick={()=>{clear();setSelected(row.id)}}><b>{row.candidateName}</b><small>{row.title} · #{row.id}</small></button>
-          <span><b className="score">P{row.priority}</b><small>@{row.finalReferrer}</small>{row.rankScore!=null && <details className="rank-info"><summary>Match rank {row.rankScore}</summary>
+          <span><b className="score">Priority {row.priority}</b><small>@{row.finalReferrer}</small>{row.rankScore!=null && <details className="rank-info"><summary>Match rank {row.rankScore}</summary>
             <small>70% × {(row.priority-1)*25} priority + 30% × {row.credibility==null?'platform average':row.credibility+' credibility'}. Only you see this ranking.</small></details>}</span>
           <span><b>{row.stage==='interview' && row.noShow?'No-show':row.stage==='interview' && row.attendedAt?'Interview completed':stageLabels[row.stage]}</b><small>{row.holdUntil ? held?'Held until '+when(row.holdUntil):'Hold ended · review' :
             row.stage==='interview' && row.interviewAt?when(row.interviewAt):'Received '+when(row.receivedAt)}</small></span>

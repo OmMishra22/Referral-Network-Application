@@ -28,6 +28,8 @@
 
 | M2 and M3 release checks | GPT-6.2 Astra | Medium | Source — owner selection for this checkpoint. Validate the release against authenticated journeys, MySQL and local services. |
 
+Judge history and UI polish · GPT-6.2 Astra · High. The owner confirmed the effort for this batch. Check the computed score with a fresh judge database and verify the queue layout at phone width.
+
 For later entries record the visible model and effort, task risk, alternatives, why the
 selection fit, any switch and its observed impact. Use the [activity log](codex-usage.md)
 for results. Preserve only visible settings and concise decision summaries.
