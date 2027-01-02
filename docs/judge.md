@@ -4,6 +4,8 @@ This runs the real Java application on a disposable MySQL database. Each
 judge should run a separate installation. Use fictional details and harmless
 test PDFs only. Never share the application or database with real members.
 
+Open Connections as HR to find Ben Taylor under Connected. Five fictional decided referrals produce a starting credibility score of 52. Noor Ali starts as New. Fresh judge databases include this history.
+
 ## Start on Windows
 
 With Docker Desktop running, open PowerShell at the repository root. Use

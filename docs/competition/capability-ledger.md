@@ -119,3 +119,12 @@ the owner. The first browser timing check read the trust chain before the
 dialog had rendered. Waiting for the first participant made the check
 observe the visible UI. The judge startup check waits for the seeded users
 and application readiness. See the [acceptance map](m2-m3.md).
+
+## Judge history and mobile queue
+
+Selected five candidates with distinct fictional profiles. Each contributes
+one decided referral. Ben replied to all five, three passed screening, two
+completed interviews and one was hired. The HR search uses the ordinary
+score calculation. Seed records use the existing sample HR recipient so
+the judge's own queue starts clear. Tools used include Codex shell,
+structured clarification, Docker MySQL, Maven, npm, Playwright and GitHub CLI.

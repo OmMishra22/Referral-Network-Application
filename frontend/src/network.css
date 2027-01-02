@@ -52,7 +52,7 @@
 .member-case:has(.consent-bar) {display:flex;flex-direction:column;overflow:hidden;padding:0}
 .member-case .decision-scroll {overflow:auto;overscroll-behavior:contain;padding:20px}
 .member-case .consent-bar {flex:none;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px 16px max(12px,env(safe-area-inset-bottom));border-top:1px solid var(--stroke);background:var(--paper)}
-.consent-bar .primary {flex:1 0 175px;padding-inline:10px}
+.consent-bar .primary {flex:1 0 max-content;white-space:nowrap;padding-inline:10px}
 .consent-bar .secondary {font-size:13px}
 .member-tools .outcome-grid button {display:block;text-align:left;padding:12px;font-size:14px}
 .outcome-grid button[aria-expanded=true] {border-color:var(--accent);background:var(--tint)}

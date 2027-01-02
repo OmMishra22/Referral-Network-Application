@@ -334,3 +334,10 @@ The owner identified missing acceptance evidence and requested passwordless
 judge access. Codex built the main release in a fresh checkout, exercised
 the local services, added focused regressions and rehearsed the updated
 judge build. See the [criterion-by-criterion results](m2-m3.md).
+
+## Judge history and dashboard labels
+
+The owner supplied the improvements and requested staged delivery. Codex
+grouped them into three batches, inspected the eligibility query and built
+a fictional history for one referrer in the isolated judge database. The
+browser rehearsal checks the HR connection list and mobile referral controls.
